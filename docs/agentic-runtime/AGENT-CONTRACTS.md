@@ -1,8 +1,12 @@
 # Agent Contracts
 
+Mapa revisado del estado implementado (2026-11-17): [Mermaid, UML, BPMN y evidencia de coherencia](RUNTIME-FLOW-COHERENCE.md). Distingue las rutas legacy del piloto Planning opt-in.
+
 See also: [ARCHITECTURE](./ARCHITECTURE.md), [STATE-MACHINES](./STATE-MACHINES.md), [AGENT-BACKENDS](./AGENT-BACKENDS.md), [AUTONOMY-POLICY](./AUTONOMY-POLICY.md), [CURRENT-IMPLEMENTATION](./CURRENT-IMPLEMENTATION.md)
 
 ## Purpose
+
+Accuracy note (updated 2026-11-16): interface examples below are historical design contracts, not an exact mirror of current TypeScript. Use src/agents/base/Agent.ts and role-specific types for implemented interfaces; see CURRENT-IMPLEMENTATION.md for the ten-agent catalog. Shared AI contracts now validate a serializable request v1 and invocation/result v2, including mode/outcome/source invariants and explicit nullable outputs. AiAgentResult.ts provides discriminated new-route envelopes and the common compatibility adapter; the orchestrator validates them before persistence. Historical invocation v1 remains readable without inferring a mode. Planning's ExecutionPlan v2 is diagnostic in shadow while consumers receive the legacy v1 baseline. Promotion verification and domain consumers in [the new design](../../openspec/changes/add-shared-ai-agent-capabilities/design.md) remain pending; see [implementation evidence](AI-PILOT-IMPLEMENTATION.md).
 
 Each agent receives a common runtime envelope plus role-specific inputs, and returns a structured result plus durable artifacts. This document defines those contracts so orchestration can stay deterministic.
 

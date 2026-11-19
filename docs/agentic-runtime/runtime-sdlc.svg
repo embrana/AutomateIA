@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1330 2950" role="img" aria-label="Runtime SDLC implementado">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#526579"/></marker></defs>
+<style>text{font-family:Arial,sans-serif;fill:#172c42;font-size:13px}.edge{fill:none;stroke:#526579;stroke-width:1.4;marker-end:url(#arrow)}.label{font-size:10px;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="30" y="30" style="font-size:21px;font-weight:bold">Runtime SDLC implementado</text>
+<polyline class="edge" points="602.5,105 602.5,190"/>
+<polyline class="edge" points="602.5,254 602.5,315"/>
+<polyline class="edge" points="602.5,379 602.5,440"/>
+<polyline class="edge" points="602.5,504 602.5,565"/>
+<polyline class="edge" points="602.5,629 602.5,690"/>
+<polyline class="edge" points="602.5,760 602.5,815"/>
+<text class="label" x="610.5" y="779">APPROVED</text>
+<polyline class="edge" points="637.5,725.0 1255,725.0 1255,710.0 222.5,710.0"/>
+<text class="label" x="645.5" y="744.0">Aclaración de negocio</text>
+<polyline class="edge" points="637.5,725.0 1240,725.0 1240,347.0 725.0,347.0"/>
+<text class="label" x="645.5" y="744.0">Cambios técnicos</text>
+<polyline class="edge" points="602.5,879 602.5,940"/>
+<polyline class="edge" points="602.5,1004 602.5,1065"/>
+<polyline class="edge" points="602.5,1135 602.5,1190"/>
+<text class="label" x="610.5" y="1154">SUCCEEDED y RUN_IMPLEMENTATION</text>
+<polyline class="edge" points="637.5,1100.0 1255,1100.0 1255,710.0 222.5,710.0"/>
+<text class="label" x="645.5" y="1119.0">REQUEST_HUMAN_APPROVAL</text>
+<polyline class="edge" points="637.5,1100.0 1240,1100.0 1240,1085.0 222.5,1085.0"/>
+<text class="label" x="645.5" y="1119.0">Sin salida / rechazo /</text>
+<text class="label" x="645.5" y="1131.0">cancelación / error</text>
+<polyline class="edge" points="602.5,1254 602.5,1315"/>
+<polyline class="edge" points="602.5,1385 602.5,1440"/>
+<text class="label" x="610.5" y="1404">SUCCEEDED y RUN_CRITIC</text>
+<polyline class="edge" points="637.5,1350.0 1270,1350.0 1270,710.0 222.5,710.0"/>
+<text class="label" x="645.5" y="1369.0">Revisión humana</text>
+<polyline class="edge" points="637.5,1350.0 1255,1350.0 1255,1085.0 222.5,1085.0"/>
+<text class="label" x="645.5" y="1369.0">No continúa</text>
+<polyline class="edge" points="602.5,1504 602.5,1565"/>
+<polyline class="edge" points="602.5,1635 602.5,1690"/>
+<text class="label" x="610.5" y="1654">APPROVED</text>
+<polyline class="edge" points="637.5,1600.0 1210,1600.0 1210,1222.0 725.0,1222.0"/>
+<text class="label" x="645.5" y="1619.0">Cambios reparables</text>
+<polyline class="edge" points="637.5,1600.0 1270,1600.0 1270,710.0 222.5,710.0"/>
+<text class="label" x="645.5" y="1619.0">Excede alcance</text>
+<polyline class="edge" points="602.5,1754 602.5,1815"/>
+<polyline class="edge" points="602.5,1885 602.5,1940"/>
+<text class="label" x="610.5" y="1904">PASSED</text>
+<polyline class="edge" points="637.5,1850.0 1225,1850.0 1225,1222.0 725.0,1222.0"/>
+<text class="label" x="645.5" y="1869.0">Fallo reparable</text>
+<polyline class="edge" points="637.5,1850.0 1210,1850.0 1210,710.0 222.5,710.0"/>
+<text class="label" x="645.5" y="1869.0">Ambigüedad / decisión humana</text>
+<polyline class="edge" points="637.5,1850.0 1270,1850.0 1270,1835.0 222.5,1835.0"/>
+<text class="label" x="645.5" y="1869.0">Entorno / no recuperable</text>
+<polyline class="edge" points="602.5,2004 602.5,2065"/>
+<polyline class="edge" points="637.5,2100.0 1240,2100.0 1240,2097.0 1125.0,2097.0"/>
+<text class="label" x="645.5" y="2119.0">Requiere aprobación</text>
+<polyline class="edge" points="602.5,2135 602.5,2315"/>
+<text class="label" x="610.5" y="2154">Permitido por política</text>
+<polyline class="edge" points="637.5,2100.0 1210,2100.0 1210,1085.0 222.5,1085.0"/>
+<text class="label" x="645.5" y="2119.0">No elegible</text>
+<polyline class="edge" points="1002.5,2129 1002.5,2190"/>
+<polyline class="edge" points="1002.5,2260 1002.5,2285 602.5,2285 602.5,2315"/>
+<text class="label" x="1010.5" y="2279">Aprobada y vigente</text>
+<polyline class="edge" points="1037.5,2225.0 1240,2225.0 1240,1085.0 222.5,1085.0"/>
+<text class="label" x="1045.5" y="2244.0">Rechazada / pendiente / obsoleta</text>
+<polyline class="edge" points="602.5,2379 602.5,2440"/>
+<polyline class="edge" points="602.5,2504 602.5,2565"/>
+<polyline class="edge" points="602.5,2635 602.5,2690"/>
+<text class="label" x="610.5" y="2654">Válido</text>
+<polyline class="edge" points="637.5,2600.0 1255,2600.0 1255,1085.0 222.5,1085.0"/>
+<text class="label" x="645.5" y="2619.0">Inválido</text>
+<polyline class="edge" points="602.5,2754 602.5,2815"/>
+<circle cx="602.5" cy="85.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="1.5"/>
+<text x="602.5" y="121" text-anchor="middle">Sesión activa</text>
+<rect x="480.0" y="190" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="214" text-anchor="middle">ContextAgent</text>
+<rect x="480.0" y="315" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="339" text-anchor="middle">ProjectEvidenceResolverAgent</text>
+<rect x="480.0" y="440" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="464" text-anchor="middle">RootSpecAuthorAgent</text>
+<rect x="480.0" y="565" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="589" text-anchor="middle">RootSpecCriticAgent</text>
+<polygon points="602.5,690 637.5,725.0 602.5,760 567.5,725.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="730.0" text-anchor="middle">×</text>
+<text x="602.5" y="776" text-anchor="middle">Revisión raíz</text>
+<circle cx="202.5" cy="710.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="4"/>
+<text x="202.5" y="746" text-anchor="middle">Pausa humana</text>
+<rect x="480.0" y="815" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="839" text-anchor="middle">SpecAgent</text>
+<rect x="480.0" y="940" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="3"/>
+<text x="602.5" y="964" text-anchor="middle">PlanningAgent: ver proceso AI</text>
+<polygon points="602.5,1065 637.5,1100.0 602.5,1135 567.5,1100.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="1105.0" text-anchor="middle">×</text>
+<text x="602.5" y="1151" text-anchor="middle">Salida y acción</text>
+<circle cx="202.5" cy="1085.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="4"/>
+<text x="202.5" y="1121" text-anchor="middle">Detenido / bloqueado</text>
+<rect x="480.0" y="1190" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1214" text-anchor="middle">ImplementationAgent</text>
+<polygon points="602.5,1315 637.5,1350.0 602.5,1385 567.5,1350.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="1355.0" text-anchor="middle">×</text>
+<text x="602.5" y="1401" text-anchor="middle">Continuación</text>
+<rect x="480.0" y="1440" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1464" text-anchor="middle">CriticAgent</text>
+<polygon points="602.5,1565 637.5,1600.0 602.5,1635 567.5,1600.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="1605.0" text-anchor="middle">×</text>
+<text x="602.5" y="1651" text-anchor="middle">Revisión código</text>
+<rect x="480.0" y="1690" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1714" text-anchor="middle">ValidationAgent</text>
+<polygon points="602.5,1815 637.5,1850.0 602.5,1885 567.5,1850.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="1855.0" text-anchor="middle">×</text>
+<text x="602.5" y="1901" text-anchor="middle">Clasificación</text>
+<circle cx="202.5" cy="1835.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="4"/>
+<text x="202.5" y="1871" text-anchor="middle">Pausa: recovery</text>
+<rect x="480.0" y="1940" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1964" text-anchor="middle">DeliveryAgent</text>
+<polygon points="602.5,2065 637.5,2100.0 602.5,2135 567.5,2100.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="2105.0" text-anchor="middle">×</text>
+<text x="602.5" y="2151" text-anchor="middle">Cierre habilitado</text>
+<rect x="880.0" y="2065" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="1002.5" y="2089" text-anchor="middle">Resolver aprobación de archive si</text>
+<text x="1002.5" y="2105" text-anchor="middle">corresponde</text>
+<polygon points="1002.5,2190 1037.5,2225.0 1002.5,2260 967.5,2225.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="1002.5" y="2230.0" text-anchor="middle">×</text>
+<text x="1002.5" y="2276" text-anchor="middle">Aprobación vigente</text>
+<rect x="480.0" y="2315" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="2339" text-anchor="middle">Ejecutar comando archive explícito</text>
+<rect x="480.0" y="2440" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="2464" text-anchor="middle">Verificar estado, decisión y</text>
+<text x="602.5" y="2480" text-anchor="middle">planning_run_id vigentes</text>
+<polygon points="602.5,2565 637.5,2600.0 602.5,2635 567.5,2600.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="2605.0" text-anchor="middle">×</text>
+<text x="602.5" y="2651" text-anchor="middle">Gate de archive</text>
+<rect x="480.0" y="2690" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="2714" text-anchor="middle">Archive y cierre según opciones</text>
+<circle cx="602.5" cy="2835.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="4"/>
+<text x="602.5" y="2871" text-anchor="middle">Cerrado</text>
+</svg>

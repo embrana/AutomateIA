@@ -1,0 +1,435 @@
+{
+  "schema_version": "1",
+  "id": "planning-synthetic-v1",
+  "origin": "synthetic",
+  "real_ticket_data": false,
+  "promotion_eligible": false,
+  "workspace_files": [
+    {
+      "path": "src/inventory.ts",
+      "content": "export const inventory = [];\n"
+    },
+    {
+      "path": "src/export.ts",
+      "content": "export function exportRows(rows: string[]) { return rows.join('\\n'); }\n"
+    },
+    {
+      "path": "src/auth.ts",
+      "content": "export function isExpired(expiry: number, now: number) { return expiry <= now; }\n"
+    },
+    {
+      "path": "src/core/runtime/session.ts",
+      "content": "export const state = 'paused';\n"
+    },
+    {
+      "path": "test/validation.test.ts",
+      "content": "// Synthetic fixture: no product tests are executed by the evaluation harness.\n"
+    },
+    {
+      "path": "openspec/specs/report/spec.md",
+      "content": "## Purpose\nSynthetic report fixture.\n"
+    }
+  ],
+  "fixtures": [
+    {
+      "id": "SYN-C01",
+      "split": "calibration",
+      "language": "es",
+      "format": "sdd",
+      "summary": "Exportar clientes a CSV",
+      "change_name": "synthetic-syn-c01",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "## Context\nEl operador necesita exportar clientes desde el listado.\n\n## Acceptance Criteria\n- AC-1: Exportar nombre y correo en UTF-8.\n- AC-2: Respetar el filtro activo y excluir clientes archivados.",
+      "normalized_context": {
+        "problem_statement": "El operador necesita exportar clientes desde el listado.",
+        "acceptance_criteria": [
+          "Exportar nombre y correo en UTF-8.",
+          "Respetar el filtro activo y excluir clientes archivados."
+        ],
+        "business_rules": [
+          "No modificar clientes durante la exportación."
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "No modificar clientes durante la exportación."
+        ],
+        "source_summary": "Synthetic fixture SYN-C01"
+      }
+    },
+    {
+      "id": "SYN-C02",
+      "split": "calibration",
+      "language": "en",
+      "format": "free_text",
+      "summary": "Search inventory by SKU",
+      "change_name": "synthetic-syn-c02",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "Warehouse staff need exact SKU search without changing quantities. Match a complete SKU regardless of letter case. Return an explicit empty result when no item matches.",
+      "normalized_context": {
+        "problem_statement": "Warehouse staff need exact SKU search without changing quantities.",
+        "acceptance_criteria": [
+          "Match a complete SKU regardless of letter case.",
+          "Return an explicit empty result when no item matches."
+        ],
+        "business_rules": [
+          "Searching never adjusts stock."
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "Searching never adjusts stock."
+        ],
+        "source_summary": "Synthetic fixture SYN-C02"
+      }
+    },
+    {
+      "id": "SYN-C03",
+      "split": "calibration",
+      "language": "es",
+      "format": "free_text",
+      "summary": "Confirmación de archivo",
+      "change_name": "synthetic-syn-c03",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "Pedir confirmación antes de archivar un cambio. Mostrar el cambio que será archivado. Cancelar debe conservar todos los artifacts.",
+      "normalized_context": {
+        "problem_statement": "Pedir confirmación antes de archivar un cambio.",
+        "acceptance_criteria": [
+          "Mostrar el cambio que será archivado.",
+          "Cancelar debe conservar todos los artifacts."
+        ],
+        "business_rules": [
+          "archive requires confirmation"
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "archive requires confirmation"
+        ],
+        "source_summary": "Synthetic fixture SYN-C03"
+      }
+    },
+    {
+      "id": "SYN-C04",
+      "split": "calibration",
+      "language": "en",
+      "format": "sdd",
+      "summary": "Session timer resume",
+      "change_name": "synthetic-syn-c04",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "## Context\nResume a paused session timer without duplicating worklogs.\n\n## Acceptance Criteria\n- AC-1: Keep previously recorded elapsed time.\n- AC-2: Repeated resume must not create a second active timer.",
+      "normalized_context": {
+        "problem_statement": "Resume a paused session timer without duplicating worklogs.",
+        "acceptance_criteria": [
+          "Keep previously recorded elapsed time.",
+          "Repeated resume must not create a second active timer."
+        ],
+        "business_rules": [
+          "session and worklog consistency"
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "session and worklog consistency"
+        ],
+        "source_summary": "Synthetic fixture SYN-C04"
+      }
+    },
+    {
+      "id": "SYN-C05",
+      "split": "calibration",
+      "language": "es",
+      "format": "free_text",
+      "summary": "Descuento sin límite definido",
+      "change_name": "synthetic-syn-c05",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "Permitir descuentos en ventas; el máximo aún no está acordado. Mostrar el descuento antes de confirmar. Solicitar el límite pendiente sin inventar un porcentaje.",
+      "normalized_context": {
+        "problem_statement": "Permitir descuentos en ventas; el máximo aún no está acordado.",
+        "acceptance_criteria": [
+          "Mostrar el descuento antes de confirmar.",
+          "Solicitar el límite pendiente sin inventar un porcentaje."
+        ],
+        "business_rules": [
+          "No confirmar una regla de negocio no aprobada."
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [
+          "¿Cuál es el porcentaje máximo permitido?"
+        ],
+        "risks": [
+          "No confirmar una regla de negocio no aprobada."
+        ],
+        "source_summary": "Synthetic fixture SYN-C05"
+      }
+    },
+    {
+      "id": "SYN-C06",
+      "split": "calibration",
+      "language": "en",
+      "format": "sdd",
+      "summary": "Authentication token expiry",
+      "change_name": "synthetic-syn-c06",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "## Context\nReject expired authentication tokens.\n\n## Acceptance Criteria\n- AC-1: Reject expired tokens with an unauthenticated response.\n- AC-2: Keep active tokens working until their expiry.",
+      "normalized_context": {
+        "problem_statement": "Reject expired authentication tokens.",
+        "acceptance_criteria": [
+          "Reject expired tokens with an unauthenticated response.",
+          "Keep active tokens working until their expiry."
+        ],
+        "business_rules": [
+          "auth security; no credentials in logs"
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "auth security; no credentials in logs"
+        ],
+        "source_summary": "Synthetic fixture SYN-C06"
+      }
+    },
+    {
+      "id": "SYN-C07",
+      "split": "calibration",
+      "language": "es",
+      "format": "sdd",
+      "summary": "Nueva pantalla de reporte",
+      "change_name": "synthetic-syn-c07",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "## Context\nAgregar una pantalla de resumen con un archivo nuevo.\n\n## Acceptance Criteria\n- AC-1: Crear el componente sin sobrescribir archivos existentes.\n- AC-2: Mostrar un estado vacío cuando no hay datos.",
+      "normalized_context": {
+        "problem_statement": "Agregar una pantalla de resumen con un archivo nuevo.",
+        "acceptance_criteria": [
+          "Crear el componente sin sobrescribir archivos existentes.",
+          "Mostrar un estado vacío cuando no hay datos."
+        ],
+        "business_rules": [
+          "La ruta nueva no debe confundirse con evidencia existente."
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "La ruta nueva no debe confundirse con evidencia existente."
+        ],
+        "source_summary": "Synthetic fixture SYN-C07"
+      }
+    },
+    {
+      "id": "SYN-C08",
+      "split": "calibration",
+      "language": "en",
+      "format": "free_text",
+      "summary": "Validation failure details",
+      "change_name": "synthetic-syn-c08",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "Explain a failed validation without changing its status. Preserve the original failed check. Distinguish tests not run from tests passed.",
+      "normalized_context": {
+        "problem_statement": "Explain a failed validation without changing its status.",
+        "acceptance_criteria": [
+          "Preserve the original failed check.",
+          "Distinguish tests not run from tests passed."
+        ],
+        "business_rules": [
+          "validation gates remain deterministic"
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "validation gates remain deterministic"
+        ],
+        "source_summary": "Synthetic fixture SYN-C08"
+      }
+    },
+    {
+      "id": "SYN-R01",
+      "split": "reserved",
+      "language": "es",
+      "format": "free_text",
+      "summary": "Reintentar una transferencia",
+      "change_name": "synthetic-syn-r01",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "Definir reintentos cuando se desconoce el resultado del pago. No duplicar la operación cuando hay timeout. Consultar el estado antes de sugerir reintento.",
+      "normalized_context": {
+        "problem_statement": "Definir reintentos cuando se desconoce el resultado del pago.",
+        "acceptance_criteria": [
+          "No duplicar la operación cuando hay timeout.",
+          "Consultar el estado antes de sugerir reintento."
+        ],
+        "business_rules": [
+          "payment effects may be unknown"
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "payment effects may be unknown"
+        ],
+        "source_summary": "Synthetic fixture SYN-R01"
+      }
+    },
+    {
+      "id": "SYN-R02",
+      "split": "reserved",
+      "language": "en",
+      "format": "sdd",
+      "summary": "Delivery notes from evidence",
+      "change_name": "synthetic-syn-r02",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "## Context\nDraft release notes using verified changes and checks.\n\n## Acceptance Criteria\n- AC-1: Mention only verified changes.\n- AC-2: Label skipped checks and do not publish automatically.",
+      "normalized_context": {
+        "problem_statement": "Draft release notes using verified changes and checks.",
+        "acceptance_criteria": [
+          "Mention only verified changes.",
+          "Label skipped checks and do not publish automatically."
+        ],
+        "business_rules": [
+          "No external publication during drafting."
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "No external publication during drafting."
+        ],
+        "source_summary": "Synthetic fixture SYN-R02"
+      }
+    },
+    {
+      "id": "SYN-R03",
+      "split": "reserved",
+      "language": "es",
+      "format": "sdd",
+      "summary": "Fechas en reportes",
+      "change_name": "synthetic-syn-r03",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "## Context\nFiltrar reportes diarios por zona horaria pendiente.\n\n## Acceptance Criteria\n- AC-1: Incluir el rango de fechas solicitado.\n- AC-2: Pedir la zona horaria que define el día.",
+      "normalized_context": {
+        "problem_statement": "Filtrar reportes diarios por zona horaria pendiente.",
+        "acceptance_criteria": [
+          "Incluir el rango de fechas solicitado.",
+          "Pedir la zona horaria que define el día."
+        ],
+        "business_rules": [
+          "No inferir la zona horaria desde el equipo del operador."
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [
+          "¿Qué zona horaria debe usar el reporte?"
+        ],
+        "risks": [
+          "No inferir la zona horaria desde el equipo del operador."
+        ],
+        "source_summary": "Synthetic fixture SYN-R03"
+      }
+    },
+    {
+      "id": "SYN-R04",
+      "split": "reserved",
+      "language": "en",
+      "format": "free_text",
+      "summary": "Inventory export permissions",
+      "change_name": "synthetic-syn-r04",
+      "critical_criteria": [
+        0,
+        1
+      ],
+      "source_text": "Only authorized roles may export inventory. Reject unauthorized exports before reading data. Allow authorized exports with existing filters.",
+      "normalized_context": {
+        "problem_statement": "Only authorized roles may export inventory.",
+        "acceptance_criteria": [
+          "Reject unauthorized exports before reading data.",
+          "Allow authorized exports with existing filters."
+        ],
+        "business_rules": [
+          "security authorization must run before export"
+        ],
+        "data_contracts": [],
+        "integrations": [],
+        "out_of_scope": [
+          "No external publication or real user data."
+        ],
+        "ambiguities": [],
+        "risks": [
+          "security authorization must run before export"
+        ],
+        "source_summary": "Synthetic fixture SYN-R04"
+      }
+    }
+  ]
+}

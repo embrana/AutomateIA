@@ -149,6 +149,8 @@ export interface AgentRun extends RuntimeFileBase {
 
 export interface ApprovalRequest extends RuntimeFileBase {
   approval_id: string;
+  /** Archive checkpoints created after Planning opt-in are bound to this run. */
+  planning_run_id?: string;
   ticket_key: string;
   session_id: string;
   change_name?: string;

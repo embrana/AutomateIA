@@ -1,0 +1,245 @@
+## Context
+
+Estado inspeccionado el 2026-11-13 en la rama codex/manual-jira-opsx-workflow-test. Este documento describe arquitectura PROPUESTA, no funcionalidad entregada.
+
+Avance del 2026-11-16: se implementaron el servicio, el harness offline y Planning shadow con el orquestador. Las correcciones de auditoría añaden justificaciones obligatorias (contrato/prompt v2.1), presupuesto de contexto consistente, redacción integral de diagnósticos, pedido manual exportable y cierre/aprobaciones ligados al run de Planning. El plan operativo conserva v1; evaluación real, promoción y consumidores v2 siguen pendientes. El alcance comprobado está en [la entrega actual](../../../docs/agentic-runtime/AI-PILOT-IMPLEMENTATION.md).
+
+El runtime actual es un workflow multiagente con orquestación central, secuencia predefinida, ciclos de corrección, estado persistido y aprobaciones humanas. AgentOrchestrator coordina Context → ProjectEvidence → RootSpecAuthor → RootSpecCritic → Spec → Planning → Implementation → Critic → Validation → Delivery.
+
+AgentBackendRegistry ya resuelve API compatible con OpenAI, Anthropic, Gemini, command y manual. Solo RootSpecAuthor, RootSpecCritic, Implementation y Critic invocan el registro. Los dos Root Spec deshabilitan fallback al backend predeterminado; Implementation y Critic lo permiten. Mantener esta diferencia durante la migración.
+
+Planning genera tres pasos genéricos, clasifica riesgo con palabras clave y prioriza archivos por rutas. Context usa parseo SDD o heurísticas. ProjectEvidence recupera candidatos y referencias. Spec crea artifacts. ValidationRunner valida delta specs de OpenSpec: NO representa ejecución completa de tests de producto. Delivery produce resúmenes y decisiones; worklog_allowed requiere auditoría porque actualmente se fija en true.
+
+Fuentes: src/agents/base/Agent.ts; src/core/runtime/agent-backends/{BackendRegistry,types,routes}.ts; src/core/runtime/validation/ValidationRunner.ts; src/agents/planning/PlanningAgent.ts.
+
+## Goals / Non-Goals
+
+Objetivo: todos los agentes pueden configurar una capa de IA con contratos evaluables, manteniendo las rutas existentes y la autoridad del runtime.
+
+Fuera de alcance: reescritura del orquestador, swarm autónomo, creación dinámica de agentes, entrenamiento de modelos, publicación remota, acceso directo a una GUI desktop, elección obligatoria de proveedor, RAG vectorial obligatorio o ejecución automática de todos los modelos en cada etapa.
+
+## Decisions
+
+### D1. Mantener orquestación central y almacenamiento actual
+
+Ampliar el runtime existente. Un grafo declarativo, event bus o motor durable solo se justificará con necesidades verificadas de concurrencia, ejecución distribuida o recuperación prolongada. No incorporar ahora esa complejidad.
+
+### D2. Servicio común sobre adaptadores existentes
+
+Nombre propuesto: AgentAiService, ubicado en src/core/runtime/agent-backends/. Reutiliza AgentBackendRegistry y los transportes existentes; no añade un segundo registro.
+
+Responsabilidades: resolver configuración, comprobar capacidades, preparar contexto delimitado, invocar, validar schema y semántica, clasificar resultado y registrar metadatos sanitizados. Los agentes conservan prompts y contratos de dominio; el orquestador conserva transiciones y aprobaciones. Inyectar el servicio para permitir pruebas sin red.
+
+Secuencia:
+1. Construir entrada delimitada sin efectos de dominio.
+2. Resolver modo, ruta, permisos y presupuesto; ejecutar preflight y luego validar baseline cuando corresponda.
+3. Preparar prompt con versión y referencias verificadas.
+4. Invocar con timeout y cancelación propagada.
+5. Validar schema y comprobaciones semánticas.
+6. Persistir resultado diagnóstico y seleccionar salida efectiva según modo.
+7. Entregar resultado al orquestador, que aplica las políticas de continuación.
+
+### D3. Comportamiento separado de transporte
+
+La ausencia de agents.execution.<route> conserva la ruta legacy completa; no equivale a deterministic. Para Planning y los cinco agentes restantes de la expansión, esa ruta legacy es determinista. Para los cuatro conectados originalmente puede invocar IA y aplicar sus fallbacks actuales. El contrato endurecido rige únicamente al optar por la nueva ruta; no promete conservar aprobaciones legacy ante errores.
+
+La migración preserva configuración de transporte y lectura de artifacts históricos, pero introduce cambios de error explícitos al activar la nueva ruta. Documentar esa activación y permitir volver a legacy conservando evidencias; no presentar rollback a legacy como una garantía equivalente de seguridad.
+
+Un baseline es una implementación local sin invocación al modelo, identificada por versión y snapshot de entrada. Un resultado legacy que llamó a IA no se etiqueta deterministic.
+
+Configuración bajo agents.execution.<route>: mode, on_error, timeout_ms y max_attempts. Planning ya consume esta configuración en deterministic/shadow desde el CLI existente; assisted devuelve mode_not_ready. El resto de la matriz es arquitectura objetivo. Ver el ejemplo de configuración y sus límites en AI-PILOT-IMPLEMENTATION.md.
+
+| Modo | Llamada al backend | Salida efectiva |
+| --- | --- | --- |
+| deterministic | No | Baseline local registrado para ese rol |
+| shadow | Sí, solo análisis | Baseline local; candidato aislado, nunca efectivo |
+| assisted | Sí | Candidato validado, sujeto a política |
+
+on_error admite deterministic_fallback o escalate. Fallback exige baseline válido y elegibilidad explícita por rol. Manual produce prepared; no existe outcome candidate_unavailable. En assisted no hay salida efectiva hasta resolver la intervención; el piloto no incluye importación de respuestas manuales. El operador puede resolver la configuración y relanzar con un backend ejecutable, conservando el run prepared previo.
+
+Planning manual exporta ai-manual-request.json, separado de los metadatos: copia sanitizada de system_prompt/task_prompt con contexto, schema y versiones. automatic_import=false hace explícito que trasladarlo a una IA de escritorio no reanuda el workflow ni importa su respuesta. La redacción por valores conocidos alcanza también criterios, manifests y este pedido; no se persisten payloads crudos del proveedor.
+
+Sin nueva configuración se conserva legacy, incluido el enrutamiento de los cuatro actuales. Los seis nuevos no activan IA por defecto. Configuraciones inválidas fallan antes de llamar o editar.
+
+Matriz objetivo (solo Planning D/S está disponible en la nueva ruta). D=deterministic, S=shadow, A=assisted. S exige candidato sin herramientas de escritura; el baseline se calcula sobre la misma entrada antes de efectos. En Spec se persiste únicamente la salida seleccionada una vez. Validation/Delivery conservan resultados de dominio aunque el diagnóstico/borrador no esté disponible.
+
+| Agente | Baseline local sin IA | Modos nuevos | Fallback en assisted / autoridad |
+| --- | --- | --- | --- |
+| Context | Parseo SDD/heurísticas | D/S/A | Permitido, con inferencias señaladas |
+| ProjectEvidence | Recuperación/ranking actuales | D/S/A | Permitido, cobertura delimitada |
+| RootSpecAuthor | buildFallbackSpec | D/S/A | Permitido como borrador; revisión sigue obligatoria |
+| RootSpecCritic | Hallazgos deterministas | D/S/A | No: fallo de IA no autoriza aceptación |
+| Spec | Transformación local a propuesta de artifacts | D/S/A | Permitido; persistencia única por runtime |
+| Planning | Plan heurístico actual | D/S/A | Permitido; riesgo evaluado por política |
+| Implementation | Inspección del diff existente; no genera código | D/A | No: fallo exige reconciliar efectos/escalar |
+| Critic | Hallazgos deterministas | D/S/A | No: fallo de IA no autoriza aprobación |
+| Validation | Checks y clasificación actuales | D/S/A | Diagnóstico opcional; no cambia resultado determinista |
+| Delivery | Resumen local y decisiones actuales | D/S/A | Borrador opcional; no habilita efectos externos |
+
+Implementation no admite S en esta iniciativa: comparar ediciones exige un diseño separado de workspaces aislados. D conserva inspección del diff; no acredita código implementado por IA. Elegir D para críticos es una política determinista explícita, nunca un fallback silencioso tras fallo de IA.
+
+Orden de evaluación: configuración → preflight → baseline válido → invocación → schema/evidencia → selección → gate de dominio/acciones.
+
+| Modo / condición | outcome | selected_source / effective_output | Continuación |
+| --- | --- | --- | --- |
+| D válido | not_invoked | deterministic / baseline | Gates de dominio |
+| S + respuesta válida | executed_valid | deterministic / baseline | Candidato solo diagnóstico |
+| S + fallo de invocación o manual | fallo correspondiente o prepared | deterministic / baseline | Registrar candidato ausente; no promover |
+| A + respuesta válida | executed_valid | ai / candidato | Postflight y gates |
+| A + error y fallback elegible configurado | fallo correspondiente | deterministic_fallback / baseline | Gates; visible como degradación |
+| A + error sin fallback elegible | fallo correspondiente | null / null | Escalar; no consumir candidato |
+| A + manual prepared | prepared | null / null | Intervención; no simular ejecución |
+| Cualquier modo + configuración/capacidades/permisos inválidos en preflight | rejected | null / null | Detener antes de efectos |
+| Cualquier modo + presupuesto o plazo absoluto agotado | budget_exceeded o timed_out | null / null | Escalar sin consumir baseline; abortar llamada pendiente |
+| Cualquier modo + cancelación | cancelled | null / null | Detener; reconciliar efectos si existen |
+
+Baseline inválido detiene con failed y salida null. Cancelación no permite continuar con baseline. Agotamiento del presupuesto temporal en cualquier fase usa budget_exceeded con salida null; vencer el timeout absoluto del servicio usa timed_out con salida null. El plazo abarca preflight, promoción, snapshot, baseline, invocación, validación y recuperación dentro de AgentAiService. Solo un timeout temprano del transporte, con plazo restante y baseline revalidado, puede aplicar recuperación. La preparación de Planning anterior al servicio y la persistencia posterior no están incluidas. failed no significa test fallido: el veredicto de dominio vive en su propio reporte. Para Validation/Delivery en A, on_error=deterministic_fallback permite conservar el veredicto/resumen local; no implica que la IA haya pasado.
+
+### D4. Contratos explícitos y compatibilidad
+
+Usar schemas runtime versionados por rol, aprovechando la infraestructura de validación existente cuando sea adecuada. JSON válido no equivale a respuesta válida.
+
+Solicitud común implementada como AiExecutionRequestSchema v1: agent_name, run_id, ticket/session/cycle/change ids cuando existan, backend/model, prompt_version, input_schema_version, output_schema_version, execution_mode, on_error, input_refs, context_snapshot_id, constraints y budget. Se valida antes de invocar y se conserva sanitizada dentro del registro v2; callbacks, señales de cancelación y prompts quedan fuera de este descriptor serializable.
+
+Resultado interno implementado en el servicio común:
+- outcome: not_invoked, executed_valid, prepared, unavailable, timed_out, invalid_output, failed, budget_exceeded, rejected o cancelled.
+- selected_source: deterministic, ai, deterministic_fallback o null cuando no hay salida seleccionada.
+- candidate_output y effective_output separados y nullables; candidate_output solo contiene salida validada, no payload inválido.
+- diagnostics, validated_evidence_refs, duration_ms y attempts.
+- usage nullable y cost con status measured/estimated/unavailable, amount nullable, currency y provenance; una estimación registra método/margen/tarifa/fecha. null significa desconocido, nunca cero inferido.
+
+Estos campos no reemplazan directamente AgentResultEnvelope.status ni AgentInvocationResult.status. Un adaptador de compatibilidad los mapea a los contratos existentes y evita nuevas transiciones no soportadas. No marcar validation PASSED por el solo hecho de que una invocación fue ejecutada.
+
+Registro v2 añade request, phase y validated_evidence_refs de la salida efectiva; request=null solo representa rechazo de configuración/solicitud en preflight. La matriz se valida antes de devolver el resultado y antes de persistir. AiResult discrimina por selected_source; AiAgentResultEnvelope por status. AiAgentResult.ts adapta el piloto y valida envelopes en el orquestador. La lectura de v1 no inventa el modo ausente; las rutas legacy sin opt-in siguen usando sus envelopes existentes. Esta entrega no migra consumidores de ExecutionPlan ni habilita otros roles del servicio.
+
+Validar tanto schema como referencias existentes, ids de criterios, alcance permitido y versiones. Campos desconocidos que puedan afectar permisos/estado se rechazan. Conservar reportes históricos legibles; migración aditiva y lectores compatibles con ausencia de nuevos campos.
+
+Mapeo a AgentResultEnvelope: salida seleccionada válida permite SUCCEEDED salvo que las reglas de dominio exijan ESCALATED; un baseline con validación fallida puede devolver SUCCEEDED como ejecución del agente y validation_result=FAILED. Ausencia de salida por prepared/error no recuperado → ESCALATED + REQUEST_HUMAN_APPROVAL, sin publicar output de dominio. rejected → REJECTED + STOP. cancelled → SKIPPED + STOP más registro de cancelación de ejecución. El adaptador debe impedir persistencia de un output null como reporte válido; ajustar orquestador y unión discriminada de tipos, conservando lectura de formatos históricos. Las transiciones solo usan estados soportados.
+
+### D5. Permisos y shadow realmente aislado
+
+Un prompt read-only no constituye un sandbox. API recibe solo el paquete autorizado; command debe declarar y demostrar capacidades de ejecución restringida. Un backend que solo permite direct_edit no es elegible para shadow ni roles read-only sin aislamiento real.
+
+La rama candidata shadow no cambia código, artifacts canónicos, gates, aprobaciones ni acciones Jira; sí escribe diagnósticos. El flujo baseline conserva los efectos autorizados normales de la etapa, aplicados una sola vez después de seleccionar salida. Evaluaciones offline usan fixtures/workspaces aislados, nunca tickets reales. Rechazar un runner sin garantías puede reducir compatibilidad al optar por los modos nuevos: es un cambio deliberado, no un comportamiento legacy preservado.
+
+Spec: la IA entrega contenido propuesto; el runtime valida y escribe mediante lista explícita de archivos permitidos. Implementation: conservar workspace_actions y direct_edit existentes, pero comprobar controles del runner y riesgo antes de invocar; observar un diff después no revierte una acción prohibida ya ejecutada. No ampliar permisos durante esta migración.
+
+### D6. Evidencia y contexto
+
+En Planning, max_context_bytes rige la captura y la suma UTF-8 de los prompts finales (incluidos snapshot y schema). El límite por defecto es 65.536 y el máximo configurable 1.048.576; excederlo devuelve rejected/context_limit_exceeded antes de invocar, sin un techo fijo adicional en la preparación ni truncamiento implícito.
+
+Contexto por rol con límites explícitos de bytes/tokens y selección reproducible. Registrar ids de fuentes, hash/revisión del contenido y motivos de truncamiento. Separar instrucciones de ticket/repositorio como datos no confiables.
+
+Cada afirmación relevante lleva provenance: explicit, inferred, proposed o unconfirmed; referencias y preguntas. El modelo no decide que su propia confianza constituye prueba. Planning recibirá Root Spec aceptada, criterios con ids, artifacts relevantes y evidencia; modificar su contrato de entrada, hoy centrado en NormalizedContext, de forma compatible.
+
+ProjectEvidence: búsqueda determinista seguida de análisis IA; no anunciar búsqueda exhaustiva si se truncó. Rutas y fragmentos deben verificarse contra el snapshot consultado.
+
+#### D6.1 Evidencia existente y archivos por crear
+
+Separar evidence_refs (fuentes existentes verificadas) de proposed_targets (archivos a crear/modificar/eliminar con operation y justificación). Un create no exige que el archivo exista; sí exige validar el ancestro existente real y todos los segmentos nuevos, contención, symlinks y permisos. Una fuente inventada sigue siendo inválida. Verificar nuevamente antes de escribir; si apareció un archivo en un destino create, bloquear o regenerar diff, nunca sobrescribir implícitamente.
+
+#### D6.2 Contrato Planning → Implementation → Critic
+
+Antes del piloto, un adaptador local prepara criterios con ids estables sin depender de Context asistido. Conserva ids explícitos; para texto sin id usa identificador derivado del ticket, snapshot y posición normalizada, persistido en un manifest. Duplicados o requisitos reordenados no se reasignan silenciosamente: crear revisión y mapping revisable. Registrar fuente e inferencia. Verificar que Root Spec y review aprobado correspondan al mismo hash/revisión; si faltan o difieren, bloquear assisted y reportar precondición ausente. Shadow puede evaluar fixtures aprobadas sin generar aprobaciones reales.
+
+ExecutionPlan v2 agrega plan_id, revision, criterion_refs, evidence_refs, proposed_targets y steps con id estable, depends_on, task_refs y completion_checks. Validar ids únicos, dependencias existentes y sin ciclos. Un cambio semántico invalida los resultados asociados a pasos afectados; un cambio de versión no marca trabajo como completo.
+
+La transición a assisted requiere actualizar TODOS los consumidores: AgentOrchestrator (entrada/persistencia/render), ImplementationAgent, CriticAgent, ValidationAgent y resúmenes de Delivery. Un reporte de avance contiene plan_id/revision, step_id, estado pending/in_progress/verified/blocked y evidence_refs. verified requiere checks asociados y evidencia comprobada; el modelo solo propone progreso. No inferir cumplimiento por nombre P1/P2/P3, existencia de diff o archivo de test. Un test agregado puede probarse como artifact existente; pasar tests requiere reporte de ejecución. En v2, tasks.md completo por sí solo no acredita progreso verified ni habilita archive: Validation debe comprobar los completion_checks obligatorios y sus evidencias. AIC-02b incluye el contrato mínimo de verificación y un adaptador de resultados de comandos existentes para esos checks, sin esperar al diagnóstico IA de AIC-06.
+
+Lectura v1 permanece soportada; su progreso heurístico se muestra como legacy_unverified, sin convertirlo automáticamente en verified v2. AIC-02a shadow no entrega v2 al implementador; AIC-02b migra consumidores y prueba planes de 1, 3 y 8 pasos con ids arbitrarios antes de assisted.
+
+### D7. Fronteras de dominio
+
+- Context interpreta y conserva fuente; no inventa requisitos confirmados.
+- ProjectEvidence descubre y explica evidencia.
+- RootSpecAuthor redacta la definición raíz; RootSpecCritic la revisa.
+- Spec deriva artifacts; no redefine silenciosamente negocio aprobado.
+- Planning propone pasos, dependencias, archivos y tests vinculados a criterios.
+- Implementation realiza cambios permitidos; Critic revisa sin editarlos.
+- Validation usa IA para diagnóstico; resultados de ejecutores y gates siguen deterministas.
+- Delivery usa IA para borradores; permisos de archive, worklogs y publicación siguen en código.
+
+Separar diagnóstico de Validation del juicio de Critic para no duplicar revisiones generales. En la ruta nueva, fallos de revisión IA no se transforman en aprobación automática. Esto endurece el comportamiento de críticos legacy y debe aparecer en notas de migración.
+
+#### D7.1 Origen de resultados de tests
+
+AIC-02b introduce el contrato mínimo y un adaptador de reportes locales para evidenciar completion_checks; AIC-06 amplía su importación/agregación en Validation y añade diagnóstico IA de verificaciones ejecutadas por herramientas existentes; crear un ejecutor universal queda fuera de alcance. Contrato VerificationReport v1: run_id, workspace_snapshot_id, producer, command_or_check_id, started_at, finished_at, exit_code opcional, status passed/failed/skipped, log_refs e integridad/procedencia del reporte. Unverified es la clasificación del importador cuando no puede confiar en un reporte, no un status declarado por su productor. Declaraciones del LLM no cuentan como ejecución.
+
+Solo adaptadores de herramientas permitidos pueden aportar reportes efectivos; un JSON arbitrario o hash sin procedencia no demuestra ejecución. Reportes ausentes, obsoletos o no verificables quedan skipped/unverified y un check obligatorio no se satisface. El runtime configura checks requeridos; no deducirlos del resumen del modelo. openspec_validate sigue siendo un check distinto de build y tests. La infraestructura se probará con fixtures, más smoke de importación de un resultado real cuando esté disponible.
+
+### D8. Fallos, reintentos y presupuesto
+
+Aplicar deadline por invocación y presupuesto restante del ciclo. max_attempts es explícito y persistido; por defecto una invocación en el primer piloto, sin reintentos silenciosos. Reintentos futuros solo para fallos transitorios identificados y sin repetir efectos desconocidos.
+
+Si command expiró tras posibles ediciones, inspeccionar estado y escalar/reconciliar; no reejecutar ciegamente. Cancelación detiene subprocesos según plataforma y produce registro terminal. Registrar límites y valor observado para presupuestos excedidos.
+
+### D9. Observabilidad y evaluaciones
+
+Extender artifacts de agent-runs; usar nombres explícitos en un registro/manifest, no globbing para modificar o borrar archivos generados. Propuesta: ai-invocation.json, ai-candidate.json, ai-comparison.json por run aislado. Evitar guardar credenciales, headers y payloads crudos por defecto; metadatos mínimos y referencias sanitizadas. Tokens/costo opcionales con procedencia y versión de tarifa cuando se calculan.
+
+Separar dos conjuntos:
+- Corpus funcional inicial propuesto: 12 tickets (8 calibración y 4 reservados), estructurados/no estructurados, español/inglés y ambigüedad. Congelar baseline en AIC-00; ejecutar tres repeticiones de candidatos cuando exista Planning en AIC-02a. No afirmar significancia estadística.
+- Suite técnica independiente: JSON inválido, referencias inventadas, nuevos destinos válidos, timeout, cancelación, inyección, rutas y permisos. Ejecutar con backends falsos, sin consumir el conjunto reservado ni promediar estos checks con calidad funcional.
+
+AIC-00 entrega fixtures, baseline y protocolo, no una comparación con un agente aún inexistente. Harness inicial admite candidatos grabados/mock; el reporte real y la promoción pertenecen a AIC-02.
+
+Rúbrica 0–2 por cobertura, especificidad, secuencia, trazabilidad y viabilidad. Anclas: 0=ausente/incorrecto, 1=parcial que requiere corrección, 2=completo y comprobable; conservar ejemplos calibrados por dimensión y justificar puntajes. Definir criterios críticos por fixture antes de evaluar; cambios al prompt después de ver el reservado exigen nuevo conjunto reservado. Registrar cobertura de criterios, referencias válidas, afirmaciones no respaldadas, correcciones humanas, duración y costo conocido. Ciclos de implementación se miden después en piloto controlado, no se deducen solo del plan.
+
+Gate de promoción: todos los invariantes de permisos/contrato pasan; cero acciones prohibidas en shadow; cero referencias inexistentes aceptadas en fixtures; candidato mejora rúbrica agregada frente a baseline sin regresión en criterios críticos. Antes de observar resultados candidatos, el responsable fija tolerancia de calidad, límite de latencia y política de costo en el protocolo. Si faltan, la promoción queda bloqueada. Política de costo: measured (usage/tarifa), estimated (estimador documentado con margen) o unavailable (sin cifra, nunca cero). Si se exige tope monetario estricto, unavailable bloquea promoción; alternativamente, puede aprobarse explícitamente costo no medible con límites de invocaciones/tiempo, dejando claro que no garantizan un gasto monetario. Registrar modelo/tarifa/fecha del estimador. Es una propuesta de gate, no resultados medidos.
+
+Promoción: guardar una decisión local revisada con id, agente, backend/modelo, prompt/schema, snapshot del corpus y protocolo, resultado de evaluación, revisor y vigencia. Preflight verifica ese registro antes de ejecutar un backend en assisted o consumir su salida; editar mode en configuración no omite el gate. La preparación manual puede producir prepared sin promoción porque no ejecuta IA ni selecciona salida efectiva; no habilita continuar el workflow. Cambiar prompt/schema/modelo o política invalida esa decisión hasta reevaluar. Rollback desactiva assisted por agente conservando los runs; nunca deshace ediciones previas automáticamente.
+
+### D10. Cross-platform y artefactos
+
+Usar path.join/path.resolve para filesystem y serialización de referencias normalizada. Validar contención con rutas resueltas/realpath y symlinks, no solo prefijos de texto. Probar Windows drive letters, separadores, case handling, rutas con espacios y escapes fuera del workspace, además de macOS/Linux. Manejar procesos sin asumir shell Unix. Un snapshot obsoleto se detecta antes de aplicar cambios y obliga a revalidación.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    O["Orquestador y estados"] --> A["Agente especializado"]
+    A --> C["Contexto y evidencia"]
+    C --> PRE["Preflight: permisos, modo y presupuesto"]
+    PRE --> S["AgentAiService propuesto"]
+    S --> R["AgentBackendRegistry existente"]
+    R --> API["Adaptadores API"]
+    R --> CLI["Command / manual"]
+    S --> V["Schemas y evidencia"]
+    V --> P["Postflight y gates del runtime"]
+    P --> E["Salida efectiva y acciones permitidas"]
+    V --> T["Artifacts de evaluación"]
+    E --> O
+```
+
+## Risks / Trade-offs
+
+- Más llamadas y latencia → modos opt-in, contexto acotado y presupuesto.
+- Errores tempranos propagados → provenance, gates y trazabilidad.
+- Drift de schemas/prompts → versiones y evaluaciones comparables.
+- Permisos inconsistentes entre API y CLI → capacidades verificadas y rechazo previo.
+- Fallback ocultando problemas → selected_source explícito y diagnósticos.
+- Misma IA evaluando su propia salida → checks deterministas y revisión humana de muestra reservada.
+- Backlog histórico mezclando intención y entrega → estado verificado separado en el plan.
+
+## Migration Plan
+
+AIC-00 corpus/baseline/protocolo → AIC-01 servicio mínimo para Planning → AIC-02a Planning shadow y evaluación → AIC-02b seguimiento v2/consumidores y promoción → AIC-08 migración de cuatro integraciones → AIC-03 Context → AIC-04 Evidence → AIC-05 Spec → AIC-06 Validation → AIC-07 Delivery. AIC-02a/b son hitos de la misma epic, no nuevas claves Jira.
+
+El orden es una prioridad de entrega, no una dependencia técnica global: AIC-08 requiere la evaluación 02a y los consumidores 02b solo si procesa planes v2; AIC-06 reutiliza el contrato/adaptador mínimo de verificación de AIC-02b; Context depende del servicio y adaptador de ids, no del éxito de promoción de Planning. Una evaluación desfavorable deja Planning en shadow y no obliga a detener agentes independientes. Para roles sin shadow, evaluar invocación/contratos con harness offline y fixtures aisladas, sin habilitar efectos del workflow de producción ni añadir un modo shadow de Implementation.
+
+AIC-01 habilita un adaptador API existente con mock como primer backend elegible para Planning; no exige migración de agentes existentes ni aislamiento CLI multiplataforma antes del piloto API. Los controles generales de filesystem sí se prueban donde apliquen. La elegibilidad CLI, direct_edit y cancelación de árboles de procesos se resuelven en AIC-08 antes de habilitarlos en la nueva ruta. No retirar soporte legacy.
+
+Cada entrega mantiene lectura histórica y rutas legacy por defecto, añade fixtures de regresión y documenta opciones nuevas y cambios deliberados de error. Rollback por agente a su comportamiento previo; conservar evidencia y configuración versionada. Deshabilitar IA no revierte ediciones ya realizadas: esos cambios requieren revisión y reversión específica. No ejecutar archive/worklogs como parte de una evaluación.
+
+## Open Questions
+
+Resolver en AIC-00 antes de evaluar candidatos: corpus real autorizado, responsable de revisión, backend/modelo del piloto y política de costo/latencia/calidad. No bloquean documentación ni pruebas mock; deben quedar congelados antes de la evaluación que justifique assisted.
+
+Verificación de límites de command/direct_edit y elegibilidad read-only se resuelve en AIC-08 antes de habilitar esos runners en la nueva ruta. No se presume que todo runner cumpla las mismas garantías.
+
+
+## Aclaraciones de contrato implementadas — 2026-11-17
+
+Las nuevas emisiones y escrituras requieren v2; createAiResultReaderSchema permite lectura histórica v1 explícita. El orquestador compara el resultado con la identidad activa (agente/run/ticket/sesión/ciclo/cambio/workspace) y modo capturado antes del run, además de la matriz interna. Planning solo admite salidas en deterministic/shadow. Un preflight fallido no puede seleccionar baseline; not_invoked/unavailable son selecciones locales válidas, no fallos de precondición recuperados. ESCALATED puede incluir un reporte, pero siempre exige REQUEST_HUMAN_APPROVAL; no cambia el veredicto de dominio ni permite consumir automáticamente ese reporte.
+
+Los mapas del estado implementado, separados de la arquitectura objetivo, están en [RUNTIME-FLOW-COHERENCE](../../../docs/agentic-runtime/RUNTIME-FLOW-COHERENCE.md).

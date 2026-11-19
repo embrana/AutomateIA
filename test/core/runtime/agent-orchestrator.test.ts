@@ -124,6 +124,7 @@ The system produces an execution plan before implementation.
       objective: 'Implement runtime-aware planning flow',
       test_strategy: ['unit_tests', 'integration_tests', 'openspec_validate'],
     });
+    await expect(fs.access(path.join(path.dirname(planningArtifact), 'ai-state.json'))).rejects.toMatchObject({ code: 'ENOENT' });
     expect(await fs.readFile(rootSpecArtifact, 'utf-8')).toContain('# SPEC:');
     expect(await fs.readFile(changeSpec, 'utf-8')).toContain('## ADDED Requirements');
   });

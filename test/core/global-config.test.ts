@@ -13,6 +13,14 @@ import {
 } from '../../src/core/global-config.js';
 import type { Profile, Delivery } from '../../src/core/global-config.js';
 
+const expectedDefaults = {
+  featureFlags: {}, profile: 'core', delivery: 'both', agents: {},
+  worklog: {
+    rounding: 'minute', min_seconds: 60,
+    comment_template: 'OpenSpec execution session', track_metadata_locally: true,
+  },
+};
+
 describe('global-config', () => {
   let tempDir: string;
   let originalEnv: NodeJS.ProcessEnv;
@@ -101,7 +109,7 @@ describe('global-config', () => {
 
       const config = getGlobalConfig();
 
-      expect(config).toEqual({ featureFlags: {}, profile: 'core', delivery: 'both' });
+      expect(config).toEqual(expectedDefaults);
     });
 
     it('should not create directory when reading non-existent config', () => {
@@ -138,7 +146,7 @@ describe('global-config', () => {
 
       const config = getGlobalConfig();
 
-      expect(config).toEqual({ featureFlags: {}, profile: 'core', delivery: 'both' });
+      expect(config).toEqual(expectedDefaults);
     });
 
     it('should log warning for invalid JSON', () => {
@@ -192,6 +200,21 @@ describe('global-config', () => {
     });
 
     describe('schema evolution', () => {
+      it('preserves an explicit AI execution opt-in without enabling it on legacy configurations', () => {
+        process.env.XDG_CONFIG_HOME = tempDir;
+        saveGlobalConfig({ agents: { default_backend: 'legacy' } });
+        expect(getGlobalConfig().agents?.execution).toBeUndefined();
+
+        saveGlobalConfig({ agents: {
+          default_backend: 'legacy',
+          execution: { planning: { mode: 'shadow', timeout_ms: 2000 } },
+        } });
+        expect(getGlobalConfig().agents).toEqual({
+          default_backend: 'legacy', routing: {}, backends: {},
+          execution: { planning: { mode: 'shadow', timeout_ms: 2000 } },
+        });
+      });
+
       it('should add default profile and delivery when loading old config without them', () => {
         process.env.XDG_CONFIG_HOME = tempDir;
         const configDir = path.join(tempDir, 'openspec');

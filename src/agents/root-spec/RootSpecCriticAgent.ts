@@ -5,6 +5,7 @@ import type {
   NormalizedContext,
 } from '../base/Agent.js';
 import { AgentBackendRegistry } from '../../core/runtime/agent-backends/BackendRegistry.js';
+import { sha256 } from '../../core/runtime/agent-backends/AiContext.js';
 import type { AgentBackendMode } from '../../core/runtime/agent-backends/config.js';
 import type { AgentInvocationResult } from '../../core/runtime/agent-backends/types.js';
 import type { ProjectEvidenceSummary } from './ProjectEvidenceResolverAgent.js';
@@ -41,6 +42,8 @@ export interface RootSpecCriticBackendInvocation {
 }
 
 export interface RootSpecCriticOutput {
+  /** Hash of the actual input reviewed, not of a later persisted document. */
+  reviewed_spec_sha256?: string;
   review_result: 'APPROVED' | 'CHANGES_REQUESTED';
   blocker_classification: 'ACCEPTABLE' | 'RESOLVABLE_TECHNICAL_TBDS' | 'BUSINESS_CLARIFICATION_REQUIRED';
   findings: RootSpecReviewFinding[];
@@ -302,6 +305,7 @@ export class RootSpecCriticAgent implements Agent<RootSpecCriticInput, RootSpecC
     const humanQuestions = Array.from(new Set([...deterministic.humanQuestions, ...backendQuestions]));
 
     const output: RootSpecCriticOutput = {
+      reviewed_spec_sha256: sha256(input.root_spec_markdown),
       review_result: reviewResult,
       blocker_classification: reviewResult === 'APPROVED'
         ? 'ACCEPTABLE'

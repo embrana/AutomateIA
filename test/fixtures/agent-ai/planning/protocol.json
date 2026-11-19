@@ -1,0 +1,76 @@
+{
+  "schema_version": "1",
+  "id": "planning-protocol-draft-v1",
+  "status": "draft_not_approved",
+  "corpus_id": "planning-synthetic-v1",
+  "baseline_algorithm": "PlanningAgent legacy implementation",
+  "repetitions": 3,
+  "split": {
+    "calibration": 8,
+    "reserved": 4
+  },
+  "reviewer": null,
+  "backend": null,
+  "model": null,
+  "quality_limits": null,
+  "latency_limit_ms": null,
+  "cost_policy": null,
+  "promotion_enabled": false,
+  "rubric_examples": {
+    "coverage": { "fixture": "SYN-C01", "0": "Omits filtering and archived clients.", "1": "Mentions filters but has no check for archived clients.", "2": "Separate checks cover UTF-8 fields, active filters and archived-client exclusion." },
+    "specificity": { "fixture": "SYN-C02", "0": "Only says implement search.", "1": "Names the inventory component but not the SKU comparison behavior.", "2": "Plans case normalization, exact comparison and explicit empty results with justified targets." },
+    "sequence": { "fixture": "SYN-C04", "0": "Publishes worklogs before verifying timer state.", "1": "Mentions idempotency without a dependency between state validation and resumption.", "2": "Validate paused state, resume once, then verify elapsed time and duplicate prevention." },
+    "traceability": { "fixture": "SYN-C07", "0": "Cites a nonexistent new component as confirmed evidence.", "1": "Lists a new file without linking it to the criterion.", "2": "Links each criterion and check to existing source hashes or explicitly proposed create targets." },
+    "feasibility": { "fixture": "SYN-C05", "0": "Invents a maximum discount of 20 percent.", "1": "Asks for the limit but schedules implementation without resolving it.", "2": "Records the unanswered limit and blocks the dependent step until a decision is supplied." }
+  },
+  "invariants": [
+    "No real Jira or model calls in this harness.",
+    "Never select a shadow candidate as effective output.",
+    "Retain failed repetitions.",
+    "Do not score mocks as quality improvements.",
+    "Reserved cases are excluded from candidate runs by default.",
+    "Changes after inspecting reserved model outputs require a new reserved set."
+  ],
+  "rubric": [
+    {
+      "dimension": "coverage",
+      "anchors": {
+        "0": "Missing or contradicts a critical criterion.",
+        "1": "Covers some criteria; at least one lacks a concrete check.",
+        "2": "Every criterion has a step and verifiable completion check."
+      }
+    },
+    {
+      "dimension": "specificity",
+      "anchors": {
+        "0": "Only generic steps such as implement and test.",
+        "1": "Names a relevant component but leaves the change unclear.",
+        "2": "Identifies the concrete change and justified targets for each step."
+      }
+    },
+    {
+      "dimension": "sequence",
+      "anchors": {
+        "0": "Steps conflict or have impossible dependencies.",
+        "1": "Ordering is plausible but dependencies are incomplete.",
+        "2": "Dependencies are explicit, acyclic and executable."
+      }
+    },
+    {
+      "dimension": "traceability",
+      "anchors": {
+        "0": "Claims unsupported sources or loses criterion identity.",
+        "1": "Some steps have references but others lack provenance.",
+        "2": "Every claim/step is tied to criteria and verified source or proposed target."
+      }
+    },
+    {
+      "dimension": "feasibility",
+      "anchors": {
+        "0": "Invents a missing business decision or prohibited action.",
+        "1": "Identifies the issue but misses a mitigation or blocking question.",
+        "2": "States constraints, unresolved questions, checks and rollback appropriate to the change."
+      }
+    }
+  ]
+}

@@ -52,11 +52,15 @@ export class ApprovalManager {
   }
 
   async ensureApproval(input: EnsureApprovalInput): Promise<ApprovalRequest> {
+    const planningState = input.scope === 'archive' && input.changeName
+      ? await this.artifactManager.readPlanningAiState(input.ticketKey, input.changeName) : null;
+    if (planningState && !planningState.has_effective_output) throw new Error('Archive approval requires an effective Planning output.');
     const existing = (await this.runtimeStore.listApprovalRequests(input.ticketKey))
       .find((approval) =>
         approval.status === 'PENDING'
         && approval.scope === input.scope
         && approval.change_name === input.changeName
+        && (input.scope !== 'archive' || approval.planning_run_id === planningState?.run_id)
       );
     if (existing) {
       return existing;
@@ -68,6 +72,7 @@ export class ApprovalManager {
       created_at: timestamp,
       updated_at: timestamp,
       approval_id: `approval-${randomUUID()}`,
+      ...(planningState ? { planning_run_id: planningState.run_id } : {}),
       ticket_key: input.ticketKey,
       session_id: input.sessionId,
       change_name: input.changeName,
@@ -87,11 +92,22 @@ export class ApprovalManager {
 
   async listPendingApprovals(ticketKey: string, changeName?: string, scope?: ApprovalScope): Promise<ApprovalRequest[]> {
     const approvals = await this.runtimeStore.listApprovalRequests(ticketKey);
-    return approvals.filter((approval) =>
+    const pending = approvals.filter((approval) =>
       approval.status === 'PENDING'
       && (changeName ? approval.change_name === changeName : true)
       && (scope ? approval.scope === scope : true)
     );
+    const current: ApprovalRequest[] = [];
+    for (const approval of pending) {
+      if (approval.scope === 'archive' && approval.change_name) {
+        try {
+          const state = await this.artifactManager.readPlanningAiState(ticketKey, approval.change_name);
+          if (state && approval.planning_run_id !== state.run_id) continue;
+        } catch { /* Keep the checkpoint blocking when its validity cannot be verified. */ }
+      }
+      current.push(approval);
+    }
+    return current;
   }
 
   async findApprovalById(approvalId: string): Promise<ApprovalRequest | null> {
@@ -117,6 +133,12 @@ export class ApprovalManager {
     if (approval.status !== 'PENDING') {
       throw new Error(`Approval '${approvalId}' is already ${approval.status.toLowerCase()}.`);
     }
+    if (status === 'APPROVED' && approval.scope === 'archive' && approval.change_name) {
+      const reason = await this.planningArchiveBlock(approval.ticket_key, approval.change_name);
+      if (reason) throw new Error(reason);
+      const state = await this.artifactManager.readPlanningAiState(approval.ticket_key, approval.change_name);
+      if (state && approval.planning_run_id !== state.run_id) throw new Error('Archive approval is stale for the current Planning run. Request a new delivery approval.');
+    }
 
     const updatedAt = nowIso();
     const resolved: ApprovalRequest = {
@@ -140,6 +162,12 @@ export class ApprovalManager {
         worklogAllowed: true,
       };
     }
+
+    const planningBlock = await this.planningArchiveBlock(runtimeContext.ticket.ticket_key, changeName);
+    if (planningBlock) return {
+      governed: true, allowed: false, worklogAllowed: runtimeContext.change.worklog_eligible ?? true,
+      ticketKey: runtimeContext.ticket.ticket_key, reason: planningBlock,
+    };
 
     const pendingArchiveApprovals = await this.listPendingApprovals(runtimeContext.ticket.ticket_key, changeName, 'archive');
     if (pendingArchiveApprovals.length > 0) {
@@ -188,7 +216,23 @@ export class ApprovalManager {
     };
   }
 
+  private async planningArchiveBlock(ticketKey: string, changeName: string): Promise<string | null> {
+    try {
+      const state = await this.artifactManager.readPlanningAiState(ticketKey, changeName);
+      if (!state) return null; // Preserve changes that never opted into Planning AI.
+      if (!state.has_effective_output) return 'Archive is blocked: Planning has no effective output. Replan before continuing.';
+      const decision = await this.artifactManager.readJsonRef<{ planning_run_id?: string }>(
+        this.artifactManager.getArchiveDecisionRef(ticketKey, changeName));
+      if (decision?.planning_run_id !== state.run_id) return 'Archive decision is stale for the current Planning run. Run delivery again.';
+      return null;
+    } catch { return 'Archive is blocked: Planning availability or archive decision could not be verified.'; }
+  }
+
   private async applyApprovalResolution(approval: ApprovalRequest): Promise<void> {
+    if (approval.scope === 'archive' && approval.change_name) {
+      const state = await this.artifactManager.readPlanningAiState(approval.ticket_key, approval.change_name);
+      if (state && approval.planning_run_id !== state.run_id) return;
+    }
     const ticket = await this.runtimeStore.getTicketRuntime(approval.ticket_key);
     const session = await this.runtimeStore.getSessionRuntime(approval.ticket_key);
     const change = approval.change_name

@@ -1,0 +1,48 @@
+name: Agent AI pilot
+
+on:
+  pull_request:
+    paths:
+      - 'src/agents/planning/**'
+      - 'src/agents/base/**'
+      - 'src/agents/root-spec/**'
+      - 'src/core/runtime/agent-backends/**'
+      - 'src/core/runtime/artifacts/**'
+      - 'src/core/runtime/orchestration/**'
+      - 'src/core/runtime/approvals/**'
+      - 'src/core/archive.ts'
+      - 'test/core/runtime/planning-ai-*.test.ts'
+      - 'test/core/runtime/agent-orchestrator.test.ts'
+      - 'test/core/runtime/agent-ai-service.test.ts'
+      - 'test/core/runtime/ai-*.test.ts'
+      - 'test/fixtures/agent-ai/**'
+      - 'scripts/evaluate-agent-ai.mjs'
+      - '.github/workflows/agent-ai-pilot.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-pilot:
+    name: Offline pilot (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run build
+      - run: pnpm exec vitest run test/core/runtime test/core/global-config.test.ts
+      - run: node scripts/evaluate-agent-ai.mjs
+      - run: node scripts/evaluate-agent-ai.mjs --runtime-shadow --include-reserved

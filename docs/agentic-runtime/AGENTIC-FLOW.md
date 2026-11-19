@@ -1,5 +1,7 @@
 # Agentic Flow
 
+Mapa revisado del estado implementado (2026-11-17): [Mermaid, UML, BPMN y evidencia de coherencia](RUNTIME-FLOW-COHERENCE.md). Distingue las rutas legacy del piloto Planning opt-in.
+
 See also: [CURRENT-IMPLEMENTATION](./CURRENT-IMPLEMENTATION.md), [ARCHITECTURE](./ARCHITECTURE.md), [STATE-MACHINES](./STATE-MACHINES.md), [AGENT-BACKENDS](./AGENT-BACKENDS.md), [AUTONOMY-POLICY](./AUTONOMY-POLICY.md), [ROOT-SPEC-PROMPT](./ROOT-SPEC-PROMPT.md), [ROOT-SPEC-RUNTIME-DESIGN](./ROOT-SPEC-RUNTIME-DESIGN.md)
 
 ## Purpose

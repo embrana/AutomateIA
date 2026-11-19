@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1330 2200" role="img" aria-label="Planning legacy y AI opt-in">
+<defs><marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#526579"/></marker></defs>
+<style>text{font-family:Arial,sans-serif;fill:#172c42;font-size:13px}.edge{fill:none;stroke:#526579;stroke-width:1.4;marker-end:url(#arrow)}.label{font-size:10px;paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}</style>
+<rect width="100%" height="100%" fill="#fff"/><text x="30" y="30" style="font-size:21px;font-weight:bold">Planning legacy y AI opt-in</text>
+<polyline class="edge" points="602.5,105 602.5,190"/>
+<polyline class="edge" points="602.5,260 602.5,285 202.5,285 202.5,315"/>
+<text class="label" x="610.5" y="279">Sin configuración</text>
+<polyline class="edge" points="202.5,379 202.5,404 602.5,404 602.5,2065"/>
+<text class="label" x="210.5" y="398">Ruta legacy / recuperación del</text>
+<text class="label" x="210.5" y="410">marcador</text>
+<polyline class="edge" points="602.5,260 602.5,315"/>
+<text class="label" x="610.5" y="279">Configuración presente</text>
+<polyline class="edge" points="602.5,379 602.5,440"/>
+<polyline class="edge" points="602.5,504 602.5,565"/>
+<polyline class="edge" points="602.5,629 602.5,690"/>
+<text class="label" x="610.5" y="648">Preflight y baseline válidos;</text>
+<text class="label" x="610.5" y="660">modo admitido</text>
+<polyline class="edge" points="602.5,629 602.5,654 1002.5,654 1002.5,1315"/>
+<text class="label" x="610.5" y="648">Precondición / configuración /</text>
+<text class="label" x="610.5" y="660">modo / plazo</text>
+<polyline class="edge" points="602.5,760 602.5,1440"/>
+<text class="label" x="610.5" y="779">Deterministic</text>
+<polyline class="edge" points="602.5,760 602.5,815"/>
+<text class="label" x="610.5" y="779">Shadow</text>
+<polyline class="edge" points="602.5,885 602.5,910 202.5,910 202.5,940"/>
+<text class="label" x="610.5" y="904">Manual</text>
+<polyline class="edge" points="602.5,885 602.5,940"/>
+<text class="label" x="610.5" y="904">API compatible</text>
+<polyline class="edge" points="602.5,885 602.5,1190"/>
+<text class="label" x="610.5" y="904">No configurado</text>
+<polyline class="edge" points="202.5,1004 202.5,1029 602.5,1029 602.5,1190"/>
+<text class="label" x="210.5" y="1023">prepared</text>
+<polyline class="edge" points="602.5,1004 602.5,1065"/>
+<text class="label" x="610.5" y="1023">Respuesta / error</text>
+<polyline class="edge" points="602.5,1004 602.5,1029 1002.5,1029 1002.5,1315"/>
+<text class="label" x="610.5" y="1023">Cancelación / plazo agotado</text>
+<polyline class="edge" points="602.5,1129 602.5,1190"/>
+<text class="label" x="610.5" y="1148">Válido / inválido / error</text>
+<text class="label" x="610.5" y="1160">recuperable</text>
+<polyline class="edge" points="602.5,1129 602.5,1154 1002.5,1154 1002.5,1315"/>
+<text class="label" x="610.5" y="1148">Cancelación / plazo agotado</text>
+<polyline class="edge" points="602.5,1254 602.5,1315"/>
+<polyline class="edge" points="602.5,1254 602.5,1279 1002.5,1279 1002.5,1315"/>
+<text class="label" x="610.5" y="1273">Cancelación / plazo agotado</text>
+<polyline class="edge" points="602.5,1385 602.5,1440"/>
+<text class="label" x="610.5" y="1404">Sí</text>
+<polyline class="edge" points="637.5,1350.0 1255,1350.0 1255,1347.0 1125.0,1347.0"/>
+<text class="label" x="645.5" y="1369.0">No</text>
+<polyline class="edge" points="602.5,1504 602.5,1565"/>
+<polyline class="edge" points="602.5,1629 602.5,1690"/>
+<polyline class="edge" points="602.5,1760 602.5,1815"/>
+<text class="label" x="610.5" y="1779">Válido</text>
+<polyline class="edge" points="1002.5,1379 1002.5,1404 602.5,1404 602.5,1565"/>
+<text class="label" x="1010.5" y="1398">Validar resultado terminal</text>
+<polyline class="edge" points="602.5,1885 602.5,1940"/>
+<text class="label" x="610.5" y="1904">Sí</text>
+<polyline class="edge" points="602.5,1885 602.5,1910 202.5,1910 202.5,1940"/>
+<text class="label" x="610.5" y="1904">No</text>
+<polyline class="edge" points="202.5,2004 202.5,2065"/>
+<polyline class="edge" points="637.5,1725.0 1210,1725.0 1210,1710.0 1022.5,1710.0"/>
+<text class="label" x="645.5" y="1744.0">Identidad / v1 / modo / matriz</text>
+<text class="label" x="645.5" y="1756.0">inválidos</text>
+<polyline class="edge" points="602.5,2004 602.5,2065"/>
+<text class="label" x="610.5" y="2023">Éxito</text>
+<polyline class="edge" points="725.0,1972.0 1255,1972.0 1255,1710.0 1022.5,1710.0"/>
+<text class="label" x="733.0" y="1991.0">Error de escritura</text>
+<circle cx="602.5" cy="85.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="1.5"/>
+<text x="602.5" y="121" text-anchor="middle">Run Planning</text>
+<polygon points="602.5,190 637.5,225.0 602.5,260 567.5,225.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="230.0" text-anchor="middle">×</text>
+<text x="602.5" y="276" text-anchor="middle">Opt-in</text>
+<rect x="80.0" y="315" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="202.5" y="339" text-anchor="middle">Construir y persistir legacy;</text>
+<text x="202.5" y="355" text-anchor="middle">recuperar marcador previo</text>
+<rect x="480.0" y="315" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="339" text-anchor="middle">ai-state=false; revocar</text>
+<text x="602.5" y="355" text-anchor="middle">elegibilidad de archive</text>
+<rect x="480.0" y="440" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="464" text-anchor="middle">Preparar entradas Planning</text>
+<rect x="480.0" y="565" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="589" text-anchor="middle">AgentAiService: request, revisión,</text>
+<text x="602.5" y="605" text-anchor="middle">snapshot y baseline</text>
+<polygon points="602.5,690 637.5,725.0 602.5,760 567.5,725.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="730.0" text-anchor="middle">×</text>
+<text x="602.5" y="776" text-anchor="middle">Modo habilitado</text>
+<rect x="880.0" y="1315" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="1002.5" y="1339" text-anchor="middle">Resultado sin salida: rechazo /</text>
+<text x="1002.5" y="1355" text-anchor="middle">fallo / cancelación / plazo</text>
+<polygon points="602.5,815 637.5,850.0 602.5,885 567.5,850.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="855.0" text-anchor="middle">×</text>
+<text x="602.5" y="901" text-anchor="middle">Backend shadow</text>
+<rect x="80.0" y="940" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="202.5" y="964" text-anchor="middle">Exportar pedido manual sanitizado</text>
+<rect x="480.0" y="940" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="964" text-anchor="middle">Invocar API: un intento</text>
+<rect x="480.0" y="1065" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1089" text-anchor="middle">Validar candidato API</text>
+<rect x="480.0" y="1190" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1214" text-anchor="middle">Revalidar baseline dentro del</text>
+<text x="602.5" y="1230" text-anchor="middle">plazo</text>
+<polygon points="602.5,1315 637.5,1350.0 602.5,1385 567.5,1350.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="1355.0" text-anchor="middle">×</text>
+<text x="602.5" y="1401" text-anchor="middle">Baseline vigente y plazo</text>
+<text x="602.5" y="1417" text-anchor="middle">disponible</text>
+<rect x="480.0" y="1440" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1464" text-anchor="middle">Seleccionar baseline; candidato</text>
+<text x="602.5" y="1480" text-anchor="middle">solo diagnóstico</text>
+<rect x="480.0" y="1565" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1589" text-anchor="middle">Validar v2, identidad activa y</text>
+<text x="602.5" y="1605" text-anchor="middle">modo</text>
+<polygon points="602.5,1690 637.5,1725.0 602.5,1760 567.5,1725.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="1730.0" text-anchor="middle">×</text>
+<text x="602.5" y="1776" text-anchor="middle">Envelope válido</text>
+<polygon points="602.5,1815 637.5,1850.0 602.5,1885 567.5,1850.0" fill="#fff3cc" stroke="#af8010"/>
+<text x="602.5" y="1855.0" text-anchor="middle">×</text>
+<text x="602.5" y="1901" text-anchor="middle">Salida efectiva</text>
+<rect x="80.0" y="1940" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="202.5" y="1964" text-anchor="middle">Persistir diagnóstico; conservar</text>
+<text x="202.5" y="1980" text-anchor="middle">bloqueo y solicitar intervención</text>
+<text x="202.5" y="1996" text-anchor="middle">si aplica</text>
+<circle cx="202.5" cy="2085.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="4"/>
+<text x="202.5" y="2121" text-anchor="middle">Detenido / intervención</text>
+<circle cx="1002.5" cy="1710.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="4"/>
+<text x="1002.5" y="1746" text-anchor="middle">Run FAILED; marcador bloqueado</text>
+<rect x="480.0" y="1940" width="245" height="64" rx="9" fill="#edf5ff" stroke="#31669a" stroke-width="1.5"/>
+<text x="602.5" y="1964" text-anchor="middle">Persistir diagnósticos inmutables,</text>
+<text x="602.5" y="1980" text-anchor="middle">plan legacy y estado</text>
+<circle cx="602.5" cy="2085.0" r="19" fill="#e8f0f5" stroke="#29485e" stroke-width="4"/>
+<text x="602.5" y="2121" text-anchor="middle">Gates de dominio: continuar o</text>
+<text x="602.5" y="2137" text-anchor="middle">pedir aprobación</text>
+</svg>

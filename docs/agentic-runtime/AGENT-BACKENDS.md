@@ -4,6 +4,8 @@ See also: [ARCHITECTURE](./ARCHITECTURE.md), [AGENT-CONTRACTS](./AGENT-CONTRACTS
 
 ## Purpose
 
+Extension in progress: [shared AI execution design](../../openspec/changes/add-shared-ai-agent-capabilities/design.md). Planning now consumes agents.execution.planning through AgentAiService: deterministic and shadow are available opt-in with an OpenAI-compatible API or manual preparation; assisted is blocked. Without execution configuration, legacy behavior is preserved. Other agents have not migrated to the shared service. See [configuration, verification and limitations](AI-PILOT-IMPLEMENTATION.md). Existing transport configuration below remains supported.
+
 This document explains how runtime agents connect to external execution backends. The design rule is simple: agents should not be hardcoded to one vendor or one transport.
 
 The runtime resolves a backend per agent through config, so the same orchestration model can work with:

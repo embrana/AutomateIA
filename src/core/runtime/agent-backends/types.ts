@@ -16,6 +16,8 @@ export interface AgentInvocationRequest {
   system_prompt?: string;
   task_prompt: string;
   metadata?: Record<string, unknown>;
+  /** Optional caller cancellation; never serialized into an HTTP payload. */
+  signal?: AbortSignal;
 }
 
 export interface AgentInvocationResult {

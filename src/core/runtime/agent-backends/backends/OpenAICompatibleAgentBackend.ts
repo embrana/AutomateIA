@@ -36,7 +36,9 @@ export class OpenAICompatibleAgentBackend implements AgentBackend {
       method: 'POST',
       headers,
       body: JSON.stringify(requestPayload),
-      signal: AbortSignal.timeout(config.timeout_ms ?? 60_000),
+      signal: request.signal
+        ? AbortSignal.any([request.signal, AbortSignal.timeout(config.timeout_ms ?? 60_000)])
+        : AbortSignal.timeout(config.timeout_ms ?? 60_000),
     });
 
     const responseText = await response.text();

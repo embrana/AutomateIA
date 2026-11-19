@@ -84,9 +84,11 @@ Current repository status after the first seven runtime PRs:
 - OPSX session-aware CLI helpers are implemented as a governance bridge between chat workflows and runtime state.
 - Phase 6 remains future work.
 
-## New Proposed Phase: Root Spec Discovery Loop
+## Root Spec Discovery Loop — implementation present
 
-Status: proposed
+Status: implementation present in current branch; historical acceptance checklist not fully audited.
+
+The three discovery agents and orchestration hooks are present. This corrects the historical "proposed" label; it does not certify every acceptance condition. See CURRENT-IMPLEMENTATION.md for current behavior and the AIC initiative below for the next stage.
 
 Reference: [ROOT-SPEC-RUNTIME-DESIGN](./ROOT-SPEC-RUNTIME-DESIGN.md)
 
@@ -412,3 +414,100 @@ With these minimum visible features:
 - archive-readiness decision
 
 That milestone is the first point where `osj` clearly behaves like an agentic delivery runtime rather than only a timer-enhanced CLI.
+
+## AI capabilities expansion (AIC)
+
+Estado: en curso; documentación corregida el 2026-11-13, integración técnica de Planning shadow (AIC-02a) el 2026-11-15 y contratos comunes (2.1) completos el 2026-11-16. Hay 9 tareas completadas de 41; ninguna epic completa se declara entregada. Ver [evidencia y límites](AI-PILOT-IMPLEMENTATION.md); las tareas terminadas están marcadas en tasks.md. La evaluación real y los consumidores v2 siguen pendientes.
+
+Fuentes: [plan SDLC](AI-CAPABILITIES-PLAN.md), [revisión y correcciones](AI-CAPABILITIES-REVIEW.md), [proposal](../../openspec/changes/add-shared-ai-agent-capabilities/proposal.md), [diseño](../../openspec/changes/add-shared-ai-agent-capabilities/design.md) y [tareas](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md).
+
+Prioridad: runtime central, servicio mínimo y piloto Planning antes de migrar las cuatro integraciones existentes. Orden recomendado: 00 → 01 → 02a → 02b → 08 → 03 → 04 → 05 → 06 → 07. AIC-08 es una nueva epic local; no se renumeran las anteriores. 02a/02b son hitos de AIC-02. Dependencias técnicas y prioridad se distinguen abajo: una evaluación desfavorable de Planning no bloquea trabajo independiente.
+
+Correcciones de auditoría (2026-11-16): cierre y aprobaciones ligados al run de Planning, redacción de credenciales en manifests, presupuesto configurable de contexto, destinos justificados y pedido manual sanitizado exportable. Tareas 2.6 y 3.2 revalidadas. Entrega posterior 2.1: solicitud serializable, resultado versionado, matriz de estados y adaptador de envelopes; 9/41 completas. Evidencia local: 254 tests de runtime/configuración y 31 de archive/cierre. Evaluación real, promoción y CI multiplataforma siguen pendientes.
+
+Revalidación 2026-11-17: corregidos plazo de recuperación, identidad activa, escritura v2 exclusiva, matriz preflight y escalación humana. Tareas 2.1/2.4 revalidadas, sin ampliar las 9/41 completas. Evidencia: 285 tests locales; [Mermaid, UML y BPMN](RUNTIME-FLOW-COHERENCE.md).
+
+Fxx significa AIC-Fxx de las tres specs. Las checkboxes y su estado se mantienen solo en tasks.md.
+
+### AIC-00: Corpus, baseline y protocolo
+
+Prioridad: P0. Dependencias: ninguna. Requisitos: F14–F17.
+
+Criterio de aceptación: Corpus 8+4, baseline y protocolo congelados antes de observar candidatos; harness con mocks no implica evaluación real.
+
+Tareas: sección 1 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-01: Servicio mínimo para el piloto API
+
+Prioridad: P0. Dependencias: AIC-00. Requisitos: F01–F06, F15–F17.
+
+Criterio de aceptación: Servicio común con un adaptador API y mock, matriz de resultados, preflight/postflight y rutas portables comprobados; cuatro agentes existentes conservan legacy.
+
+Tareas: sección 2 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-02: Planning shadow, progreso v2 y assisted
+
+Prioridad: P1. Dependencias: AIC-01. Requisitos: F02–F06, F07, F14–F19.
+
+Criterio de aceptación: 02a: entradas con ids y Root Spec vigente, candidato evaluado sin consumo por Implementation. 02b: Orchestrator/Implementation/Critic/Validation/Delivery compatibles con planes y progreso v2, evidencia por paso con contrato/adaptador mínimo de reportes, gates v2 y promoción revisada antes de assisted.
+
+Tareas: sección 3 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-08: Migrar las cuatro integraciones existentes
+
+Prioridad: P1. Dependencias: AIC-02a evaluada; 02b si se consumen planes v2; prioridad posterior al piloto. Requisitos: F01–F06, F13, F15–F18.
+
+Criterio de aceptación: Resolución de backends y lectura histórica compatibles; nuevas rutas con errores explícitos, críticos sin aprobación por fallo, runners elegibles comprobados en Windows/Linux/macOS y evaluación por rol.
+
+Tareas: sección 4 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-03: ContextAgent con fuentes
+
+Prioridad: P1. Dependencias: técnicas: AIC-01 y adaptador de ids de AIC-02a; prioridad posterior a AIC-08. Requisitos: F02, F08, F14–F18.
+
+Criterio de aceptación: Extracción con fuentes e ids sin convertir inferencias en requisitos confirmados; evaluación y decisión propia de promoción, sin depender de que Planning sea promovido.
+
+Tareas: sección 5 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-04: Evidencia técnica asistida
+
+Prioridad: P1. Dependencias: AIC-03. Requisitos: F02, F06, F09, F14–F17.
+
+Criterio de aceptación: Recuperación acotada, referencias y snapshots verificados, destinos nuevos separados y evaluación antes de assisted.
+
+Tareas: sección 6 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-05: SpecAgent y trazabilidad
+
+Prioridad: P2. Dependencias: AIC-04. Requisitos: F02–F03, F06, F10, F14–F17.
+
+Criterio de aceptación: Propuestas válidas y trazables, persistencia única de salida seleccionada y cambios ajenos preservados; evaluación y gate propio.
+
+Tareas: sección 7 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-06: Importación de verificaciones y diagnóstico
+
+Prioridad: P2. Dependencias: técnicas: AIC-01 y contrato/adaptador de evidencias AIC-02b; prioridad posterior a AIC-05. Requisitos: F05–F06, F11, F14–F17, F19.
+
+Criterio de aceptación: Reportes de herramientas permitidas vinculados al snapshot; ausentes/obsoletos/fabricados no satisfacen gates. Diagnóstico separado de resultados; sin ejecutor universal.
+
+Tareas: sección 8 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### AIC-07: Delivery asistido y cierre documental
+
+Prioridad: P2. Dependencias: AIC-06; contrato AIC-02b para resúmenes v2; cierre global depende de todas las epics. Requisitos: F05, F12, F14–F19.
+
+Criterio de aceptación: Borradores sustentados, permisos auditados, evaluación por rol y documentación de diez agentes según modos admitidos. Cierre global solo con evidencia de todas las entregas.
+
+Tareas: sección 9 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
+
+### Reglas de entrega de esta iniciativa
+
+- Mantener las rutas legacy por defecto, incluyendo las llamadas/fallbacks de los cuatro conectados; deterministic explícito siempre significa baseline local sin IA.
+- Promover por agente y versiones mediante registro revisado comprobado en preflight; no basta un toggle de configuración.
+- Aplicar matriz de modos/fallback de design D3: Implementation no admite shadow; críticos e Implementation no aceptan fallback tras fallo assisted.
+- Separar piloto shadow de consumo de planes v2; progreso verified exige evidencia por paso y revisión.
+- Conservar outcomes de error aunque exista baseline válido y distinguir preparación manual de ejecución.
+- La respuesta IA no modifica permisos, aprueba gates ni publica por sí sola.
+- Si se divide el change, trasladar deltas con supersesión explícita; no duplicar requisitos archivables.
+- Coordinar métricas con OPERATIONS-MONITORING-BACKLOG; no crear un segundo backlog de estados.

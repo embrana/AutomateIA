@@ -1,4 +1,5 @@
 import { randomUUID } from 'crypto';
+import { validateAiAgentEnvelope } from '../agent-backends/AiAgentResult.js';
 import { promises as fs } from 'fs';
 import path from 'path';
 import {
@@ -204,12 +205,16 @@ export class AgentOrchestrator {
     };
   }
 
-  async runAgent(agentName: AgentName): Promise<AgentExecutionSummary> {
+  async runAgent(agentName: AgentName, options: { signal?: AbortSignal } = {}): Promise<AgentExecutionSummary> {
     const agent = this.agents[agentName];
     const resolved = await this.contextResolver.resolveActive();
-    const cycleId = await this.prepareCycleForAgent(agentName, resolved.runtimeSnapshot);
+    const requiresPlan = ['implementation_agent', 'critic_agent', 'validation_agent', 'delivery_agent'].includes(agentName);
+    const activeChange = resolved.runtimeSnapshot.session.change_name;
+    const blockedPlan = Boolean(requiresPlan && activeChange && await this.isPlanningBlocked(resolved.runtimeSnapshot.ticket.ticket_key, activeChange));
+    const cycleId = blockedPlan ? 'cycle-000' : await this.prepareCycleForAgent(agentName, resolved.runtimeSnapshot);
     const envelope = await this.buildEnvelope(agentName, resolved.runtimeSnapshot, cycleId);
     const agentContext: AgentContext = {
+      signal: options.signal,
       projectRoot: this.artifactManager.getProjectRoot(),
       envelope,
       timerSession: resolved.timerSession,
@@ -236,7 +241,7 @@ export class AgentOrchestrator {
     };
     await this.artifactManager.writeAgentRun(envelope.ticket_key, envelope.change_name, pendingRun);
 
-    if (!(await agent.canRun(agentContext))) {
+    if (blockedPlan || !(await agent.canRun(agentContext))) {
       const endedAt = nowIso();
       await this.artifactManager.writeAgentRun(envelope.ticket_key, envelope.change_name, {
         ...pendingRun,
@@ -252,26 +257,59 @@ export class AgentOrchestrator {
       };
     }
 
-    const input = await this.resolveAgentInput(agentName, envelope.ticket_key, envelope.change_name);
-    const result = await (agent as Agent<typeof input, unknown>).run(input, agentContext);
-    const artifactRefs = await this.persistArtifacts(agentName, result, envelope.ticket_key, envelope.change_name, input);
-    await this.completeCycleForAgent(agentName, envelope, result);
+    try {
+      const usesAi = agentName === 'planning_agent' && (agent as PlanningAgent).usesAiExecution();
+      const expectedMode = usesAi ? (agent as PlanningAgent).getAiExecutionMode() : undefined;
+      if (agentName === 'planning_agent' && envelope.change_name) {
+        // A failed replan must not leave the previous plan silently eligible for execution.
+        const guarded = usesAi
+          || await this.artifactManager.fileExists(this.artifactManager.getPlanningAiStateRef(envelope.ticket_key, envelope.change_name));
+        if (guarded) {
+          await this.artifactManager.writePlanningAiState(envelope.ticket_key, envelope.change_name, {
+            run_id: envelope.run_id, has_effective_output: false,
+          });
+          await this.sessionManager.syncFromTimerSession(resolved.timerSession, {
+            overrideArchiveEligible: false,
+            overrideTicketState: resolved.runtimeSnapshot.ticket.state === 'READY_FOR_ARCHIVE' ? 'BLOCKED' : undefined,
+            overrideChangeState: resolved.runtimeSnapshot.change?.state === 'VALIDATED' ? 'ARCHIVE_BLOCKED' : undefined,
+          });
+        }
+      }
+      const input = await this.resolveAgentInput(agentName, envelope.ticket_key, envelope.change_name);
+      const result = await (agent as Agent<typeof input, unknown>).run(input, agentContext);
+      validateAiAgentEnvelope(result, { envelope, require_ai: usesAi, execution_mode: expectedMode,
+        allowed_modes: agentName === 'planning_agent' ? ['deterministic', 'shadow'] : undefined });
+      const artifactRefs = await this.persistArtifacts(agentName, result, envelope.ticket_key, envelope.change_name, input);
+      await this.completeCycleForAgent(agentName, envelope, result);
 
-    const endedAt = nowIso();
-    await this.artifactManager.writeAgentRun(envelope.ticket_key, envelope.change_name, {
-      ...pendingRun,
-      updated_at: endedAt,
-      ended_at: endedAt,
-      status: toAgentRunState(result.status),
-      output_ref: artifactRefs[0],
-    });
+      const endedAt = nowIso();
+      await this.artifactManager.writeAgentRun(envelope.ticket_key, envelope.change_name, {
+        ...pendingRun,
+        updated_at: endedAt,
+        ended_at: endedAt,
+        status: toAgentRunState(result.status),
+        output_ref: artifactRefs[0],
+      });
 
-    return {
-      agent: agentName,
-      status: result.status,
-      recommended_next_action: result.recommended_next_action,
-      artifact_refs: artifactRefs,
-    };
+      return {
+        agent: agentName,
+        status: result.status,
+        recommended_next_action: result.recommended_next_action,
+        artifact_refs: artifactRefs,
+      };
+    } catch (error) {
+      await this.artifactManager.writeAgentRun(envelope.ticket_key, envelope.change_name, {
+        ...pendingRun, status: 'FAILED', ended_at: nowIso(), updated_at: nowIso(),
+      });
+      throw error;
+    }
+  }
+
+  private async isPlanningBlocked(ticketKey: string, changeName: string): Promise<boolean> {
+    try {
+      const state = await this.artifactManager.readPlanningAiState(ticketKey, changeName);
+      return state !== null && state.has_effective_output !== true;
+    } catch { return true; }
   }
 
   async orchestrateUntil(stage: OrchestrationStage): Promise<AgentExecutionSummary[]> {
@@ -391,6 +429,7 @@ export class AgentOrchestrator {
       return 'project_evidence_resolver_agent';
     }
 
+    if (await this.isPlanningBlocked(ticketKey, changeName)) return 'planning_agent';
     const hasPlanning = await this.artifactManager.fileExists(this.artifactManager.getPlanningRef(ticketKey, changeName));
     const hasImplementation = await this.artifactManager.fileExists(this.artifactManager.getImplementationRef(ticketKey, changeName));
     const hasCritic = await this.artifactManager.fileExists(this.artifactManager.getCriticRef(ticketKey, changeName));
@@ -942,9 +981,20 @@ export class AgentOrchestrator {
         return [summaryRef];
       }
       case 'planning_agent': {
-        const output = result.output as PlanningAgentOutput;
+        const output = result.output as PlanningAgentOutput | null;
         if (!changeName) {
           throw new Error('Planning artifacts require an active change.');
+        }
+        const aiRefs = result.ai_diagnostics
+          ? await this.artifactManager.writeAiDiagnostics(ticketKey, changeName, result.ai_diagnostics) : [];
+        if (result.status !== 'SUCCEEDED' || !output) {
+          const refreshed = await this.contextResolver.resolveActive();
+          await this.sessionManager.syncFromTimerSession(refreshed.timerSession, {
+            overrideSessionState: result.recommended_next_action === 'REQUEST_HUMAN_APPROVAL' ? 'AWAITING_HUMAN' : undefined,
+            overrideTicketState: result.recommended_next_action === 'REQUEST_HUMAN_APPROVAL' ? 'HUMAN_ESCALATION_REQUIRED' : 'BLOCKED',
+          });
+          const approvalRefs = await this.persistApprovalIfRequested('planning_agent', result, refreshed.runtimeSnapshot, aiRefs);
+          return [...aiRefs, ...approvalRefs];
         }
         const jsonRef = await this.artifactManager.writeChangeJson(ticketKey, changeName, 'planning', 'execution-plan.json', output.execution_plan);
         const markdown = [
@@ -975,7 +1025,13 @@ export class AgentOrchestrator {
             : 'PLANNED',
         });
         const approvalRefs = await this.persistApprovalIfRequested('planning_agent', result, refreshed.runtimeSnapshot, [jsonRef, mdRef]);
-        return [jsonRef, mdRef, ...approvalRefs];
+        if (result.ai_diagnostics || await this.artifactManager.fileExists(this.artifactManager.getPlanningAiStateRef(ticketKey, changeName))) {
+          const pendingState = await this.artifactManager.readPlanningAiState(ticketKey, changeName);
+          await this.artifactManager.writePlanningAiState(ticketKey, changeName, {
+            run_id: result.ai_diagnostics?.execution.run_id ?? pendingState!.run_id, has_effective_output: true,
+          });
+        }
+        return [jsonRef, mdRef, ...aiRefs, ...approvalRefs];
       }
       case 'implementation_agent': {
         const output = result.output as ImplementationAgentOutput;
@@ -1264,6 +1320,7 @@ export class AgentOrchestrator {
           output.closure_summary
         );
         const archiveDecision = {
+          planning_run_id: (await this.artifactManager.readPlanningAiState(ticketKey, changeName))?.run_id,
           archive_ready: output.archive_ready,
           archive_allowed: output.archive_allowed,
           worklog_allowed: output.worklog_allowed,

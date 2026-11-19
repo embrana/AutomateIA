@@ -1,4 +1,5 @@
 import type { AgentBackendRouteKey } from './routes.js';
+import type { AgentAiExecutionConfig } from './ai-contracts.js';
 
 export type AgentBackendMode =
   | 'openai_compatible'
@@ -40,6 +41,8 @@ export interface AgentBackendConfig {
 }
 
 export interface AgentBackendRoutingConfig {
+  /** Planning consumes this opt-in via AgentAiService; other agents retain their legacy routes. */
+  execution?: Partial<Record<AgentBackendRouteKey, AgentAiExecutionConfig>>;
   default_backend?: string;
   routing?: Partial<Record<AgentBackendRouteKey, string>>;
   backends?: Record<string, AgentBackendConfig>;

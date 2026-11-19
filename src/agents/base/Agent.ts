@@ -2,6 +2,7 @@ import type { ImportedJiraTicket, TimerSession } from '../../core/timer/types.js
 import type { ProjectConfig } from '../../core/project-config.js';
 import type { RuntimeSnapshot } from '../../core/runtime/types.js';
 import type { SessionManager } from '../../core/runtime/session/SessionManager.js';
+import type { AiResult } from '../../core/runtime/agent-backends/ai-contracts.js';
 
 export type AgentName =
   | 'context_agent'
@@ -75,6 +76,7 @@ export interface NormalizedContext {
 }
 
 export interface AgentContext {
+  signal?: AbortSignal;
   projectRoot: string;
   envelope: AgentRunEnvelope;
   timerSession: TimerSession;
@@ -86,6 +88,8 @@ export interface AgentContext {
 }
 
 export interface AgentResultEnvelope<TOutput> {
+  /** Diagnostic data only; never used as the domain output by downstream agents. */
+  ai_diagnostics?: { execution: AiResult<unknown>; input_manifest?: unknown };
   agent_name: AgentName;
   status: 'SUCCEEDED' | 'FAILED' | 'ESCALATED' | 'REJECTED' | 'SKIPPED';
   output: TOutput;

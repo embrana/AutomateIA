@@ -1,8 +1,12 @@
 # Agentic Development Runtime Architecture
 
+Mapa revisado del estado implementado (2026-11-17): [Mermaid, UML, BPMN y evidencia de coherencia](RUNTIME-FLOW-COHERENCE.md). Distingue las rutas legacy del piloto Planning opt-in.
+
 See also: [AGENTIC-FLOW](./AGENTIC-FLOW.md), [STATE-MACHINES](./STATE-MACHINES.md), [AGENT-CONTRACTS](./AGENT-CONTRACTS.md), [AGENT-BACKENDS](./AGENT-BACKENDS.md), [AUTONOMY-POLICY](./AUTONOMY-POLICY.md), [IMPLEMENTATION-BACKLOG](./IMPLEMENTATION-BACKLOG.md), [CURRENT-IMPLEMENTATION](./CURRENT-IMPLEMENTATION.md)
 
 ## Intent
+
+Next-stage architecture: [AI capabilities SDLC plan](AI-CAPABILITIES-PLAN.md) and [shared AI technical design](../../openspec/changes/add-shared-ai-agent-capabilities/design.md). The [shared service and Planning shadow integration](AI-PILOT-IMPLEMENTATION.md) are available opt-in; real-model evaluation, assisted consumers and migration of other roles remain pending. The proposal preserves central orchestration and separates model recommendations from runtime authority. Sections below include target architecture as well as current components; consult CURRENT-IMPLEMENTATION.md and code for delivered behavior.
 
 `osj` should evolve from a Jira + timer CLI into the runtime of an agentic delivery cell. The goal is not "one agent that codes", but a governed system where humans and multiple specialized agents collaborate over one shared unit of work.
 

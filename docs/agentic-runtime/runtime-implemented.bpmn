@@ -1,0 +1,815 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="RuntimeDefinitions" targetNamespace="urn:openspec:runtime:implemented">
+  <bpmn:process id="SDLC" name="Runtime SDLC implementado" isExecutable="false">
+    <bpmn:documentation>Modelo descriptivo del código. Pausas requieren acción explícita; no representa un motor BPMN instalado. Gates globales y alcance: RUNTIME-FLOW-COHERENCE.md.</bpmn:documentation>
+    <bpmn:startEvent id="SDLC_start" name="Sesión activa">
+      <bpmn:outgoing>SDLC_F0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="SDLC_context" name="ContextAgent">
+      <bpmn:incoming>SDLC_F0</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F1</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="SDLC_evidence" name="ProjectEvidenceResolverAgent">
+      <bpmn:incoming>SDLC_F1</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F2</bpmn:outgoing>
+      <bpmn:incoming>SDLC_F7</bpmn:incoming>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="SDLC_author" name="RootSpecAuthorAgent">
+      <bpmn:incoming>SDLC_F2</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="SDLC_rootcritic" name="RootSpecCriticAgent">
+      <bpmn:incoming>SDLC_F3</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SDLC_rootgate" name="Revisión raíz">
+      <bpmn:incoming>SDLC_F4</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F5</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F6</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="SDLC_human" name="Pausa humana">
+      <bpmn:incoming>SDLC_F6</bpmn:incoming>
+      <bpmn:incoming>SDLC_F11</bpmn:incoming>
+      <bpmn:incoming>SDLC_F15</bpmn:incoming>
+      <bpmn:incoming>SDLC_F20</bpmn:incoming>
+      <bpmn:incoming>SDLC_F24</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="SDLC_spec" name="SpecAgent">
+      <bpmn:incoming>SDLC_F5</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:callActivity id="SDLC_planning" name="PlanningAgent: ver proceso AI" calledElement="Planning">
+      <bpmn:incoming>SDLC_F8</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F9</bpmn:outgoing>
+    </bpmn:callActivity>
+    <bpmn:exclusiveGateway id="SDLC_plangate" name="Salida y acción">
+      <bpmn:incoming>SDLC_F9</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F10</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F11</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="SDLC_blocked" name="Detenido / bloqueado">
+      <bpmn:incoming>SDLC_F12</bpmn:incoming>
+      <bpmn:incoming>SDLC_F16</bpmn:incoming>
+      <bpmn:incoming>SDLC_F29</bpmn:incoming>
+      <bpmn:incoming>SDLC_F32</bpmn:incoming>
+      <bpmn:incoming>SDLC_F36</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="SDLC_implementation" name="ImplementationAgent">
+      <bpmn:incoming>SDLC_F10</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F13</bpmn:outgoing>
+      <bpmn:incoming>SDLC_F19</bpmn:incoming>
+      <bpmn:incoming>SDLC_F23</bpmn:incoming>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SDLC_implgate" name="Continuación">
+      <bpmn:incoming>SDLC_F13</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F14</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F15</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SDLC_critic" name="CriticAgent">
+      <bpmn:incoming>SDLC_F14</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SDLC_criticgate" name="Revisión código">
+      <bpmn:incoming>SDLC_F17</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F18</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F19</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SDLC_validation" name="ValidationAgent">
+      <bpmn:incoming>SDLC_F18</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SDLC_validationgate" name="Clasificación">
+      <bpmn:incoming>SDLC_F21</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F22</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F23</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F24</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F25</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="SDLC_recovery" name="Pausa: recovery">
+      <bpmn:incoming>SDLC_F25</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="SDLC_delivery" name="DeliveryAgent">
+      <bpmn:incoming>SDLC_F22</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F26</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SDLC_decision" name="Cierre habilitado">
+      <bpmn:incoming>SDLC_F26</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F27</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F28</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F29</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="SDLC_approval" name="Resolver aprobación de archive si corresponde">
+      <bpmn:incoming>SDLC_F27</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F30</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="SDLC_approved" name="Aprobación vigente">
+      <bpmn:incoming>SDLC_F30</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F31</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F32</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="SDLC_archivecmd" name="Ejecutar comando archive explícito">
+      <bpmn:incoming>SDLC_F28</bpmn:incoming>
+      <bpmn:incoming>SDLC_F31</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F33</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="SDLC_archivegate" name="Verificar estado, decisión y planning_run_id vigentes">
+      <bpmn:incoming>SDLC_F33</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F34</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="SDLC_archiveok" name="Gate de archive">
+      <bpmn:incoming>SDLC_F34</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F35</bpmn:outgoing>
+      <bpmn:outgoing>SDLC_F36</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="SDLC_archive" name="Archive y cierre según opciones">
+      <bpmn:incoming>SDLC_F35</bpmn:incoming>
+      <bpmn:outgoing>SDLC_F37</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="SDLC_end" name="Cerrado">
+      <bpmn:incoming>SDLC_F37</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="SDLC_F0" sourceRef="SDLC_start" targetRef="SDLC_context" name="" />
+    <bpmn:sequenceFlow id="SDLC_F1" sourceRef="SDLC_context" targetRef="SDLC_evidence" name="" />
+    <bpmn:sequenceFlow id="SDLC_F2" sourceRef="SDLC_evidence" targetRef="SDLC_author" name="" />
+    <bpmn:sequenceFlow id="SDLC_F3" sourceRef="SDLC_author" targetRef="SDLC_rootcritic" name="" />
+    <bpmn:sequenceFlow id="SDLC_F4" sourceRef="SDLC_rootcritic" targetRef="SDLC_rootgate" name="" />
+    <bpmn:sequenceFlow id="SDLC_F5" sourceRef="SDLC_rootgate" targetRef="SDLC_spec" name="APPROVED" />
+    <bpmn:sequenceFlow id="SDLC_F6" sourceRef="SDLC_rootgate" targetRef="SDLC_human" name="Aclaración de negocio" />
+    <bpmn:sequenceFlow id="SDLC_F7" sourceRef="SDLC_rootgate" targetRef="SDLC_evidence" name="Cambios técnicos" />
+    <bpmn:sequenceFlow id="SDLC_F8" sourceRef="SDLC_spec" targetRef="SDLC_planning" name="" />
+    <bpmn:sequenceFlow id="SDLC_F9" sourceRef="SDLC_planning" targetRef="SDLC_plangate" name="" />
+    <bpmn:sequenceFlow id="SDLC_F10" sourceRef="SDLC_plangate" targetRef="SDLC_implementation" name="SUCCEEDED y RUN_IMPLEMENTATION" />
+    <bpmn:sequenceFlow id="SDLC_F11" sourceRef="SDLC_plangate" targetRef="SDLC_human" name="REQUEST_HUMAN_APPROVAL" />
+    <bpmn:sequenceFlow id="SDLC_F12" sourceRef="SDLC_plangate" targetRef="SDLC_blocked" name="Sin salida / rechazo / cancelación / error" />
+    <bpmn:sequenceFlow id="SDLC_F13" sourceRef="SDLC_implementation" targetRef="SDLC_implgate" name="" />
+    <bpmn:sequenceFlow id="SDLC_F14" sourceRef="SDLC_implgate" targetRef="SDLC_critic" name="SUCCEEDED y RUN_CRITIC" />
+    <bpmn:sequenceFlow id="SDLC_F15" sourceRef="SDLC_implgate" targetRef="SDLC_human" name="Revisión humana" />
+    <bpmn:sequenceFlow id="SDLC_F16" sourceRef="SDLC_implgate" targetRef="SDLC_blocked" name="No continúa" />
+    <bpmn:sequenceFlow id="SDLC_F17" sourceRef="SDLC_critic" targetRef="SDLC_criticgate" name="" />
+    <bpmn:sequenceFlow id="SDLC_F18" sourceRef="SDLC_criticgate" targetRef="SDLC_validation" name="APPROVED" />
+    <bpmn:sequenceFlow id="SDLC_F19" sourceRef="SDLC_criticgate" targetRef="SDLC_implementation" name="Cambios reparables" />
+    <bpmn:sequenceFlow id="SDLC_F20" sourceRef="SDLC_criticgate" targetRef="SDLC_human" name="Excede alcance" />
+    <bpmn:sequenceFlow id="SDLC_F21" sourceRef="SDLC_validation" targetRef="SDLC_validationgate" name="" />
+    <bpmn:sequenceFlow id="SDLC_F22" sourceRef="SDLC_validationgate" targetRef="SDLC_delivery" name="PASSED" />
+    <bpmn:sequenceFlow id="SDLC_F23" sourceRef="SDLC_validationgate" targetRef="SDLC_implementation" name="Fallo reparable" />
+    <bpmn:sequenceFlow id="SDLC_F24" sourceRef="SDLC_validationgate" targetRef="SDLC_human" name="Ambigüedad / decisión humana" />
+    <bpmn:sequenceFlow id="SDLC_F25" sourceRef="SDLC_validationgate" targetRef="SDLC_recovery" name="Entorno / no recuperable" />
+    <bpmn:sequenceFlow id="SDLC_F26" sourceRef="SDLC_delivery" targetRef="SDLC_decision" name="" />
+    <bpmn:sequenceFlow id="SDLC_F27" sourceRef="SDLC_decision" targetRef="SDLC_approval" name="Requiere aprobación" />
+    <bpmn:sequenceFlow id="SDLC_F28" sourceRef="SDLC_decision" targetRef="SDLC_archivecmd" name="Permitido por política" />
+    <bpmn:sequenceFlow id="SDLC_F29" sourceRef="SDLC_decision" targetRef="SDLC_blocked" name="No elegible" />
+    <bpmn:sequenceFlow id="SDLC_F30" sourceRef="SDLC_approval" targetRef="SDLC_approved" name="" />
+    <bpmn:sequenceFlow id="SDLC_F31" sourceRef="SDLC_approved" targetRef="SDLC_archivecmd" name="Aprobada y vigente" />
+    <bpmn:sequenceFlow id="SDLC_F32" sourceRef="SDLC_approved" targetRef="SDLC_blocked" name="Rechazada / pendiente / obsoleta" />
+    <bpmn:sequenceFlow id="SDLC_F33" sourceRef="SDLC_archivecmd" targetRef="SDLC_archivegate" name="" />
+    <bpmn:sequenceFlow id="SDLC_F34" sourceRef="SDLC_archivegate" targetRef="SDLC_archiveok" name="" />
+    <bpmn:sequenceFlow id="SDLC_F35" sourceRef="SDLC_archiveok" targetRef="SDLC_archive" name="Válido" />
+    <bpmn:sequenceFlow id="SDLC_F36" sourceRef="SDLC_archiveok" targetRef="SDLC_blocked" name="Inválido" />
+    <bpmn:sequenceFlow id="SDLC_F37" sourceRef="SDLC_archive" targetRef="SDLC_end" name="" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="SDLC_Diagram">
+    <bpmndi:BPMNPlane id="SDLC_Plane" bpmnElement="SDLC">
+      <bpmndi:BPMNShape id="SDLC_start_Shape" bpmnElement="SDLC_start">
+        <dc:Bounds x="582.5" y="65" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_context_Shape" bpmnElement="SDLC_context">
+        <dc:Bounds x="480.0" y="190" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_evidence_Shape" bpmnElement="SDLC_evidence">
+        <dc:Bounds x="480.0" y="315" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_author_Shape" bpmnElement="SDLC_author">
+        <dc:Bounds x="480.0" y="440" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_rootcritic_Shape" bpmnElement="SDLC_rootcritic">
+        <dc:Bounds x="480.0" y="565" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_rootgate_Shape" bpmnElement="SDLC_rootgate">
+        <dc:Bounds x="567.5" y="690" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_human_Shape" bpmnElement="SDLC_human">
+        <dc:Bounds x="182.5" y="690" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_spec_Shape" bpmnElement="SDLC_spec">
+        <dc:Bounds x="480.0" y="815" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_planning_Shape" bpmnElement="SDLC_planning">
+        <dc:Bounds x="480.0" y="940" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_plangate_Shape" bpmnElement="SDLC_plangate">
+        <dc:Bounds x="567.5" y="1065" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_blocked_Shape" bpmnElement="SDLC_blocked">
+        <dc:Bounds x="182.5" y="1065" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_implementation_Shape" bpmnElement="SDLC_implementation">
+        <dc:Bounds x="480.0" y="1190" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_implgate_Shape" bpmnElement="SDLC_implgate">
+        <dc:Bounds x="567.5" y="1315" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_critic_Shape" bpmnElement="SDLC_critic">
+        <dc:Bounds x="480.0" y="1440" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_criticgate_Shape" bpmnElement="SDLC_criticgate">
+        <dc:Bounds x="567.5" y="1565" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_validation_Shape" bpmnElement="SDLC_validation">
+        <dc:Bounds x="480.0" y="1690" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_validationgate_Shape" bpmnElement="SDLC_validationgate">
+        <dc:Bounds x="567.5" y="1815" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_recovery_Shape" bpmnElement="SDLC_recovery">
+        <dc:Bounds x="182.5" y="1815" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_delivery_Shape" bpmnElement="SDLC_delivery">
+        <dc:Bounds x="480.0" y="1940" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_decision_Shape" bpmnElement="SDLC_decision">
+        <dc:Bounds x="567.5" y="2065" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_approval_Shape" bpmnElement="SDLC_approval">
+        <dc:Bounds x="880.0" y="2065" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_approved_Shape" bpmnElement="SDLC_approved">
+        <dc:Bounds x="967.5" y="2190" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_archivecmd_Shape" bpmnElement="SDLC_archivecmd">
+        <dc:Bounds x="480.0" y="2315" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_archivegate_Shape" bpmnElement="SDLC_archivegate">
+        <dc:Bounds x="480.0" y="2440" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_archiveok_Shape" bpmnElement="SDLC_archiveok">
+        <dc:Bounds x="567.5" y="2565" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_archive_Shape" bpmnElement="SDLC_archive">
+        <dc:Bounds x="480.0" y="2690" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="SDLC_end_Shape" bpmnElement="SDLC_end">
+        <dc:Bounds x="582.5" y="2815" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="SDLC_F0_Edge" bpmnElement="SDLC_F0">
+        <di:waypoint x="602.5" y="105" />
+        <di:waypoint x="602.5" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F1_Edge" bpmnElement="SDLC_F1">
+        <di:waypoint x="602.5" y="254" />
+        <di:waypoint x="602.5" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F2_Edge" bpmnElement="SDLC_F2">
+        <di:waypoint x="602.5" y="379" />
+        <di:waypoint x="602.5" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F3_Edge" bpmnElement="SDLC_F3">
+        <di:waypoint x="602.5" y="504" />
+        <di:waypoint x="602.5" y="565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F4_Edge" bpmnElement="SDLC_F4">
+        <di:waypoint x="602.5" y="629" />
+        <di:waypoint x="602.5" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F5_Edge" bpmnElement="SDLC_F5">
+        <di:waypoint x="602.5" y="760" />
+        <di:waypoint x="602.5" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F6_Edge" bpmnElement="SDLC_F6">
+        <di:waypoint x="637.5" y="725.0" />
+        <di:waypoint x="1255" y="725.0" />
+        <di:waypoint x="1255" y="710.0" />
+        <di:waypoint x="222.5" y="710.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F7_Edge" bpmnElement="SDLC_F7">
+        <di:waypoint x="637.5" y="725.0" />
+        <di:waypoint x="1240" y="725.0" />
+        <di:waypoint x="1240" y="347.0" />
+        <di:waypoint x="725.0" y="347.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F8_Edge" bpmnElement="SDLC_F8">
+        <di:waypoint x="602.5" y="879" />
+        <di:waypoint x="602.5" y="940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F9_Edge" bpmnElement="SDLC_F9">
+        <di:waypoint x="602.5" y="1004" />
+        <di:waypoint x="602.5" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F10_Edge" bpmnElement="SDLC_F10">
+        <di:waypoint x="602.5" y="1135" />
+        <di:waypoint x="602.5" y="1190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F11_Edge" bpmnElement="SDLC_F11">
+        <di:waypoint x="637.5" y="1100.0" />
+        <di:waypoint x="1255" y="1100.0" />
+        <di:waypoint x="1255" y="710.0" />
+        <di:waypoint x="222.5" y="710.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F12_Edge" bpmnElement="SDLC_F12">
+        <di:waypoint x="637.5" y="1100.0" />
+        <di:waypoint x="1240" y="1100.0" />
+        <di:waypoint x="1240" y="1085.0" />
+        <di:waypoint x="222.5" y="1085.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F13_Edge" bpmnElement="SDLC_F13">
+        <di:waypoint x="602.5" y="1254" />
+        <di:waypoint x="602.5" y="1315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F14_Edge" bpmnElement="SDLC_F14">
+        <di:waypoint x="602.5" y="1385" />
+        <di:waypoint x="602.5" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F15_Edge" bpmnElement="SDLC_F15">
+        <di:waypoint x="637.5" y="1350.0" />
+        <di:waypoint x="1270" y="1350.0" />
+        <di:waypoint x="1270" y="710.0" />
+        <di:waypoint x="222.5" y="710.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F16_Edge" bpmnElement="SDLC_F16">
+        <di:waypoint x="637.5" y="1350.0" />
+        <di:waypoint x="1255" y="1350.0" />
+        <di:waypoint x="1255" y="1085.0" />
+        <di:waypoint x="222.5" y="1085.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F17_Edge" bpmnElement="SDLC_F17">
+        <di:waypoint x="602.5" y="1504" />
+        <di:waypoint x="602.5" y="1565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F18_Edge" bpmnElement="SDLC_F18">
+        <di:waypoint x="602.5" y="1635" />
+        <di:waypoint x="602.5" y="1690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F19_Edge" bpmnElement="SDLC_F19">
+        <di:waypoint x="637.5" y="1600.0" />
+        <di:waypoint x="1210" y="1600.0" />
+        <di:waypoint x="1210" y="1222.0" />
+        <di:waypoint x="725.0" y="1222.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F20_Edge" bpmnElement="SDLC_F20">
+        <di:waypoint x="637.5" y="1600.0" />
+        <di:waypoint x="1270" y="1600.0" />
+        <di:waypoint x="1270" y="710.0" />
+        <di:waypoint x="222.5" y="710.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F21_Edge" bpmnElement="SDLC_F21">
+        <di:waypoint x="602.5" y="1754" />
+        <di:waypoint x="602.5" y="1815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F22_Edge" bpmnElement="SDLC_F22">
+        <di:waypoint x="602.5" y="1885" />
+        <di:waypoint x="602.5" y="1940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F23_Edge" bpmnElement="SDLC_F23">
+        <di:waypoint x="637.5" y="1850.0" />
+        <di:waypoint x="1225" y="1850.0" />
+        <di:waypoint x="1225" y="1222.0" />
+        <di:waypoint x="725.0" y="1222.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F24_Edge" bpmnElement="SDLC_F24">
+        <di:waypoint x="637.5" y="1850.0" />
+        <di:waypoint x="1210" y="1850.0" />
+        <di:waypoint x="1210" y="710.0" />
+        <di:waypoint x="222.5" y="710.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F25_Edge" bpmnElement="SDLC_F25">
+        <di:waypoint x="637.5" y="1850.0" />
+        <di:waypoint x="1270" y="1850.0" />
+        <di:waypoint x="1270" y="1835.0" />
+        <di:waypoint x="222.5" y="1835.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F26_Edge" bpmnElement="SDLC_F26">
+        <di:waypoint x="602.5" y="2004" />
+        <di:waypoint x="602.5" y="2065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F27_Edge" bpmnElement="SDLC_F27">
+        <di:waypoint x="637.5" y="2100.0" />
+        <di:waypoint x="1240" y="2100.0" />
+        <di:waypoint x="1240" y="2097.0" />
+        <di:waypoint x="1125.0" y="2097.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F28_Edge" bpmnElement="SDLC_F28">
+        <di:waypoint x="602.5" y="2135" />
+        <di:waypoint x="602.5" y="2315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F29_Edge" bpmnElement="SDLC_F29">
+        <di:waypoint x="637.5" y="2100.0" />
+        <di:waypoint x="1210" y="2100.0" />
+        <di:waypoint x="1210" y="1085.0" />
+        <di:waypoint x="222.5" y="1085.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F30_Edge" bpmnElement="SDLC_F30">
+        <di:waypoint x="1002.5" y="2129" />
+        <di:waypoint x="1002.5" y="2190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F31_Edge" bpmnElement="SDLC_F31">
+        <di:waypoint x="1002.5" y="2260" />
+        <di:waypoint x="1002.5" y="2285" />
+        <di:waypoint x="602.5" y="2285" />
+        <di:waypoint x="602.5" y="2315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F32_Edge" bpmnElement="SDLC_F32">
+        <di:waypoint x="1037.5" y="2225.0" />
+        <di:waypoint x="1240" y="2225.0" />
+        <di:waypoint x="1240" y="1085.0" />
+        <di:waypoint x="222.5" y="1085.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F33_Edge" bpmnElement="SDLC_F33">
+        <di:waypoint x="602.5" y="2379" />
+        <di:waypoint x="602.5" y="2440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F34_Edge" bpmnElement="SDLC_F34">
+        <di:waypoint x="602.5" y="2504" />
+        <di:waypoint x="602.5" y="2565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F35_Edge" bpmnElement="SDLC_F35">
+        <di:waypoint x="602.5" y="2635" />
+        <di:waypoint x="602.5" y="2690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F36_Edge" bpmnElement="SDLC_F36">
+        <di:waypoint x="637.5" y="2600.0" />
+        <di:waypoint x="1255" y="2600.0" />
+        <di:waypoint x="1255" y="1085.0" />
+        <di:waypoint x="222.5" y="1085.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="SDLC_F37_Edge" bpmnElement="SDLC_F37">
+        <di:waypoint x="602.5" y="2754" />
+        <di:waypoint x="602.5" y="2815" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+  <bpmn:process id="Planning" name="Planning legacy y AI opt-in" isExecutable="false">
+    <bpmn:documentation>Modelo descriptivo del código. Pausas requieren acción explícita; no representa un motor BPMN instalado. Gates globales y alcance: RUNTIME-FLOW-COHERENCE.md.</bpmn:documentation>
+    <bpmn:startEvent id="Planning_start" name="Run Planning">
+      <bpmn:outgoing>Planning_F0</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="Planning_config" name="Opt-in">
+      <bpmn:incoming>Planning_F0</bpmn:incoming>
+      <bpmn:outgoing>Planning_F1</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F3</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Planning_legacy" name="Construir y persistir legacy; recuperar marcador previo">
+      <bpmn:incoming>Planning_F1</bpmn:incoming>
+      <bpmn:outgoing>Planning_F2</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Planning_guard" name="ai-state=false; revocar elegibilidad de archive">
+      <bpmn:incoming>Planning_F3</bpmn:incoming>
+      <bpmn:outgoing>Planning_F4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Planning_prepare" name="Preparar entradas Planning">
+      <bpmn:incoming>Planning_F4</bpmn:incoming>
+      <bpmn:outgoing>Planning_F5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Planning_service" name="AgentAiService: request, revisión, snapshot y baseline">
+      <bpmn:incoming>Planning_F5</bpmn:incoming>
+      <bpmn:outgoing>Planning_F6</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Planning_mode" name="Modo habilitado">
+      <bpmn:incoming>Planning_F6</bpmn:incoming>
+      <bpmn:outgoing>Planning_F8</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F9</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Planning_invalid" name="Resultado sin salida: rechazo / fallo / cancelación / plazo">
+      <bpmn:incoming>Planning_F7</bpmn:incoming>
+      <bpmn:incoming>Planning_F15</bpmn:incoming>
+      <bpmn:incoming>Planning_F17</bpmn:incoming>
+      <bpmn:incoming>Planning_F19</bpmn:incoming>
+      <bpmn:incoming>Planning_F21</bpmn:incoming>
+      <bpmn:outgoing>Planning_F25</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Planning_backend" name="Backend shadow">
+      <bpmn:incoming>Planning_F9</bpmn:incoming>
+      <bpmn:outgoing>Planning_F10</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F11</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Planning_manual" name="Exportar pedido manual sanitizado">
+      <bpmn:incoming>Planning_F10</bpmn:incoming>
+      <bpmn:outgoing>Planning_F13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Planning_api" name="Invocar API: un intento">
+      <bpmn:incoming>Planning_F11</bpmn:incoming>
+      <bpmn:outgoing>Planning_F14</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Planning_candidate" name="Validar candidato API">
+      <bpmn:incoming>Planning_F14</bpmn:incoming>
+      <bpmn:outgoing>Planning_F16</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Planning_revalidate" name="Revalidar baseline dentro del plazo">
+      <bpmn:incoming>Planning_F12</bpmn:incoming>
+      <bpmn:incoming>Planning_F13</bpmn:incoming>
+      <bpmn:incoming>Planning_F16</bpmn:incoming>
+      <bpmn:outgoing>Planning_F18</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Planning_valid" name="Baseline vigente y plazo disponible">
+      <bpmn:incoming>Planning_F18</bpmn:incoming>
+      <bpmn:outgoing>Planning_F20</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Planning_select" name="Seleccionar baseline; candidato solo diagnóstico">
+      <bpmn:incoming>Planning_F8</bpmn:incoming>
+      <bpmn:incoming>Planning_F20</bpmn:incoming>
+      <bpmn:outgoing>Planning_F22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="Planning_envelope" name="Validar v2, identidad activa y modo">
+      <bpmn:incoming>Planning_F22</bpmn:incoming>
+      <bpmn:outgoing>Planning_F23</bpmn:outgoing>
+      <bpmn:incoming>Planning_F25</bpmn:incoming>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Planning_envelopeok" name="Envelope válido">
+      <bpmn:incoming>Planning_F23</bpmn:incoming>
+      <bpmn:outgoing>Planning_F24</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F29</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="Planning_output" name="Salida efectiva">
+      <bpmn:incoming>Planning_F24</bpmn:incoming>
+      <bpmn:outgoing>Planning_F26</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F27</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Planning_diagnostics" name="Persistir diagnóstico; conservar bloqueo y solicitar intervención si aplica">
+      <bpmn:incoming>Planning_F27</bpmn:incoming>
+      <bpmn:outgoing>Planning_F28</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Planning_stopped" name="Detenido / intervención">
+      <bpmn:incoming>Planning_F28</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Planning_failed" name="Run FAILED; marcador bloqueado">
+      <bpmn:incoming>Planning_F29</bpmn:incoming>
+      <bpmn:incoming>Planning_F31</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:serviceTask id="Planning_persist" name="Persistir diagnósticos inmutables, plan legacy y estado">
+      <bpmn:incoming>Planning_F26</bpmn:incoming>
+      <bpmn:outgoing>Planning_F30</bpmn:outgoing>
+      <bpmn:outgoing>Planning_F31</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="Planning_continue" name="Gates de dominio: continuar o pedir aprobación">
+      <bpmn:incoming>Planning_F2</bpmn:incoming>
+      <bpmn:incoming>Planning_F30</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Planning_F0" sourceRef="Planning_start" targetRef="Planning_config" name="" />
+    <bpmn:sequenceFlow id="Planning_F1" sourceRef="Planning_config" targetRef="Planning_legacy" name="Sin configuración" />
+    <bpmn:sequenceFlow id="Planning_F2" sourceRef="Planning_legacy" targetRef="Planning_continue" name="Ruta legacy / recuperación del marcador" />
+    <bpmn:sequenceFlow id="Planning_F3" sourceRef="Planning_config" targetRef="Planning_guard" name="Configuración presente" />
+    <bpmn:sequenceFlow id="Planning_F4" sourceRef="Planning_guard" targetRef="Planning_prepare" name="" />
+    <bpmn:sequenceFlow id="Planning_F5" sourceRef="Planning_prepare" targetRef="Planning_service" name="" />
+    <bpmn:sequenceFlow id="Planning_F6" sourceRef="Planning_service" targetRef="Planning_mode" name="Preflight y baseline válidos; modo admitido" />
+    <bpmn:sequenceFlow id="Planning_F7" sourceRef="Planning_service" targetRef="Planning_invalid" name="Precondición / configuración / modo / plazo" />
+    <bpmn:sequenceFlow id="Planning_F8" sourceRef="Planning_mode" targetRef="Planning_select" name="Deterministic" />
+    <bpmn:sequenceFlow id="Planning_F9" sourceRef="Planning_mode" targetRef="Planning_backend" name="Shadow" />
+    <bpmn:sequenceFlow id="Planning_F10" sourceRef="Planning_backend" targetRef="Planning_manual" name="Manual" />
+    <bpmn:sequenceFlow id="Planning_F11" sourceRef="Planning_backend" targetRef="Planning_api" name="API compatible" />
+    <bpmn:sequenceFlow id="Planning_F12" sourceRef="Planning_backend" targetRef="Planning_revalidate" name="No configurado" />
+    <bpmn:sequenceFlow id="Planning_F13" sourceRef="Planning_manual" targetRef="Planning_revalidate" name="prepared" />
+    <bpmn:sequenceFlow id="Planning_F14" sourceRef="Planning_api" targetRef="Planning_candidate" name="Respuesta / error" />
+    <bpmn:sequenceFlow id="Planning_F15" sourceRef="Planning_api" targetRef="Planning_invalid" name="Cancelación / plazo agotado" />
+    <bpmn:sequenceFlow id="Planning_F16" sourceRef="Planning_candidate" targetRef="Planning_revalidate" name="Válido / inválido / error recuperable" />
+    <bpmn:sequenceFlow id="Planning_F17" sourceRef="Planning_candidate" targetRef="Planning_invalid" name="Cancelación / plazo agotado" />
+    <bpmn:sequenceFlow id="Planning_F18" sourceRef="Planning_revalidate" targetRef="Planning_valid" name="" />
+    <bpmn:sequenceFlow id="Planning_F19" sourceRef="Planning_revalidate" targetRef="Planning_invalid" name="Cancelación / plazo agotado" />
+    <bpmn:sequenceFlow id="Planning_F20" sourceRef="Planning_valid" targetRef="Planning_select" name="Sí" />
+    <bpmn:sequenceFlow id="Planning_F21" sourceRef="Planning_valid" targetRef="Planning_invalid" name="No" />
+    <bpmn:sequenceFlow id="Planning_F22" sourceRef="Planning_select" targetRef="Planning_envelope" name="" />
+    <bpmn:sequenceFlow id="Planning_F23" sourceRef="Planning_envelope" targetRef="Planning_envelopeok" name="" />
+    <bpmn:sequenceFlow id="Planning_F24" sourceRef="Planning_envelopeok" targetRef="Planning_output" name="Válido" />
+    <bpmn:sequenceFlow id="Planning_F25" sourceRef="Planning_invalid" targetRef="Planning_envelope" name="Validar resultado terminal" />
+    <bpmn:sequenceFlow id="Planning_F26" sourceRef="Planning_output" targetRef="Planning_persist" name="Sí" />
+    <bpmn:sequenceFlow id="Planning_F27" sourceRef="Planning_output" targetRef="Planning_diagnostics" name="No" />
+    <bpmn:sequenceFlow id="Planning_F28" sourceRef="Planning_diagnostics" targetRef="Planning_stopped" name="" />
+    <bpmn:sequenceFlow id="Planning_F29" sourceRef="Planning_envelopeok" targetRef="Planning_failed" name="Identidad / v1 / modo / matriz inválidos" />
+    <bpmn:sequenceFlow id="Planning_F30" sourceRef="Planning_persist" targetRef="Planning_continue" name="Éxito" />
+    <bpmn:sequenceFlow id="Planning_F31" sourceRef="Planning_persist" targetRef="Planning_failed" name="Error de escritura" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Planning_Diagram">
+    <bpmndi:BPMNPlane id="Planning_Plane" bpmnElement="Planning">
+      <bpmndi:BPMNShape id="Planning_start_Shape" bpmnElement="Planning_start">
+        <dc:Bounds x="582.5" y="65" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_config_Shape" bpmnElement="Planning_config">
+        <dc:Bounds x="567.5" y="190" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_legacy_Shape" bpmnElement="Planning_legacy">
+        <dc:Bounds x="80.0" y="315" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_guard_Shape" bpmnElement="Planning_guard">
+        <dc:Bounds x="480.0" y="315" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_prepare_Shape" bpmnElement="Planning_prepare">
+        <dc:Bounds x="480.0" y="440" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_service_Shape" bpmnElement="Planning_service">
+        <dc:Bounds x="480.0" y="565" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_mode_Shape" bpmnElement="Planning_mode">
+        <dc:Bounds x="567.5" y="690" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_invalid_Shape" bpmnElement="Planning_invalid">
+        <dc:Bounds x="880.0" y="1315" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_backend_Shape" bpmnElement="Planning_backend">
+        <dc:Bounds x="567.5" y="815" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_manual_Shape" bpmnElement="Planning_manual">
+        <dc:Bounds x="80.0" y="940" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_api_Shape" bpmnElement="Planning_api">
+        <dc:Bounds x="480.0" y="940" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_candidate_Shape" bpmnElement="Planning_candidate">
+        <dc:Bounds x="480.0" y="1065" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_revalidate_Shape" bpmnElement="Planning_revalidate">
+        <dc:Bounds x="480.0" y="1190" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_valid_Shape" bpmnElement="Planning_valid">
+        <dc:Bounds x="567.5" y="1315" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_select_Shape" bpmnElement="Planning_select">
+        <dc:Bounds x="480.0" y="1440" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_envelope_Shape" bpmnElement="Planning_envelope">
+        <dc:Bounds x="480.0" y="1565" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_envelopeok_Shape" bpmnElement="Planning_envelopeok">
+        <dc:Bounds x="567.5" y="1690" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_output_Shape" bpmnElement="Planning_output">
+        <dc:Bounds x="567.5" y="1815" width="70" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_diagnostics_Shape" bpmnElement="Planning_diagnostics">
+        <dc:Bounds x="80.0" y="1940" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_stopped_Shape" bpmnElement="Planning_stopped">
+        <dc:Bounds x="182.5" y="2065" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_failed_Shape" bpmnElement="Planning_failed">
+        <dc:Bounds x="982.5" y="1690" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_persist_Shape" bpmnElement="Planning_persist">
+        <dc:Bounds x="480.0" y="1940" width="245" height="64" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Planning_continue_Shape" bpmnElement="Planning_continue">
+        <dc:Bounds x="582.5" y="2065" width="40" height="40" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Planning_F0_Edge" bpmnElement="Planning_F0">
+        <di:waypoint x="602.5" y="105" />
+        <di:waypoint x="602.5" y="190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F1_Edge" bpmnElement="Planning_F1">
+        <di:waypoint x="602.5" y="260" />
+        <di:waypoint x="602.5" y="285" />
+        <di:waypoint x="202.5" y="285" />
+        <di:waypoint x="202.5" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F2_Edge" bpmnElement="Planning_F2">
+        <di:waypoint x="202.5" y="379" />
+        <di:waypoint x="202.5" y="404" />
+        <di:waypoint x="602.5" y="404" />
+        <di:waypoint x="602.5" y="2065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F3_Edge" bpmnElement="Planning_F3">
+        <di:waypoint x="602.5" y="260" />
+        <di:waypoint x="602.5" y="315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F4_Edge" bpmnElement="Planning_F4">
+        <di:waypoint x="602.5" y="379" />
+        <di:waypoint x="602.5" y="440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F5_Edge" bpmnElement="Planning_F5">
+        <di:waypoint x="602.5" y="504" />
+        <di:waypoint x="602.5" y="565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F6_Edge" bpmnElement="Planning_F6">
+        <di:waypoint x="602.5" y="629" />
+        <di:waypoint x="602.5" y="690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F7_Edge" bpmnElement="Planning_F7">
+        <di:waypoint x="602.5" y="629" />
+        <di:waypoint x="602.5" y="654" />
+        <di:waypoint x="1002.5" y="654" />
+        <di:waypoint x="1002.5" y="1315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F8_Edge" bpmnElement="Planning_F8">
+        <di:waypoint x="602.5" y="760" />
+        <di:waypoint x="602.5" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F9_Edge" bpmnElement="Planning_F9">
+        <di:waypoint x="602.5" y="760" />
+        <di:waypoint x="602.5" y="815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F10_Edge" bpmnElement="Planning_F10">
+        <di:waypoint x="602.5" y="885" />
+        <di:waypoint x="602.5" y="910" />
+        <di:waypoint x="202.5" y="910" />
+        <di:waypoint x="202.5" y="940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F11_Edge" bpmnElement="Planning_F11">
+        <di:waypoint x="602.5" y="885" />
+        <di:waypoint x="602.5" y="940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F12_Edge" bpmnElement="Planning_F12">
+        <di:waypoint x="602.5" y="885" />
+        <di:waypoint x="602.5" y="1190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F13_Edge" bpmnElement="Planning_F13">
+        <di:waypoint x="202.5" y="1004" />
+        <di:waypoint x="202.5" y="1029" />
+        <di:waypoint x="602.5" y="1029" />
+        <di:waypoint x="602.5" y="1190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F14_Edge" bpmnElement="Planning_F14">
+        <di:waypoint x="602.5" y="1004" />
+        <di:waypoint x="602.5" y="1065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F15_Edge" bpmnElement="Planning_F15">
+        <di:waypoint x="602.5" y="1004" />
+        <di:waypoint x="602.5" y="1029" />
+        <di:waypoint x="1002.5" y="1029" />
+        <di:waypoint x="1002.5" y="1315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F16_Edge" bpmnElement="Planning_F16">
+        <di:waypoint x="602.5" y="1129" />
+        <di:waypoint x="602.5" y="1190" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F17_Edge" bpmnElement="Planning_F17">
+        <di:waypoint x="602.5" y="1129" />
+        <di:waypoint x="602.5" y="1154" />
+        <di:waypoint x="1002.5" y="1154" />
+        <di:waypoint x="1002.5" y="1315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F18_Edge" bpmnElement="Planning_F18">
+        <di:waypoint x="602.5" y="1254" />
+        <di:waypoint x="602.5" y="1315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F19_Edge" bpmnElement="Planning_F19">
+        <di:waypoint x="602.5" y="1254" />
+        <di:waypoint x="602.5" y="1279" />
+        <di:waypoint x="1002.5" y="1279" />
+        <di:waypoint x="1002.5" y="1315" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F20_Edge" bpmnElement="Planning_F20">
+        <di:waypoint x="602.5" y="1385" />
+        <di:waypoint x="602.5" y="1440" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F21_Edge" bpmnElement="Planning_F21">
+        <di:waypoint x="637.5" y="1350.0" />
+        <di:waypoint x="1255" y="1350.0" />
+        <di:waypoint x="1255" y="1347.0" />
+        <di:waypoint x="1125.0" y="1347.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F22_Edge" bpmnElement="Planning_F22">
+        <di:waypoint x="602.5" y="1504" />
+        <di:waypoint x="602.5" y="1565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F23_Edge" bpmnElement="Planning_F23">
+        <di:waypoint x="602.5" y="1629" />
+        <di:waypoint x="602.5" y="1690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F24_Edge" bpmnElement="Planning_F24">
+        <di:waypoint x="602.5" y="1760" />
+        <di:waypoint x="602.5" y="1815" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F25_Edge" bpmnElement="Planning_F25">
+        <di:waypoint x="1002.5" y="1379" />
+        <di:waypoint x="1002.5" y="1404" />
+        <di:waypoint x="602.5" y="1404" />
+        <di:waypoint x="602.5" y="1565" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F26_Edge" bpmnElement="Planning_F26">
+        <di:waypoint x="602.5" y="1885" />
+        <di:waypoint x="602.5" y="1940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F27_Edge" bpmnElement="Planning_F27">
+        <di:waypoint x="602.5" y="1885" />
+        <di:waypoint x="602.5" y="1910" />
+        <di:waypoint x="202.5" y="1910" />
+        <di:waypoint x="202.5" y="1940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F28_Edge" bpmnElement="Planning_F28">
+        <di:waypoint x="202.5" y="2004" />
+        <di:waypoint x="202.5" y="2065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F29_Edge" bpmnElement="Planning_F29">
+        <di:waypoint x="637.5" y="1725.0" />
+        <di:waypoint x="1210" y="1725.0" />
+        <di:waypoint x="1210" y="1710.0" />
+        <di:waypoint x="1022.5" y="1710.0" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F30_Edge" bpmnElement="Planning_F30">
+        <di:waypoint x="602.5" y="2004" />
+        <di:waypoint x="602.5" y="2065" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Planning_F31_Edge" bpmnElement="Planning_F31">
+        <di:waypoint x="725.0" y="1972.0" />
+        <di:waypoint x="1255" y="1972.0" />
+        <di:waypoint x="1255" y="1710.0" />
+        <di:waypoint x="1022.5" y="1710.0" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

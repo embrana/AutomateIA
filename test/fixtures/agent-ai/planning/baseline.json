@@ -1,0 +1,432 @@
+{
+  "schema_version": "1",
+  "corpus_id": "planning-synthetic-v1",
+  "corpus_sha256": "b5c43343b44d8cfdaa0d7483769673a3a82bd070b4753a279f81e89337e44077",
+  "workspace_snapshot_id": "5421fb8e0956060d22e4c505cf18bc856154a1197bdeed16a9a185e37ba194ab",
+  "algorithm": "PlanningAgent legacy v1",
+  "cases": [
+    {
+      "fixture_id": "SYN-C01",
+      "execution_plan": {
+        "objective": "Exportar clientes a CSV",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c01",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "low"
+      },
+      "next_action": "RUN_IMPLEMENTATION_AGENT"
+    },
+    {
+      "fixture_id": "SYN-C02",
+      "execution_plan": {
+        "objective": "Search inventory by SKU",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c02",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/inventory.ts",
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "low"
+      },
+      "next_action": "RUN_IMPLEMENTATION_AGENT"
+    },
+    {
+      "fixture_id": "SYN-C03",
+      "execution_plan": {
+        "objective": "Confirmación de archivo",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c03",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "medium"
+      },
+      "next_action": "RUN_IMPLEMENTATION_AGENT"
+    },
+    {
+      "fixture_id": "SYN-C04",
+      "execution_plan": {
+        "objective": "Session timer resume",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c04",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "medium"
+      },
+      "next_action": "RUN_IMPLEMENTATION_AGENT"
+    },
+    {
+      "fixture_id": "SYN-C05",
+      "execution_plan": {
+        "objective": "Descuento sin límite definido",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c05",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "low"
+      },
+      "next_action": "REQUEST_HUMAN_APPROVAL"
+    },
+    {
+      "fixture_id": "SYN-C06",
+      "execution_plan": {
+        "objective": "Authentication token expiry",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c06",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "high"
+      },
+      "next_action": "REQUEST_HUMAN_APPROVAL"
+    },
+    {
+      "fixture_id": "SYN-C07",
+      "execution_plan": {
+        "objective": "Nueva pantalla de reporte",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c07",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "low"
+      },
+      "next_action": "RUN_IMPLEMENTATION_AGENT"
+    },
+    {
+      "fixture_id": "SYN-C08",
+      "execution_plan": {
+        "objective": "Validation failure details",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-c08",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "test/validation.test.ts",
+          "src/core/runtime/session.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "medium"
+      },
+      "next_action": "RUN_IMPLEMENTATION_AGENT"
+    },
+    {
+      "fixture_id": "SYN-R01",
+      "execution_plan": {
+        "objective": "Reintentar una transferencia",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-r01",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "high"
+      },
+      "next_action": "REQUEST_HUMAN_APPROVAL"
+    },
+    {
+      "fixture_id": "SYN-R02",
+      "execution_plan": {
+        "objective": "Delivery notes from evidence",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-r02",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "low"
+      },
+      "next_action": "RUN_IMPLEMENTATION_AGENT"
+    },
+    {
+      "fixture_id": "SYN-R03",
+      "execution_plan": {
+        "objective": "Fechas en reportes",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-r03",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "low"
+      },
+      "next_action": "REQUEST_HUMAN_APPROVAL"
+    },
+    {
+      "fixture_id": "SYN-R04",
+      "execution_plan": {
+        "objective": "Inventory export permissions",
+        "steps": [
+          {
+            "id": "P1",
+            "title": "Align change artifacts and runtime assumptions for synthetic-syn-r04",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P2",
+            "title": "Implement the requested behavior and any supporting code paths",
+            "owner": "implementation_agent"
+          },
+          {
+            "id": "P3",
+            "title": "Add or update tests and validate against acceptance criteria",
+            "owner": "implementation_agent"
+          }
+        ],
+        "files_likely_affected": [
+          "src/export.ts",
+          "src/inventory.ts",
+          "src/core/runtime/session.ts",
+          "test/validation.test.ts"
+        ],
+        "test_strategy": [
+          "unit_tests",
+          "integration_tests",
+          "openspec_validate"
+        ],
+        "rollback_strategy": "revert_change_and_restore_previous_cli_behavior",
+        "estimated_risk": "high"
+      },
+      "next_action": "REQUEST_HUMAN_APPROVAL"
+    }
+  ]
+}

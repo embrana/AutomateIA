@@ -1,5 +1,7 @@
 # Current Runtime Implementation
 
+Mapa revisado del estado implementado (2026-11-17): [Mermaid, UML, BPMN y evidencia de coherencia](RUNTIME-FLOW-COHERENCE.md). Distingue las rutas legacy del piloto Planning opt-in.
+
 See also: [AGENTIC-FLOW](./AGENTIC-FLOW.md), [ARCHITECTURE](./ARCHITECTURE.md), [STATE-MACHINES](./STATE-MACHINES.md), [AGENT-CONTRACTS](./AGENT-CONTRACTS.md), [AGENT-BACKENDS](./AGENT-BACKENDS.md), [ROOT-SPEC-PROMPT](./ROOT-SPEC-PROMPT.md), [ROOT-SPEC-RUNTIME-DESIGN](./ROOT-SPEC-RUNTIME-DESIGN.md), [IMPLEMENTATION-BACKLOG](./IMPLEMENTATION-BACKLOG.md)
 
 ## Purpose
@@ -14,6 +16,10 @@ It focuses on:
 - the discovery/root-spec layer that now sits between Jira import and OpenSpec artifact expansion
 
 ## What Is Running Today
+
+Verified boundary (updated 2026-11-15): RootSpecAuthorAgent, RootSpecCriticAgent, ImplementationAgent and CriticAgent retain their existing backend routes. Planning is a fifth agent capable of model invocation through AgentAiService when explicitly configured for shadow; routing alone does not activate it. The remaining five roles do not invoke models. ValidationRunner validates OpenSpec delta specs; it does not itself execute the complete product test suite. The [AI capabilities plan](AI-CAPABILITIES-PLAN.md) distinguishes the wider proposed scope from implemented behavior.
+
+AIC delivery (updated 2026-11-16): AgentAiService is wired into Planning and the orchestrator with configurable bounded context, cancellation, tariff-based cost metadata and sanitized run diagnostics. Shared request v1 and invocation/result v2 schemas enforce the mode/outcome/source matrix; the compatibility adapter and persistence reject contradictory results while preserving v1 records. Shadow validates ExecutionPlan v2, including target justifications, but persists the v1 baseline as the operational plan. A failed replan blocks reuse of the previous plan; archive decisions and approvals are bound to the Planning run. Manual mode exports a sanitized request artifact. Assisted remains blocked. Local verification covers 266 tests (235 runtime/configuration and 31 archive/closeout) and 36 integrated mock repetitions; no real model was evaluated. [Configuration, evidence and remaining work](AI-PILOT-IMPLEMENTATION.md).
 
 The repository already supports a governed multi-agent runtime over an active Jira-backed session:
 
@@ -240,6 +246,8 @@ Execution-stage artifacts:
 
 - generates a heuristic execution plan and likely affected files
 - opens a `plan` approval when risk or ambiguity requires it
+- optionally invokes the shared AI service in shadow after verifying a hash-bound Root Spec review; preserves the baseline plan and stores v2 candidates separately
+- blocks downstream consumption after a failed opt-in replan until a successful replan restores availability
 
 ### Implementation Agent
 

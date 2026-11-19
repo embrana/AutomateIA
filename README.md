@@ -27,6 +27,8 @@
 > [!IMPORTANT]
 > This repository is a modified OpenSpec framework fork. It extends the upstream workflow with the `osj` Jira/Tempo runtime, OPSX session governance, agentic delivery orchestration, and local operations monitoring surfaces.
 
+**Documentación del fork:** [índice del runtime agéntico](#documentación-del-runtime-agéntico) · [agentes y backends](#runtime-agentes) · [diagramas Mermaid/UML/BPMN](#runtime-flujo) · [pruebas](#runtime-pruebas) · [backlog](#runtime-backlog)
+
 Our philosophy:
 
 ```text
@@ -473,8 +475,589 @@ The values `https://your-company.atlassian.net`, `dev@example.com`, `YOUR_ATLASS
 
 See the full terminal reference in [CLI](docs/cli.md) and the full walkthrough in [Jira / Tempo Happy Path Demo](docs/demo-jira-tempo-happy-path.md).
 
+## Documentación del runtime agéntico
+
+Estado documentado: **2026-11-17**. Esta sección reúne el flujo de desarrollo, los diez agentes, sus conexiones a IA, los contratos, los controles y los diagramas del código implementado. El objetivo de la iniciativa AIC es conectar progresivamente todos los agentes a una capa común de IA; hoy conviven cuatro integraciones legacy y el piloto Planning opt-in.
+
+### Índice de documentación
+
+1. [Alcance y fuentes de verdad](#runtime-alcance)
+2. [SDLC para agregar funcionalidades](#runtime-sdlc)
+3. [Arquitectura y responsabilidades](#runtime-arquitectura)
+4. [Catálogo de agentes y backends](#runtime-agentes)
+5. [Flujo completo en Mermaid](#runtime-flujo)
+6. [Mapa UML del runtime](#runtime-uml)
+7. [Mapa UML de la capa IA](#runtime-uml-ia)
+8. [Planning: modos y proceso equivalente a BPMN](#runtime-planning)
+9. [Secuencia de ejecución shadow](#runtime-secuencia)
+10. [Contratos, identidad y outcomes](#runtime-contratos)
+11. [Persistencia y disponibilidad del plan](#runtime-persistencia)
+12. [Aprobaciones, recuperación y cierre](#runtime-gates)
+13. [Configuración y operación](#runtime-operacion)
+14. [Pruebas y evidencia de coherencia](#runtime-pruebas)
+15. [Backlog, prioridades y pendientes](#runtime-backlog)
+16. [Mapas editables y mantenimiento documental](#runtime-mantenimiento)
+
+<a id="runtime-alcance"></a>
+
+### 1. Alcance y fuentes de verdad
+
+OpenSpec aporta el flujo de especificaciones y artifacts `proposal.md`, `design.md`, `specs/` y `tasks.md`. Este fork incorpora el runtime Jira/Tempo, el gobierno de sesiones OPSX, los agentes de delivery y el monitoreo local. La ruta sin configuración AI conserva el comportamiento anterior de cada agente; no significa que los cuatro agentes ya conectados a backends dejen de usar IA.
+
+| Pregunta | Fuente de verdad |
+| --- | --- |
+| ¿Qué problema y alcance cubre la expansión? | [Propuesta AIC](openspec/changes/add-shared-ai-agent-capabilities/proposal.md) |
+| ¿Qué comportamiento se requiere? | [Ejecución común](openspec/changes/add-shared-ai-agent-capabilities/specs/shared-agent-ai-execution/spec.md), [etapas asistidas](openspec/changes/add-shared-ai-agent-capabilities/specs/ai-assisted-agent-stages/spec.md), [evaluación y promoción](openspec/changes/add-shared-ai-agent-capabilities/specs/agent-ai-evaluation-rollout/spec.md) |
+| ¿Cuál es la arquitectura objetivo? | [Diseño técnico](openspec/changes/add-shared-ai-agent-capabilities/design.md) |
+| ¿Qué está implementado? | Código, [estado actual](docs/agentic-runtime/CURRENT-IMPLEMENTATION.md) y [evidencia del piloto](docs/agentic-runtime/AI-PILOT-IMPLEMENTATION.md) |
+| ¿Qué falta y en qué orden? | [Backlog](docs/agentic-runtime/IMPLEMENTATION-BACKLOG.md#ai-capabilities-expansion-aic) y [tareas](openspec/changes/add-shared-ai-agent-capabilities/tasks.md) |
+| ¿Cómo se comprobó la coherencia? | [Trazabilidad, correcciones y límites](docs/agentic-runtime/RUNTIME-FLOW-COHERENCE.md) |
+
+Los documentos históricos de arquitectura contienen componentes propuestos. Su presencia no acredita implementación: para interfaces exactas prevalecen [Agent.ts](src/agents/base/Agent.ts), los tipos de cada rol y sus pruebas. Las checkboxes de AIC se mantienen únicamente en `tasks.md`.
+
+<a id="runtime-sdlc"></a>
+
+### 2. SDLC para agregar funcionalidades
+
+| Paso | Trabajo | Entregable y verificación |
+| --- | --- | --- |
+| 1. Explorar | Entender necesidad, contexto, límites y dudas; reutilizar ticket importado cuando hay sesión Jira | Problema y alcance verificables |
+| 2. Proponer | Crear un change OpenSpec | `proposal.md`: por qué, qué cambia, capabilities e impacto |
+| 3. Especificar y diseñar | Definir requisitos SHALL y escenarios, contratos y decisiones técnicas | `specs/<capability>/spec.md` y `design.md`; ambos dependen de la propuesta y pueden avanzar en paralelo |
+| 4. Descomponer | Convertir requisitos y diseño en tareas con dependencias | `tasks.md` numerado; tarea ligada a evidencia de aceptación |
+| 5. Implementar | Ejecutar cambios acotados; mantener código, specs y diseño coherentes | Código y pruebas; marcar tareas solo después de verificar |
+| 6. Verificar | Validar specs y ejecutar build/tests adecuados | Conformidad documental y evidencia de software registradas por separado |
+| 7. Cerrar | Revisar decisión de delivery, aprobaciones y preview; ejecutar archive explícitamente | Specs integradas, cambio archivado y sincronizaciones según opciones |
+
+OPSX permite iterar: si la implementación revela una restricción nueva, actualizar requisitos/diseño antes de considerar cerrada la tarea. En el flujo Jira, `osj purpose`, `osj opsx track` y `osj opsx create-change` conectan ticket, sesión y artifacts. El [plan SDLC de AIC](docs/agentic-runtime/AI-CAPABILITIES-PLAN.md) detalla dependencias y Definition of Done.
+
+<a id="runtime-arquitectura"></a>
+
+### 3. Arquitectura y responsabilidades
+
+Usamos **orquestación centralizada de agentes especializados**, con transiciones deterministas, artifacts persistidos y checkpoints humanos. Los agentes recomiendan acciones; `AgentOrchestrator` gobierna su ejecución. No existe delegación libre entre agentes ni autorización concedida por el modelo.
+
+| Componente | Responsabilidad implementada |
+| --- | --- |
+| `AgentOrchestrator` | Resolver entradas, ejecutar agentes, controlar secuencia/ciclos, validar resultados y coordinar persistencia |
+| `ContextResolver`, `SessionManager`, `StateEngine` | Recuperar contexto activo y administrar transiciones de sesión/ticket/cambio |
+| `ArtifactManager`, `RuntimeStore` | Persistir reportes, estados, runs y artifacts dentro del workspace |
+| `ApprovalManager` | Crear y resolver checkpoints; controlar vigencia en el cierre |
+| `AgentBackendRegistry` | Resolver backend configurado e invocar su adapter |
+| `AgentAiService` | Frontera común opt-in: configuración, contrato, contexto, invocación, validación, selección y diagnóstico |
+| `AiDeadline` | Plazo absoluto y cancelación de operaciones asíncronas dentro del servicio |
+| `AiAgentResult` | Adaptar resultado IA a envelope de agente y comprobar coherencia con el run activo |
+
+El servicio nuevo se aplica hoy a Planning. Las cuatro integraciones anteriores siguen usando directamente el registro y conservan sus reglas legacy hasta su migración.
+
+<a id="runtime-agentes"></a>
+
+### 4. Catálogo de agentes y backends
+
+| Agente | Función | Conexión IA actual | Salida principal |
+| --- | --- | --- | --- |
+| `ContextAgent` | Normalizar el ticket y sus criterios | Ninguna; determinista | Contexto normalizado |
+| `ProjectEvidenceResolverAgent` | Recuperar evidencia técnica del repositorio | Ninguna; determinista | Evidencia y restricciones |
+| `RootSpecAuthorAgent` | Preparar especificación raíz | Legacy opcional; ruta explícita, sin default backend | Borrador Root Spec |
+| `RootSpecCriticAgent` | Revisar Root Spec y clasificar bloqueos | Legacy opcional; ruta explícita, sin default backend | Revisión y hash de la especificación revisada |
+| `SpecAgent` | Crear artifacts del cambio OpenSpec | Ninguna; determinista | Artifacts y resumen del cambio |
+| `PlanningAgent` | Construir plan de ejecución | Legacy determinista o servicio común D/S opt-in | Plan legacy canónico y comparación v2 en shadow |
+| `ImplementationAgent` | Implementar o inspeccionar cambios según backend y política | Legacy opcional; admite default backend | Reporte de implementación |
+| `CriticAgent` | Revisar cambios y alcance | Legacy opcional; admite default backend | Hallazgos y veredicto |
+| `ValidationAgent` | Ejecutar validación disponible y clasificar resultado | Ninguna; determinista | Reporte de validación |
+| `DeliveryAgent` | Preparar resumen y decisión de cierre | Ninguna; determinista | Resumen, borrador de comentario y decisión de archive |
+
+El registro implementa `openai_compatible`, `anthropic_native`, `gemini_native`, `command` y `manual`. Planning opt-in admite solo API compatible con OpenAI y manual. `command` ejecuta un runner configurado; no implica control de una aplicación desktop. `manual` prepara un pedido para trasladar a una herramienta: no importa respuestas ni automatiza el escritorio. Detalles de configuración y rutas: [AGENT-BACKENDS](docs/agentic-runtime/AGENT-BACKENDS.md).
+
+<a id="runtime-flujo"></a>
+
+### 5. Flujo completo en Mermaid
+
+Las pausas del diagrama terminan la ejecución actual. Resolver un checkpoint y relanzar requiere una acción explícita. `orchestrateUntil` también se detiene al alcanzar la etapa solicitada, sus límites o un resultado distinto de `SUCCEEDED`; los bucles no son ilimitados. Errores de permisos, entradas o persistencia pueden detener cualquier etapa.
+
+<!-- runtime-map:sdlc:start -->
+```mermaid
+flowchart TD
+  SDLC_start(["Sesión activa"])
+  SDLC_context["ContextAgent"]
+  SDLC_evidence["ProjectEvidenceResolverAgent"]
+  SDLC_author["RootSpecAuthorAgent"]
+  SDLC_rootcritic["RootSpecCriticAgent"]
+  SDLC_rootgate{"Revisión raíz"}
+  SDLC_human(["Pausa humana"])
+  SDLC_spec["SpecAgent"]
+  SDLC_planning["PlanningAgent: ver proceso AI"]
+  SDLC_plangate{"Salida y acción"}
+  SDLC_blocked(["Detenido / bloqueado"])
+  SDLC_implementation["ImplementationAgent"]
+  SDLC_implgate{"Continuación"}
+  SDLC_critic["CriticAgent"]
+  SDLC_criticgate{"Revisión código"}
+  SDLC_validation["ValidationAgent"]
+  SDLC_validationgate{"Clasificación"}
+  SDLC_recovery(["Pausa: recovery"])
+  SDLC_delivery["DeliveryAgent"]
+  SDLC_decision{"Cierre habilitado"}
+  SDLC_approval["Resolver aprobación de archive si corresponde"]
+  SDLC_approved{"Aprobación vigente"}
+  SDLC_archivecmd["Ejecutar comando archive explícito"]
+  SDLC_archivegate["Verificar estado, decisión y planning_run_id vigentes"]
+  SDLC_archiveok{"Gate de archive"}
+  SDLC_archive["Archive y cierre según opciones"]
+  SDLC_end(["Cerrado"])
+  SDLC_start --> SDLC_context
+  SDLC_context --> SDLC_evidence
+  SDLC_evidence --> SDLC_author
+  SDLC_author --> SDLC_rootcritic
+  SDLC_rootcritic --> SDLC_rootgate
+  SDLC_rootgate -->|"APPROVED"| SDLC_spec
+  SDLC_rootgate -->|"Aclaración de negocio"| SDLC_human
+  SDLC_rootgate -->|"Cambios técnicos"| SDLC_evidence
+  SDLC_spec --> SDLC_planning
+  SDLC_planning --> SDLC_plangate
+  SDLC_plangate -->|"SUCCEEDED y RUN_IMPLEMENTATION"| SDLC_implementation
+  SDLC_plangate -->|"REQUEST_HUMAN_APPROVAL"| SDLC_human
+  SDLC_plangate -->|"Sin salida / rechazo / cancelación / error"| SDLC_blocked
+  SDLC_implementation --> SDLC_implgate
+  SDLC_implgate -->|"SUCCEEDED y RUN_CRITIC"| SDLC_critic
+  SDLC_implgate -->|"Revisión humana"| SDLC_human
+  SDLC_implgate -->|"No continúa"| SDLC_blocked
+  SDLC_critic --> SDLC_criticgate
+  SDLC_criticgate -->|"APPROVED"| SDLC_validation
+  SDLC_criticgate -->|"Cambios reparables"| SDLC_implementation
+  SDLC_criticgate -->|"Excede alcance"| SDLC_human
+  SDLC_validation --> SDLC_validationgate
+  SDLC_validationgate -->|"PASSED"| SDLC_delivery
+  SDLC_validationgate -->|"Fallo reparable"| SDLC_implementation
+  SDLC_validationgate -->|"Ambigüedad / decisión humana"| SDLC_human
+  SDLC_validationgate -->|"Entorno / no recuperable"| SDLC_recovery
+  SDLC_delivery --> SDLC_decision
+  SDLC_decision -->|"Requiere aprobación"| SDLC_approval
+  SDLC_decision -->|"Permitido por política"| SDLC_archivecmd
+  SDLC_decision -->|"No elegible"| SDLC_blocked
+  SDLC_approval --> SDLC_approved
+  SDLC_approved -->|"Aprobada y vigente"| SDLC_archivecmd
+  SDLC_approved -->|"Rechazada / pendiente / obsoleta"| SDLC_blocked
+  SDLC_archivecmd --> SDLC_archivegate
+  SDLC_archivegate --> SDLC_archiveok
+  SDLC_archiveok -->|"Válido"| SDLC_archive
+  SDLC_archiveok -->|"Inválido"| SDLC_blocked
+  SDLC_archive --> SDLC_end
+```
+<!-- runtime-map:sdlc:end -->
+
+<a id="runtime-uml"></a>
+
+### 6. Mapa UML del runtime
+
+El inventario de diez agentes se agrupa mediante la interfaz `Agent`. Las relaciones muestran dependencias del código; no agregan componentes futuros.
+
+<!-- runtime-map:uml-runtime:start -->
+```mermaid
+classDiagram
+  direction TB
+  class AgentOrchestrator {
+    runAgent()
+    orchestrateUntil()
+  }
+  class Agent {
+    <<interface>>
+    canRun()
+    run()
+  }
+  class PlanningAgent {
+    usesAiExecution()
+    getAiExecutionMode()
+    run()
+  }
+  class ArtifactManager {
+    writeAiDiagnostics()
+    writePlanningAiState()
+  }
+  class RuntimeStore
+  class ApprovalManager
+  class SessionManager
+  class StateEngine
+  class ContextResolver
+  AgentOrchestrator --> Agent : ejecuta
+  Agent <|.. PlanningAgent
+  AgentOrchestrator --> ArtifactManager : persiste
+  AgentOrchestrator --> ApprovalManager : checkpoints
+  AgentOrchestrator --> ContextResolver : contexto activo
+  ContextResolver --> SessionManager
+  SessionManager --> StateEngine
+  SessionManager --> RuntimeStore
+  ArtifactManager --> RuntimeStore
+  ApprovalManager --> RuntimeStore
+  ApprovalManager --> StateEngine
+```
+<!-- runtime-map:uml-runtime:end -->
+
+<a id="runtime-uml-ia"></a>
+
+### 7. Mapa UML de la capa IA
+
+`AiExecutionRequest` es un descriptor serializable; `AiResult` es una unión de tipos. El servicio emite resultados v2. Los adapters nativos y command existen en el registro legacy, pero quedan fuera de este piloto.
+
+<!-- runtime-map:uml-ai:start -->
+```mermaid
+classDiagram
+  direction TB
+  class PlanningAgent
+  class AgentAiService {
+    execute()
+    getExecutionMode()
+    sanitizeForPersistence()
+  }
+  class AiDeadline {
+    run()
+    check()
+    dispose()
+  }
+  class AgentBackendRegistry {
+    resolveForAgent()
+    invoke()
+  }
+  class AgentBackend {
+    <<interface>>
+    invoke()
+  }
+  class OpenAICompatibleAgentBackend
+  class ManualAgentBackend
+  class AiExecutionRequest {
+    <<type>>
+    schema_version = 1
+  }
+  class AiResult {
+    <<union>>
+    selected_source
+    effective_output
+    candidate_output
+  }
+  PlanningAgent --> AgentAiService : opt-in
+  AgentAiService --> AiDeadline : plazo del servicio
+  AgentAiService --> AgentBackendRegistry : resuelve e invoca
+  AgentAiService ..> AiExecutionRequest : valida y registra
+  AgentAiService ..> AiResult : emite v2
+  AgentBackendRegistry --> AgentBackend
+  AgentBackend <|.. OpenAICompatibleAgentBackend
+  AgentBackend <|.. ManualAgentBackend
+```
+<!-- runtime-map:uml-ai:end -->
+
+<a id="runtime-planning"></a>
+
+### 8. Planning: modos y proceso equivalente a BPMN
+
+| Configuración | Comportamiento | Plan consumido por Implementation |
+| --- | --- | --- |
+| Sin `agents.execution.planning` | Conserva ruta legacy | Baseline legacy |
+| `deterministic` | Valida entradas y baseline sin invocar modelo | Baseline legacy |
+| `shadow` | Compara candidato IA con baseline; persiste diagnóstico aislado | Baseline legacy |
+| `assisted` | Rechazado con `mode_not_ready` | No se habilita plan nuevo |
+
+El candidato `ExecutionPlan v2` contiene criterios/pasos con ids, dependencias, referencias de tareas, checks, evidencia, destinos justificados, riesgos y preguntas. Se comprueban ciclos, referencias y cobertura. Hoy es diagnóstico: los consumidores todavía usan P1/P2/P3 del plan legacy.
+
+Este flowchart Mermaid representa el proceso del [BPMN 2.0 editable](docs/agentic-runtime/runtime-implemented.bpmn); Mermaid no genera BPMN nativo. El modelo BPMN es descriptivo (`isExecutable=false`), con dos procesos y coordenadas de diagramación.
+
+<!-- runtime-map:planning:start -->
+```mermaid
+flowchart TD
+  Planning_start(["Run Planning"])
+  Planning_config{"Opt-in"}
+  Planning_legacy["Construir y persistir legacy; recuperar marcador previo"]
+  Planning_guard["ai-state=false; revocar elegibilidad de archive"]
+  Planning_prepare["Preparar entradas Planning"]
+  Planning_service["AgentAiService: request, revisión, snapshot y baseline"]
+  Planning_mode{"Modo habilitado"}
+  Planning_invalid["Resultado sin salida: rechazo / fallo / cancelación / plazo"]
+  Planning_backend{"Backend shadow"}
+  Planning_manual["Exportar pedido manual sanitizado"]
+  Planning_api["Invocar API: un intento"]
+  Planning_candidate["Validar candidato API"]
+  Planning_revalidate["Revalidar baseline dentro del plazo"]
+  Planning_valid{"Baseline vigente y plazo disponible"}
+  Planning_select["Seleccionar baseline; candidato solo diagnóstico"]
+  Planning_envelope["Validar v2, identidad activa y modo"]
+  Planning_envelopeok{"Envelope válido"}
+  Planning_output{"Salida efectiva"}
+  Planning_diagnostics["Persistir diagnóstico; conservar bloqueo y solicitar intervención si aplica"]
+  Planning_stopped(["Detenido / intervención"])
+  Planning_failed(["Run FAILED; marcador bloqueado"])
+  Planning_persist["Persistir diagnósticos inmutables, plan legacy y estado"]
+  Planning_continue(["Gates de dominio: continuar o pedir aprobación"])
+  Planning_start --> Planning_config
+  Planning_config -->|"Sin configuración"| Planning_legacy
+  Planning_legacy -->|"Ruta legacy / recuperación del marcador"| Planning_continue
+  Planning_config -->|"Configuración presente"| Planning_guard
+  Planning_guard --> Planning_prepare
+  Planning_prepare --> Planning_service
+  Planning_service -->|"Preflight y baseline válidos; modo admitido"| Planning_mode
+  Planning_service -->|"Precondición / configuración / modo / plazo"| Planning_invalid
+  Planning_mode -->|"Deterministic"| Planning_select
+  Planning_mode -->|"Shadow"| Planning_backend
+  Planning_backend -->|"Manual"| Planning_manual
+  Planning_backend -->|"API compatible"| Planning_api
+  Planning_backend -->|"No configurado"| Planning_revalidate
+  Planning_manual -->|"prepared"| Planning_revalidate
+  Planning_api -->|"Respuesta / error"| Planning_candidate
+  Planning_api -->|"Cancelación / plazo agotado"| Planning_invalid
+  Planning_candidate -->|"Válido / inválido / error recuperable"| Planning_revalidate
+  Planning_candidate -->|"Cancelación / plazo agotado"| Planning_invalid
+  Planning_revalidate --> Planning_valid
+  Planning_revalidate -->|"Cancelación / plazo agotado"| Planning_invalid
+  Planning_valid -->|"Sí"| Planning_select
+  Planning_valid -->|"No"| Planning_invalid
+  Planning_select --> Planning_envelope
+  Planning_envelope --> Planning_envelopeok
+  Planning_envelopeok -->|"Válido"| Planning_output
+  Planning_invalid -->|"Validar resultado terminal"| Planning_envelope
+  Planning_output -->|"Sí"| Planning_persist
+  Planning_output -->|"No"| Planning_diagnostics
+  Planning_diagnostics --> Planning_stopped
+  Planning_envelopeok -->|"Identidad / v1 / modo / matriz inválidos"| Planning_failed
+  Planning_persist -->|"Éxito"| Planning_continue
+  Planning_persist -->|"Error de escritura"| Planning_failed
+```
+<!-- runtime-map:planning:end -->
+
+<a id="runtime-secuencia"></a>
+
+### 9. Secuencia de ejecución shadow
+
+<!-- runtime-map:sequence:start -->
+```mermaid
+sequenceDiagram
+  participant O as Orchestrator
+  participant P as PlanningAgent
+  participant S as AgentAiService
+  participant B as Backend
+  participant A as ArtifactManager
+  O->>A: ai-state=false y run activo
+  Note over O,A: Revocar elegibilidad previa de archive
+  O->>P: run con envelope activo
+  P->>P: Preparar plan legacy y entradas
+  P->>S: execute con preflight y contrato v2
+  S->>S: Plazo absoluto, revisión, snapshot y baseline
+  alt API disponible y preflight válido
+    S->>B: Invocar una vez con señal de aborto
+    B-->>S: Respuesta o error
+    S->>S: Validar candidato y revalidar baseline
+  else Manual
+    S->>B: Preparar pedido
+    B-->>S: prepared
+    S->>S: Revalidar baseline
+  else Error de preflight
+    S->>S: Resultado sin salida
+  end
+  Note over S,B: Expiración o cancelación impide seleccionar salida tardía
+  S-->>P: AiResult v2
+  P-->>O: Envelope adaptado
+  O->>O: Validar v2, identidad activa, modo y acción
+  alt Envelope inválido
+    O->>A: Run FAILED; conservar bloqueo
+  else Envelope válido
+    O->>A: Diagnósticos inmutables
+    alt SUCCEEDED con salida efectiva
+      O->>A: Plan legacy y marcador true
+      Note over O,A: Continúan aplicando los gates humanos y de cierre
+    else Sin salida o escalado
+      O->>A: Mantener bloqueo y checkpoint si corresponde
+    end
+  end
+```
+<!-- runtime-map:sequence:end -->
+
+El plazo comienza al entrar en `AgentAiService.execute`. Cubre preflight, promoción, snapshot, baseline, invocación, validación y recuperación. No incluye ranking/preparación previa de Planning ni persistencia posterior. Se aborta la señal HTTP y se deja de esperar operaciones asíncronas al vencer; JavaScript síncrono que bloquee el event loop no puede interrumpirse con ese mecanismo.
+
+<a id="runtime-contratos"></a>
+
+### 10. Contratos, identidad y outcomes
+
+El contrato separa `candidate_output`, `effective_output` y `selected_source`. El request serializable v1 registra agente/run/ticket/sesión/ciclo/cambio/workspace, backend/modelo, versiones, snapshot, refs, modo, política de error, constraints y presupuesto. No contiene callbacks, señales ni prompts. Un rechazo de configuración/solicitud inválida puede registrar `request=null`.
+
+Toda emisión y escritura nueva exige metadata de resultado **v2**. La lectura histórica v1 es explícita mediante `createAiResultReaderSchema`. Antes de persistir, el orquestador contrasta la identidad con el envelope activo y comprueba modo, salida, estado y acción; `ArtifactManager` vuelve a validar el destino de escritura.
+
+| Outcome | Significado | Regla de continuación del piloto |
+| --- | --- | --- |
+| `not_invoked` | Ejecución deterministic local válida | Baseline, sujeto a gates |
+| `executed_valid` | Candidato validado | En shadow continúa el baseline; candidato aislado |
+| `prepared` | Pedido manual preparado | En shadow conserva baseline revalidado; no simula respuesta |
+| `unavailable` | Backend no configurado | En shadow conserva baseline válido |
+| `invalid_output` | Respuesta inválida por contrato/evidencia | Baseline solo si se revalida dentro del plazo |
+| `failed` | Fallo de precondición, baseline o backend | Preflight fallido: sin salida. Error recuperable posterior: baseline revalidado si corresponde |
+| `timed_out` | Timeout de transporte o plazo absoluto | Solo un timeout temprano del transporte admite recuperación dentro del plazo restante |
+| `budget_exceeded` | Presupuesto agotado o tope monetario no garantizable | Sin salida efectiva ni fallback |
+| `rejected` | Configuración, modo, contexto o solicitud no admitidos | `REJECTED` y `STOP`, sin salida |
+| `cancelled` | Cancelación | `SKIPPED` y `STOP`, sin salida ni fallback |
+
+Un resultado sin salida que requiere intervención se adapta a `ESCALATED` con `REQUEST_HUMAN_APPROVAL`. El contrato también permite un reporte de dominio escalado, pero nunca con continuación automática. Un veredicto de dominio `FAILED` no se convierte en aprobado porque la invocación haya tenido éxito. Planning persiste el plan canónico únicamente con envelope `SUCCEEDED` y salida válida.
+
+<a id="runtime-persistencia"></a>
+
+### 11. Persistencia y disponibilidad del plan
+
+Dentro del runtime del cambio, cada ejecución AI tiene un directorio `agent-runs/<run_id>/` inmutable:
+
+| Artifact | Contenido |
+| --- | --- |
+| `ai-invocation.json` | Metadata v2, request serializable, outcome, fase, uso/costo, diagnóstico y evidencia validada |
+| `ai-comparison.json` | Comparación y disponibilidad de baseline/candidato/salida |
+| `ai-candidate.json` | Solo existe cuando hay candidato validado |
+| `ai-input-manifest.json` | Criterios, revisión y referencias/hashes de entrada |
+| `ai-manual-request.json` | Solo para prepared: prompts y contexto sanitizados; `automatic_import=false` |
+| `manifest.json` | Lista explícita de archivos; se escribe al final |
+
+Las credenciales conocidas se redactan también en manifests y pedidos manuales; un candidato que las refleje se invalida. Las rutas y symlinks deben quedar dentro del workspace. El plan canónico sigue en `planning/execution-plan.json` y el marcador se reemplaza atómicamente en `planning/ai-state.json`.
+
+<!-- runtime-map:state:start -->
+```mermaid
+stateDiagram-v2
+  [*] --> Legacy: Nunca optó por AI
+  Legacy --> Bloqueado: Inicia run opt-in
+  Legacy --> Legacy: Replan legacy
+  Disponible --> Bloqueado: Replan opt-in o recuperación
+  Bloqueado --> Bloqueado: Error o resultado sin salida
+  Bloqueado --> Disponible: Plan persistido y SUCCEEDED
+  Disponible --> Disponible: Consumo sujeto a políticas
+```
+<!-- runtime-map:state:end -->
+
+Los estados del diagrama son conceptuales: `Disponible` significa `has_effective_output=true`, no “aprobado” ni “archive permitido”. Un run opt-in o la recuperación de uno anterior bloquea primero el plan. Los flujos legacy que nunca usaron AI no crean ese marcador. Estados ilegibles bloquean el consumo.
+
+<a id="runtime-gates"></a>
+
+### 12. Aprobaciones, recuperación y cierre
+
+- RootSpecCritic puede devolver a Evidence/Author por cambios técnicos o pedir aclaración humana de negocio.
+- Planning opt-in exige revisión APPROVED/ACCEPTABLE del mismo hash de Root Spec y la revalida después de invocar. Una revisión histórica sin hash requiere una nueva revisión.
+- Riesgo alto o ambigüedades pueden pedir aprobación aun con un baseline disponible.
+- Un replan bloqueado impide ejecutar Implementation, Critic, Validation y Delivery con el plan anterior.
+- Critic devuelve cambios reparables a Implementation. Validation distingue fallo reparable, decisión humana y recuperación de entorno/no recuperable. `OPEN_RECOVERY_FLOW` detiene la cadena; no hay un agente automático de recuperación implícito.
+- Delivery prepara decisión y borrador. No publica en Jira ni ejecuta archive por sí mismo.
+- Un replan revoca elegibilidad de archive. Decisiones/checkpoints de cierre se vinculan a `planning_run_id`; una aprobación anterior no autoriza un run nuevo. Archive revisa disponibilidad, decisión vigente y aprobación cuando corresponda.
+
+Políticas y detalles: [AUTONOMY-POLICY](docs/agentic-runtime/AUTONOMY-POLICY.md), [estado actual](docs/agentic-runtime/CURRENT-IMPLEMENTATION.md) y [coherencia verificada](docs/agentic-runtime/RUNTIME-FLOW-COHERENCE.md).
+
+<a id="runtime-operacion"></a>
+
+### 13. Configuración y operación
+
+El fragmento siguiente es un ejemplo para incorporar en la configuración global; no reemplaza el resto de los valores. Modelo/URL son placeholders y la clave se toma de una variable de entorno. Configurar shadow con un proveedor real habilita llamadas reales: las pruebas de esta entrega usan mocks.
+
+```json
+{
+  "agents": {
+    "routing": { "planning": "planning-api" },
+    "backends": {
+      "planning-api": {
+        "mode": "openai_compatible",
+        "base_url": "https://gateway.example.invalid",
+        "model": "MODELO_DEL_PILOTO",
+        "api_key_env": "PLANNING_API_KEY"
+      }
+    },
+    "execution": {
+      "planning": {
+        "mode": "shadow",
+        "timeout_ms": 60000,
+        "max_attempts": 1,
+        "max_context_bytes": 65536,
+        "cost_policy": {
+          "kind": "allow_unmeasured",
+          "reason": "REEMPLAZAR por la decisión de costo del piloto"
+        }
+      }
+    }
+  }
+}
+```
+
+`max_context_bytes` tiene máximo de 1.048.576 bytes y se aplica tanto a preparación como a prompts finales con schema/snapshot. Un exceso se rechaza sin truncar silenciosamente. El piloto admite un intento por invocación. Los costos pueden ser measured, estimated o unavailable; requieren tarifa/procedencia o supuestos explícitos. Un tope monetario estricto bloquea la llamada cuando no puede garantizarse previamente.
+
+Con sesión/cambio activo, entradas y revisión vigente:
+
+```bash
+osj runtime status
+osj runtime explain
+osj agent run planning
+osj orchestrate --until delivery
+```
+
+`orchestrate` puede ejecutar etapas y backends según configuración; no es un comando de inspección. El [piloto](docs/agentic-runtime/AI-PILOT-IMPLEMENTATION.md) documenta tarifas, límites y artifacts. El monitoreo local se describe en [OPERATIONS-MONITORING-BACKLOG](docs/agentic-runtime/OPERATIONS-MONITORING-BACKLOG.md); los diagramas no requieren iniciar un servidor.
+
+<a id="runtime-pruebas"></a>
+
+### 14. Pruebas y evidencia de coherencia
+
+Validación local de referencia: **285 tests aprobados** (254 runtime/configuración y 31 archive/cierre), build TypeScript, lint de módulos modificados y validación estricta del change. El harness integrado verificó 12 baselines y 36 candidatos mock, sin llamadas a modelos reales ni promoción. La matriz CI para macOS/Linux/Windows está preparada; no se acredita su ejecución remota por los resultados locales.
+
+| Corrección de auditoría | Evidencia |
+| --- | --- |
+| Recuperación y callbacks asíncronos sujetos al plazo del servicio | [agent-ai-service.test.ts](test/core/runtime/agent-ai-service.test.ts) |
+| Identidad comparada con el run activo y destino de artifacts | [planning-ai-runtime.test.ts](test/core/runtime/planning-ai-runtime.test.ts), [ai-artifacts.test.ts](test/core/runtime/ai-artifacts.test.ts) |
+| v1 solo para lectura; escrituras nuevas v2 | [ai-contracts.test.ts](test/core/runtime/ai-contracts.test.ts) y pruebas de integración |
+| Fallo de preflight sin salida efectiva | Matriz de contratos y servicio |
+| ESCALATED limitado a intervención humana | Adaptador y validador de envelopes |
+
+Reproducir los checks principales desde la raíz del repositorio:
+
+```bash
+node build.js
+npx vitest run test/core/runtime test/core/global-config.test.ts test/core/archive.test.ts test/cli/archive-routing.test.ts test/core/timer-archive-comment.test.ts
+node scripts/evaluate-agent-ai.mjs --runtime-shadow --include-reserved
+node bin/openspec.js validate add-shared-ai-agent-capabilities --strict
+python3 scripts/generate-runtime-coherence.py --check
+```
+
+`validate` comprueba las specs; no acredita tests de aplicación ejecutados. `ValidationAgent` tampoco es un ejecutor universal de tests/build. Los diagramas y la trazabilidad corroboran los escenarios comprobados, sin constituir una prueba formal de todo el sistema.
+
+<a id="runtime-backlog"></a>
+
+### 15. Backlog, prioridades y pendientes
+
+La iniciativa conserva **9/41 tareas completadas y ninguna epic cerrada**. El servicio y la conexión técnica de Planning no equivalen a evaluación real ni habilitación assisted.
+
+| Orden | Epic / hito | Siguiente resultado necesario |
+| --- | --- | --- |
+| 1 | AIC-00 y AIC-01 | Aprobar corpus/protocolo del piloto, persistir decisiones de promoción y comprobar CI multiplataforma |
+| 2 | AIC-02a | Evaluar Planning con modelo real y rúbrica, latencia/costo y tres repeticiones por fixture |
+| 3 | AIC-02b | Adaptar progreso y consumidores a planes v2 antes de permitir assisted |
+| 4 | AIC-08 | Migrar las cuatro integraciones legacy y comprobar capacidades de runners |
+| 5 | AIC-03 | Context con fuentes y evaluación propia |
+| 6 | AIC-04 | Análisis de evidencia técnica con referencias verificables |
+| 7 | AIC-05 | Specs y trazabilidad asistidas con persistencia controlada |
+| 8 | AIC-06 | Importar verificaciones confiables y añadir diagnóstico IA |
+| 9 | AIC-07 | Resúmenes/borradores de delivery y permisos de cierre auditados |
+
+El orden indica prioridad, no una dependencia lineal estricta entre todas las epics. La relación exacta está en el [plan](docs/agentic-runtime/AI-CAPABILITIES-PLAN.md) y las [tareas](openspec/changes/add-shared-ai-agent-capabilities/tasks.md). El [protocolo del piloto](test/fixtures/agent-ai/planning/protocol.json) conserva decisiones pendientes y promoción deshabilitada. La evaluación real debe fijar responsable, backend/modelo y umbrales antes de evaluar resultados.
+
+<a id="runtime-mantenimiento"></a>
+
+### 16. Mapas editables y mantenimiento documental
+
+| Recurso | Formato / propósito |
+| --- | --- |
+| [Flujos completos](docs/agentic-runtime/RUNTIME-FLOWS.md) | Mermaid renderizado dentro de Markdown |
+| [SDLC](docs/agentic-runtime/runtime-sdlc.mmd) y [Planning](docs/agentic-runtime/runtime-planning.mmd) | Código Mermaid independiente |
+| [UML y trazabilidad](docs/agentic-runtime/RUNTIME-FLOW-COHERENCE.md) | Clases, secuencia, estados y evidencia |
+| [runtime-implemented.bpmn](docs/agentic-runtime/runtime-implemented.bpmn) | BPMN 2.0 descriptivo editable, dos procesos |
+| [Vista SDLC](docs/agentic-runtime/runtime-sdlc.svg) y [vista Planning](docs/agentic-runtime/runtime-planning.svg) | SVG para ver o compartir |
+| [Generador](scripts/generate-runtime-coherence.py) | Modelo común y comprobación de sincronización |
+
+Mermaid, BPMN y SVG de los procesos salen del mismo modelo mantenido en el generador. Los bloques UML se mantienen en `RUNTIME-FLOW-COHERENCE.md`. Los bloques delimitados `runtime-map` de este README se sincronizan con esas fuentes:
+
+```bash
+python3 scripts/generate-runtime-coherence.py
+python3 scripts/generate-runtime-coherence.py --check
+```
+
+El check verifica XML, unicidad de IDs, referencias, ramas, accesibilidad, caminos terminales y archivos/bloques generados. No sustituye validación contra el XSD oficial ni ejecución en un motor BPMN. Si cambia routing, contratos o gates, actualizar modelo y documentación, regenerar los diagramas y ejecutar las pruebas relevantes. No cambiar únicamente el dibujo ni marcar tareas completas por haberlas documentado.
+
+
 ## Docs
 
+→ **[Runtime agéntico](#documentación-del-runtime-agéntico)**: arquitectura, agentes, contratos, diagramas, operación y evidencia<br>
 → **[Getting Started](docs/getting-started.md)**: first steps<br>
 → **[Workflows](docs/workflows.md)**: combos and patterns<br>
 → **[Commands](docs/commands.md)**: slash commands & skills<br>

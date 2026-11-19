@@ -1,0 +1,66 @@
+flowchart TD
+  SDLC_start(["Sesión activa"])
+  SDLC_context["ContextAgent"]
+  SDLC_evidence["ProjectEvidenceResolverAgent"]
+  SDLC_author["RootSpecAuthorAgent"]
+  SDLC_rootcritic["RootSpecCriticAgent"]
+  SDLC_rootgate{"Revisión raíz"}
+  SDLC_human(["Pausa humana"])
+  SDLC_spec["SpecAgent"]
+  SDLC_planning["PlanningAgent: ver proceso AI"]
+  SDLC_plangate{"Salida y acción"}
+  SDLC_blocked(["Detenido / bloqueado"])
+  SDLC_implementation["ImplementationAgent"]
+  SDLC_implgate{"Continuación"}
+  SDLC_critic["CriticAgent"]
+  SDLC_criticgate{"Revisión código"}
+  SDLC_validation["ValidationAgent"]
+  SDLC_validationgate{"Clasificación"}
+  SDLC_recovery(["Pausa: recovery"])
+  SDLC_delivery["DeliveryAgent"]
+  SDLC_decision{"Cierre habilitado"}
+  SDLC_approval["Resolver aprobación de archive si corresponde"]
+  SDLC_approved{"Aprobación vigente"}
+  SDLC_archivecmd["Ejecutar comando archive explícito"]
+  SDLC_archivegate["Verificar estado, decisión y planning_run_id vigentes"]
+  SDLC_archiveok{"Gate de archive"}
+  SDLC_archive["Archive y cierre según opciones"]
+  SDLC_end(["Cerrado"])
+  SDLC_start --> SDLC_context
+  SDLC_context --> SDLC_evidence
+  SDLC_evidence --> SDLC_author
+  SDLC_author --> SDLC_rootcritic
+  SDLC_rootcritic --> SDLC_rootgate
+  SDLC_rootgate -->|"APPROVED"| SDLC_spec
+  SDLC_rootgate -->|"Aclaración de negocio"| SDLC_human
+  SDLC_rootgate -->|"Cambios técnicos"| SDLC_evidence
+  SDLC_spec --> SDLC_planning
+  SDLC_planning --> SDLC_plangate
+  SDLC_plangate -->|"SUCCEEDED y RUN_IMPLEMENTATION"| SDLC_implementation
+  SDLC_plangate -->|"REQUEST_HUMAN_APPROVAL"| SDLC_human
+  SDLC_plangate -->|"Sin salida / rechazo / cancelación / error"| SDLC_blocked
+  SDLC_implementation --> SDLC_implgate
+  SDLC_implgate -->|"SUCCEEDED y RUN_CRITIC"| SDLC_critic
+  SDLC_implgate -->|"Revisión humana"| SDLC_human
+  SDLC_implgate -->|"No continúa"| SDLC_blocked
+  SDLC_critic --> SDLC_criticgate
+  SDLC_criticgate -->|"APPROVED"| SDLC_validation
+  SDLC_criticgate -->|"Cambios reparables"| SDLC_implementation
+  SDLC_criticgate -->|"Excede alcance"| SDLC_human
+  SDLC_validation --> SDLC_validationgate
+  SDLC_validationgate -->|"PASSED"| SDLC_delivery
+  SDLC_validationgate -->|"Fallo reparable"| SDLC_implementation
+  SDLC_validationgate -->|"Ambigüedad / decisión humana"| SDLC_human
+  SDLC_validationgate -->|"Entorno / no recuperable"| SDLC_recovery
+  SDLC_delivery --> SDLC_decision
+  SDLC_decision -->|"Requiere aprobación"| SDLC_approval
+  SDLC_decision -->|"Permitido por política"| SDLC_archivecmd
+  SDLC_decision -->|"No elegible"| SDLC_blocked
+  SDLC_approval --> SDLC_approved
+  SDLC_approved -->|"Aprobada y vigente"| SDLC_archivecmd
+  SDLC_approved -->|"Rechazada / pendiente / obsoleta"| SDLC_blocked
+  SDLC_archivecmd --> SDLC_archivegate
+  SDLC_archivegate --> SDLC_archiveok
+  SDLC_archiveok -->|"Válido"| SDLC_archive
+  SDLC_archiveok -->|"Inválido"| SDLC_blocked
+  SDLC_archive --> SDLC_end
