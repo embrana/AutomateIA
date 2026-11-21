@@ -30,6 +30,7 @@ export type AiPricing = z.infer<typeof AiPricingSchema>;
 
 export const AgentAiExecutionSchema = z.strictObject({
   mode: z.enum(['deterministic', 'shadow', 'assisted']),
+  promotion_id: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/).optional(),
   on_error: z.enum(['escalate', 'deterministic_fallback']).default('escalate'),
   timeout_ms: z.number().int().positive().max(300_000).default(60_000),
   // The first delivery deliberately has no automatic retries.
@@ -92,6 +93,10 @@ export const AiInvocationMetadataV2Schema = AiInvocationMetadataV1Schema.extend(
   phase: z.enum(['preflight', 'invocation', 'postflight']),
   request: AiExecutionRequestSchema.nullable(),
   validated_evidence_refs: z.array(evidenceSchema),
+  promotion: z.strictObject({
+    decision_id: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$/).nullable(),
+    evidence_fingerprint: z.string().regex(/^[a-f0-9]{64}$/).nullable(), verified: z.boolean(),
+  }).optional(),
 });
 /** Historical records have no execution mode; never infer one when reading v1. */
 export const AiInvocationMetadataSchema = z.discriminatedUnion('schema_version', [AiInvocationMetadataV1Schema, AiInvocationMetadataV2Schema]);
@@ -148,6 +153,7 @@ export function createAiResultSchema<T>(outputSchema: z.ZodType<T>, options: { a
     for (const key of ['agent_name', 'run_id', 'backend_name', 'model', 'prompt_version', 'output_schema_version', 'context_snapshot_id'] as const) {
       if (request[key] !== result[key]) fail('Request/result identity mismatch: ' + key);
     }
+    if (result.promotion && (!result.promotion.verified && source !== null)) fail('Unverified promotion cannot select an output');
     const mode = request.execution_mode;
     if (mode === 'deterministic' && (result.attempts !== 0 || !['not_invoked', 'failed', 'timed_out', 'budget_exceeded', 'rejected', 'cancelled'].includes(outcome))) fail('Deterministic mode cannot invoke');
     if (mode === 'deterministic' && source !== null && outcome !== 'not_invoked') fail('Deterministic mode cannot recover an error as a successful baseline');
@@ -172,15 +178,7 @@ export function createAiResultReaderSchema<T>(outputSchema: z.ZodType<T>) {
   return createAiResultSchema(outputSchema, { allowLegacyRead: true });
 }
 
-export interface AiPromotionIdentity {
-  agent_name: string;
-  backend_name: string;
-  backend_fingerprint: string;
-  model: string;
-  prompt_version: string;
-  output_schema_version: string;
-  policy_fingerprint: string;
-}
+export type { AiPromotionIdentity } from './ai-promotion-contracts.js';
 
 export interface AiEvidenceReference {
   path: string;

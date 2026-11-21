@@ -3,20 +3,21 @@ name: Agent AI pilot
 on:
   pull_request:
     paths:
-      - 'src/agents/planning/**'
-      - 'src/agents/base/**'
-      - 'src/agents/root-spec/**'
-      - 'src/core/runtime/agent-backends/**'
-      - 'src/core/runtime/artifacts/**'
-      - 'src/core/runtime/orchestration/**'
-      - 'src/core/runtime/approvals/**'
-      - 'src/core/archive.ts'
-      - 'test/core/runtime/planning-ai-*.test.ts'
-      - 'test/core/runtime/agent-orchestrator.test.ts'
-      - 'test/core/runtime/agent-ai-service.test.ts'
-      - 'test/core/runtime/ai-*.test.ts'
-      - 'test/fixtures/agent-ai/**'
-      - 'scripts/evaluate-agent-ai.mjs'
+      - 'src/**'
+      - 'bin/**'
+      - 'test/**'
+      - 'scripts/**'
+      - 'openspec/changes/add-shared-ai-agent-capabilities/**'
+      - 'docs/agentic-runtime/**'
+      - 'README.md'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'build.js'
+      - 'tsconfig.json'
+      - 'vitest.config.ts'
+      - 'vitest.setup.ts'
+      - 'eslint.config.js'
+      - '.gitattributes'
       - '.github/workflows/agent-ai-pilot.yml'
   workflow_dispatch:
 
@@ -27,7 +28,11 @@ jobs:
   offline-pilot:
     name: Offline pilot (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
+    env:
+      OPENSPEC_TELEMETRY: '0'
+      DO_NOT_TRACK: '1'
+      PYTHON: python
     strategy:
       fail-fast: false
       matrix:
@@ -41,8 +46,17 @@ jobs:
         with:
           node-version: '20'
           cache: 'pnpm'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
-      - run: pnpm exec vitest run test/core/runtime test/core/global-config.test.ts
-      - run: node scripts/evaluate-agent-ai.mjs
-      - run: node scripts/evaluate-agent-ai.mjs --runtime-shadow --include-reserved
+      - name: Verify native platform and collect evidence
+        run: node scripts/verify-agent-ai.mjs --output "${{ runner.temp }}/agent-ai-evidence"
+      - name: Preserve platform evidence, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-ai-${{ matrix.os }}-${{ github.sha }}
+          path: ${{ runner.temp }}/agent-ai-evidence/
+          if-no-files-found: warn
+          retention-days: 14

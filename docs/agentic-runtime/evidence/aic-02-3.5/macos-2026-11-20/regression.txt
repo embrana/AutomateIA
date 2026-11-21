@@ -1,0 +1,58 @@
+
+ RUN  v3.2.4 /Users/pm-ebrana/Documents/Replace/OpenSpec
+
+ ✓ test/core/runtime/agent-orchestrator.test.ts (12 tests) 1618ms
+ ✓ test/core/runtime/planning-ai-runtime.test.ts (32 tests) 2389ms
+ ✓ test/core/runtime/ai-promotion-service.test.ts (18 tests) 3944ms
+   ✓ Persistent promotion gate in the shared service > preserves an explicitly authorized fallback after a provider failure  379ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after revoke during invocation  343ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after change_evidence during invocation  313ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after change_decision during invocation  445ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after error_after_revoke during invocation  354ms
+ ✓ test/core/runtime/ai-planning-evaluation.test.ts (5 tests) 1786ms
+   ✓ offline Planning evaluation > runs the real Planning shadow integration and persists v2 diagnostics for 36 mock invocations  769ms
+   ✓ offline Planning evaluation > verifies 12 frozen baselines and evaluates only 8 calibration fixtures, three times each  321ms
+   ✓ offline Planning evaluation > includes reserved mock repetitions only when explicitly requested  393ms
+ ✓ test/core/runtime/ai-promotion-process.test.ts (2 tests) 1407ms
+   ✓ Promotion CLI in a native process with spaced Unicode paths > registers, verifies and revokes using native argv and filesystem paths  1161ms
+ ✓ test/core/runtime/ai-promotion.test.ts (54 tests) 4597ms
+   ✓ Persistent AI promotions > registers and verifies immutable evidence without activating a mode  312ms
+   ✓ Persistent AI promotions > requires measurable matching cost for a monetary cap  341ms
+ ✓ test/core/runtime/ai-promotion-cli.test.ts (4 tests) 270ms
+ ✓ test/core/runtime/orchestrate-live-feedback.test.ts (3 tests) 201ms
+ ✓ test/core/runtime/plan-progress.test.ts (32 tests) 177ms
+ ✓ test/scripts/agent-ai-verification.test.ts (29 tests) 983ms
+   ✓ Native AI verification evidence > bounds timeout with inherited output, cleans the child tree and persists failure  756ms
+ ✓ test/core/archive.test.ts (25 tests) 124ms
+ ✓ test/core/runtime/workspace-action-executor.test.ts (3 tests) 88ms
+ ✓ test/core/runtime/session-manager.test.ts (7 tests) 94ms
+ ✓ test/core/runtime/ai-artifacts.test.ts (9 tests) 49ms
+ ✓ test/core/runtime/ai-context.test.ts (16 tests) 47ms
+ ✓ test/core/runtime/agent-ai-service.test.ts (46 tests) 1382ms
+ ✓ test/core/runtime/explain.test.ts (8 tests) 71ms
+ ✓ test/core/runtime/agent-backends.test.ts (9 tests) 56ms
+ ✓ test/core/runtime/status.test.ts (2 tests) 41ms
+ ✓ test/core/global-config.test.ts (23 tests) 17ms
+stdout | test/core/runtime/operations-monitoring.test.ts > OperationsMonitoringService > builds a static site bundle with embedded monitoring data
+Operations monitoring site written to /private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/openspec-ops-monitoring-nUdRFN/monitoring-site
+Open /private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/openspec-ops-monitoring-nUdRFN/monitoring-site/index.html or serve the directory as a static site.
+
+ ✓ test/core/runtime/operations-monitoring.test.ts (3 tests) 44ms
+ ✓ test/core/runtime/openai-promotion-headers.test.ts (5 tests) 20ms
+ ✓ test/core/runtime/command-agent-backend.test.ts (1 test) 11ms
+ ✓ test/core/runtime/ai-contracts.test.ts (44 tests) 23ms
+ ✓ test/core/runtime/approval-manager.test.ts (2 tests) 23ms
+ ✓ test/core/runtime/ai-api-cancellation.test.ts (1 test) 13ms
+ ✓ test/core/runtime/planning-ai-contract.test.ts (15 tests) 8ms
+ ✓ test/cli/archive-routing.test.ts (4 tests) 12ms
+ ✓ test/core/runtime/orchestrate-summary.test.ts (4 tests) 3ms
+ ✓ test/core/runtime/ai-cost.test.ts (7 tests) 5ms
+ ✓ test/core/runtime/state-engine.test.ts (3 tests) 2ms
+ ✓ test/core/timer-archive-comment.test.ts (2 tests) 2ms
+
+ Test Files  32 passed (32)
+      Tests  430 passed (430)
+   Start at  10:13:24
+   Duration  6.59s (transform 725ms, setup 0ms, collect 2.68s, tests 19.51s, environment 3ms, prepare 1.46s)
+
+JSON report written to /private/tmp/openspec-aic35-foundation-final-20261120/tests.json

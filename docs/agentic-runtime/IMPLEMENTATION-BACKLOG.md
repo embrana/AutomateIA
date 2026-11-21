@@ -417,7 +417,7 @@ That milestone is the first point where `osj` clearly behaves like an agentic de
 
 ## AI capabilities expansion (AIC)
 
-Estado: en curso; documentación corregida el 2026-11-13, integración técnica de Planning shadow (AIC-02a) el 2026-11-15 y contratos comunes (2.1) completos el 2026-11-16. Hay 9 tareas completadas de 41; ninguna epic completa se declara entregada. Ver [evidencia y límites](AI-PILOT-IMPLEMENTATION.md); las tareas terminadas están marcadas en tasks.md. La evaluación real y los consumidores v2 siguen pendientes.
+Estado: en curso; documentación corregida el 2026-11-13, integración técnica de Planning shadow (AIC-02a) el 2026-11-15 y contratos comunes (2.1) completos el 2026-11-16. Estado actualizado al 2026-11-20: hay 10 tareas completadas de 41; ninguna epic completa se declara entregada. Ver [evidencia y límites](AI-PILOT-IMPLEMENTATION.md); las tareas terminadas están marcadas en tasks.md. La evaluación real y los consumidores v2 siguen pendientes.
 
 Fuentes: [plan SDLC](AI-CAPABILITIES-PLAN.md), [revisión y correcciones](AI-CAPABILITIES-REVIEW.md), [proposal](../../openspec/changes/add-shared-ai-agent-capabilities/proposal.md), [diseño](../../openspec/changes/add-shared-ai-agent-capabilities/design.md) y [tareas](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md).
 
@@ -439,6 +439,8 @@ Tareas: sección 1 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capa
 
 ### AIC-01: Servicio mínimo para el piloto API
 
+Entrega 2026-11-19: tarea 2.3 implementada ([plan y cierre](AIC-01-TASK-2.3-IMPLEMENTATION-PLAN.md), [operación](AI-PROMOTIONS.md)). Registro/verificador persistente y CLI, con 367 tests locales aprobados. Estado actual: **10/41 completas**. Planning conserva D/S; ninguna promoción real ni epic cerrada. Bloque técnico en curso: 2.7. Comando de verificación, CLI nativa, matriz ampliada y evidencia macOS entregados; Linux/Windows pendientes. [Detalle](AIC-01-TASK-2.7-VERIFICATION.md). Protocolo y evaluación real siguen pendientes.
+
 Prioridad: P0. Dependencias: AIC-00. Requisitos: F01–F06, F15–F17.
 
 Criterio de aceptación: Servicio común con un adaptador API y mock, matriz de resultados, preflight/postflight y rutas portables comprobados; cuatro agentes existentes conservan legacy.
@@ -446,6 +448,8 @@ Criterio de aceptación: Servicio común con un adaptador API y mock, matriz de 
 Tareas: sección 2 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capabilities/tasks.md). Entregar evidencia de pruebas/evaluación; la documentación no completa implementación.
 
 ### AIC-02: Planning shadow, progreso v2 y assisted
+
+Entrega parcial 3.5 (2026-11-20): contratos y cálculo de progreso por paso, productores permitidos y recibos vivos, con 32 pruebas nuevas (430 locales en total). Falta conectar persistencia/lectura con consumidores. [Plan de implementación](AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md) y [contratos/evidencia](PLAN-PROGRESS-VERIFICATION.md). Se mantiene 10/41.
 
 Prioridad: P1. Dependencias: AIC-01. Requisitos: F02–F06, F07, F14–F19.
 
@@ -511,3 +515,11 @@ Tareas: sección 9 de [tasks.md](../../openspec/changes/add-shared-ai-agent-capa
 - La respuesta IA no modifica permisos, aprueba gates ni publica por sí sola.
 - Si se divide el change, trasladar deltas con supersesión explícita; no duplicar requisitos archivables.
 - Coordinar métricas con OPERATIONS-MONITORING-BACKLOG; no crear un segundo backlog de estados.
+
+Corrección 2026-11-20 de 2.7: A27-01–A27-04 cerrados localmente con 20 regresiones nuevas, 398 tests aprobados y evidencia v2. Se conserva 10/41; Linux/Windows pendientes. [Auditoría y cierre](AIC-01-TASK-2.7-AUDIT.md).
+
+Corrección 2026-11-20 de 3.5: A35-01–A35-04 cerrados localmente; 26 regresiones adicionales, 456 tests aprobados. Política obligatoria del host, revalidación de evidencia, IDs compartidos y límite posterior a sanitización. [Auditoría y cierre](AIC-02-TASK-3.5-AUDIT.md). La tarea sigue parcial por integración; 10/41.
+
+Entrega 2026-11-20 de persistencia 3.5: PlanProgressStore, historial inmutable y CLI list/show implementados. 16 pruebas nuevas, 472 locales aprobadas. Falta emisión automática por orquestador y consumidores; 3.5 parcial y 10/41. [Operación y evidencia](PLAN-PROGRESS-VERIFICATION.md).
+
+Auditoría de persistencia 3.5 cerrada (2026-11-20): A35-P01–A35-P03 corregidos, con 14 regresiones adicionales y 486 tests locales aprobados. [Detalle y evidencia](AIC-02-TASK-3.5-PERSISTENCE-AUDIT.md). Se mantiene la integración pendiente, 3.5 parcial y 10/41.

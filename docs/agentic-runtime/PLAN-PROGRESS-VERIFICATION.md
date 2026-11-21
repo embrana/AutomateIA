@@ -1,0 +1,121 @@
+# Progreso v2 y reportes de verificación
+
+Entrega técnica del 2026-11-20. Corresponde al núcleo aislado de AIC-02 / tarea 3.5. Está implementado y probado, pero los agentes operativos todavía consumen planes v1. No habilita Planning assisted ni sustituye los gates actuales de archive. [Plan y pendientes](AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md).
+
+## Componentes implementados
+
+| Componente | Responsabilidad |
+| --- | --- |
+| [progress-contracts.ts](../../src/core/runtime/planning/progress-contracts.ts) | VerificationPolicy v1, VerificationReport v1, PlanProgress v2, validación estructural del plan y lectura histórica como legacy_unverified. |
+| [VerificationSession.ts](../../src/core/runtime/validation/VerificationSession.ts) | Productores autorizados por el host, observación de ejecuciones, recibos vivos, snapshot y logs verificables; adaptadores mínimos de comandos y ValidationRunner. |
+| [PlanProgress.ts](../../src/core/runtime/planning/PlanProgress.ts) | Cálculo determinista por paso/check/dependencias, revalidación, invalidación y trazabilidad de la revisión anterior. |
+| [PlanProgressStore.ts](../../src/core/runtime/planning/PlanProgressStore.ts) | Persistencia de evaluaciones, registros inmutables y consulta histórica acotada por workspace/ticket/change. |
+| [agent-progress.ts](../../src/commands/agent-progress.ts) | CLI de solo lectura list/show, sin publicación ni activación. |
+| [plan-progress.test.ts](../../test/core/runtime/plan-progress.test.ts) | 58 regresiones del núcleo, incluido un comando local real y adaptación del ValidationRunner existente. |
+| [plan-progress-store.test.ts](../../test/core/runtime/plan-progress-store.test.ts) | 30 regresiones locales de persistencia/CLI, incluidas mutaciones concurrentes, archivos no regulares y fallos de publicación/limpieza. |
+
+Relaciones del núcleo disponible; este diagrama no representa una integración operativa ya activada:
+
+```mermaid
+flowchart TD
+    H["Productores del host"] --> S["VerificationSession"]
+    O["Política obligatoria del host"] --> S
+    P["Plan v2 y snapshot"] --> S
+    P --> G["Cálculo de progreso"]
+    S --> R["Reportes y logs"]
+    S -->|"Recibo vigente"| G
+    R -->|"Checks y evidencia"| G
+    G --> E["Estados por paso"]
+    G --> D["Historial inmutable"]
+    D --> Q["CLI list y show"]
+```
+
+## Contratos e identidad
+
+VerificationPolicy v1 es obligatoria al crear la sesión y se entrega mediante `policy`, separada de `checks` (catálogo de productores). Incluye policy_id, revision, plan_id, plan_revision, plan_sha256 y required_checks con step_id/check_id/kind/producer/command_or_check_id. La aprueba el host: no se deriva automáticamente del candidato IA. Debe contener al menos un check y no admite ids duplicados. Antes de ejecutar se rechazan omisiones, cambios de tipo y productores incompatibles. Un productor del catálogo ausente del plan no se vuelve obligatorio por estar registrado; todo completion_check incluido en el plan sí exige evidencia.
+
+Los IDs comparten RuntimeIdentifierSchema: se rechazan espacios periféricos, sin recortes silenciosos. Se conservan espacios internos y Unicode. El plan, sus referencias, política, productores, reportes y progreso usan la misma regla antes de calcular hashes o ejecutar herramientas. El lector legacy v1 no reescribe sus identidades históricas.
+
+VerificationReport v1 registra run_id, workspace_snapshot_id, producer, producer_type, command_or_check_id, started_at/finished_at, status, exit_code nullable y log_refs con SHA-256. policy_sha256 vincula la política aprobada. Su scope agrega plan_id, revision, plan_sha256, step_id y completion_check_id. La identidad semántica del plan evita reutilizar evidencia cuando cambia el contenido sin cambiar la etiqueta revision.
+
+PlanProgress v2 conserva esa identidad, policy_sha256, snapshot, timestamp y pasos con status, verification_run_ids, evidence_refs y reasons. Cuando cambia el plan/revisión/snapshot o la política, supersedes referencia la identidad anterior e invalidated_step_ids enumera todos los pasos anteriores. Es una invalidación conservadora: todavía no se preservan aprobados entre revisiones mediante mapping semántico. El registro previo no se modifica. Reportes v1 y progreso v2 históricos sin policy_sha256 se leen con null como identidad no vinculada; no adquieren confianza por ese valor y requieren nueva evidencia. No hay migración automática de IDs no canónicos.
+
+La validación de este núcleo comprueba estructura, ids, dependencias y cobertura declarada del plan. La aceptación de Root Spec, criterios y task_refs contra su manifest autorizado sigue siendo responsabilidad del host y del contrato Planning existente; el núcleo no reemplaza esa revisión.
+
+## Estados por paso
+
+| Situación | Estado |
+| --- | --- |
+| Faltan checks y no hay una dependencia bloqueante | pending |
+| El host informa trabajo activo, faltan checks y las dependencias están verificadas | in_progress |
+| Todos los checks están aprobados, sus recibos/logs/snapshot son vigentes y las dependencias están verificadas | verified |
+| Check fallido, omitido o unverified; dependencia no verificada; snapshot obsoleto o evidencia cambiada durante el cálculo | blocked |
+
+El avance sugerido solo permite indicar ids en inProgress. Ni un reporte previo con status verified, ni un diff, ni un archivo de tests, ni tasks.md completo sustituyen evidencia. Los planes de 1, 3 y 8 pasos se procesan por ids y dependencias, sin inferencias P1/P2/P3.
+
+## Procedencia y adaptadores
+
+El host crea una sesión con un plan validado, un manifiesto explícito de archivos de entrada, una política obligatoria revisada y un mapa check_id → productor permitido. El plan no selecciona comandos. commandResultAdapter envuelve una función de ejecución ya controlada por el host y obtiene passed solamente con exit_code=0; una excepción produce failed. No introduce un ejecutor universal: límites de ejecución, cancelación y captura del output corresponden a la herramienta invocada.
+
+openSpecValidationAdapter adapta RuntimeValidationExecution del ValidationRunner existente como openspec_validate de tipo artifact. No satisface checks de tipo test ni representa build o tests de producto. Los checks manuales no tienen un productor automático en esta entrega y permanecen pendientes hasta implementar su flujo explícito.
+
+Solo los resultados que la sesión observó generan recibos. Los reportes y logs se guardan con UUID y creación exclusiva en `.openspec/runtime/verification/`, tras verificar contención. Los logs admiten como máximo 4 MiB tanto antes como después de sanitizar. Si los marcadores de redacción amplían el contenido por encima del límite, se rechaza antes de escribir log o reporte, sin truncar y sin reutilizar el aprobado del intento anterior. Se revalida el snapshot antes/después de ejecutar y al consumir el resultado; los logs deben existir, conservar hash y permanecer dentro del workspace.
+
+Una copia JSON del reporte puede consumirse en su sesión original si coincide con el recibo. Una sesión nueva/reinicio no recupera confianza desde ese JSON: lo clasifica unverified y requiere reejecutar. La importación durable entre productores sigue pendiente para AIC-06. Los hashes controlan integridad; no son firmas ni protegen frente a código malicioso del propio host.
+
+Al terminar el cálculo se relee el conjunto completo de inputs y logs, comprobando contención y hashes sin ceder entre checks al event loop. Un cambio detectado bloquea todos los pasos, incluidos dependientes ya recorridos. Esta comprobación no bloquea el filesystem ni garantiza inmutabilidad frente a otro proceso; al aplicar un gate hay que volver a evaluar el progreso. Un JSON guardado o un resultado viejo no constituyen una autorización durable.
+
+Cada intento nuevo invalida inmediatamente el aprobado anterior del mismo check, incluso mientras está en curso. Si una ejecución nueva comienza durante el cálculo de progreso, el resultado queda blocked para recalcularlo con evidencia estable.
+
+El snapshot cubre solamente los archivos declarados por el host, con un límite agregado de 4 MiB. No detecta archivos nuevos fuera de ese manifiesto ni cambios del entorno o dependencias no declaradas. La integración con consumidores deberá definir todos los inputs relevantes de cada verificación antes de utilizarla para gates.
+
+## Secuencia de uso por el host
+
+1. Validar el plan contra Root Spec, criterios y tareas autorizados.
+2. Crear VerificationSession con workspaceRoot, plan, inputRefs, policy revisada y checks registrados por el host.
+3. Ejecutar session.run(stepId, checkId); conservar su reporte y referencias de log.
+4. Llamar evaluatePlanProgress con plan, session, reports indexados por check id y previous opcional.
+5. Persistir mediante PlanProgressStore.record y consultar el historial con la CLI; la emisión automática y presentación por los consumidores siguen pendientes. No inferir autorización de archive desde el historial.
+
+## Persistencia y consulta del historial
+
+PlanProgressStore.record recibe ticketKey, changeName, plan, una VerificationSession viva, reports y previousRecordId opcional. Vuelve a calcular el progreso; no acepta un objeto de progreso como autoridad. Verifica que la sesión pertenezca al workspace destino. El host sigue siendo responsable de asociar plan/ticket/change con el contexto autorizado del orquestador.
+
+Antes del primer await captura los identificadores, previousRecordId y la referencia de sesión, y copia plan, reports e inProgress. Cambiar el objeto del llamador durante una operación pendiente no cambia el scope, la sesión comprobada, la evidencia ni la revisión anterior de esa operación. La sesión conserva sus controles vivos de vigencia; no se clonan ni recuperan sus recibos.
+
+Cada evaluación se guarda en `.openspec/runtime/tickets/<ticket>/changes/<change>/planning/progress/<uuid>.json` con plan, progreso, timestamps y previous_record_id. Usa escritura temporal, sync y publicación mediante hard link sin reemplazar destinos. El directorio exige soporte de hard links; si falta, falla sin hacer fallback a sobrescritura. Los registros previos nunca se modifican por esta API. Esto es inmutabilidad de la operación, no un bloqueo contra modificaciones externas del filesystem.
+
+El resultado de escritura contiene record_id, path, classification=recorded_unverified y cleanup_pending. Si la publicación tuvo éxito pero no se pudo eliminar el temporal, retorna el identificador publicado con cleanup_pending=true; el host puede gestionar la limpieza de `path + '.tmp'` sin repetir la evaluación por ese motivo. Normalmente cleanup_pending=false. Un fallo anterior a publicar conserva su error original aunque también falle la limpieza; el listado ignora temporales. No se implementa un recolector automático de temporales.
+
+Lecturas y escrituras aplican contención, validación de componentes de ruta, límite de 4 MiB e identidad de workspace/ticket/change/plan/steps. Un archivo de historial con identidad incoherente hace fallar la consulta; no se presenta como historial vacío. Datos sensibles detectados se rechazan antes de persistir para no alterar silenciosamente un plan ligado a hashes. Los registros no están firmados: controles estructurales y hashes no prueban autoría frente a un escritor local.
+
+La lectura comprueba tipo/tamaño antes de abrir y nuevamente sobre el descriptor; compara dispositivo e inode para detectar reemplazos entre ambas comprobaciones y revalida contención. En POSIX utiliza O_NONBLOCK para que un FIFO sustituido después del stat tampoco bloquee la apertura. En Windows usa apertura normal de solo lectura con comprobaciones de tipo e identidad; las pruebas POSIX de FIFO no se registran allí. Estas comprobaciones no constituyen un lock frente a escritores externos.
+
+La consulta muestra `classification=recorded_unverified`, `requires_reverification=true`, `recorded_status` y `current_status=unverified`. Esto aplica incluso al consultar desde el proceso que lo guardó. Los estados previos son observaciones históricas y no habilitan gates. `previous_record_id` conserva una cadena explícita dentro del mismo ticket/change; evaluaciones concurrentes generan registros distintos, sin elegir implícitamente una única revisión activa.
+
+```bash
+osj agent progress list AI-7 progress-history
+osj agent progress show AI-7 progress-history UUID_DEL_REGISTRO
+```
+
+La CLI devuelve JSON, no requiere sesión Jira ni invoca backends. No ofrece register/import/approve: la escritura corresponde al host con sesión viva. El comando falla con exit code 1 ante rutas/identidades inválidas. El historial vacío devuelve una lista vacía sin crear directorios.
+
+La emisión automática de estos registros por el orquestador y su presentación en los cinco consumidores siguen pendientes. Los nuevos comandos permiten consultar registros que el host haya escrito mediante la API; no generan historial de ejecuciones legacy por inferencia.
+
+## Evidencia y siguiente paso
+
+La verificación local en macOS aprobó **486 tests**: 426 runtime/configuración, 31 archive/cierre y 29 del colector. Incluye 58 regresiones del núcleo y 30 de persistencia/CLI (16 iniciales y 14 de corrección). Build, lint del módulo de implementación modificado, harnesses mock, validación estricta y coherencia Mermaid/UML/BPMN aprobados. No se ejecutaron modelos reales.
+
+- [Reporte completo](evidence/aic-02-3.5/macos-2026-11-20-persistence-corrected/verification.json).
+- [Resultados individuales](evidence/aic-02-3.5/macos-2026-11-20-persistence-corrected/tests.json).
+- [Fuentes y hashes](evidence/aic-02-3.5/macos-2026-11-20-persistence-corrected/source-inputs.json).
+
+La evidencia conserva task=AIC-01/2.7 porque usa el colector común de regresión; incluye el nuevo módulo y sus tests en la huella y resultados. No acredita cierre de ninguna tarea adicional. Linux/Windows y el Node 20 de CI no fueron ejecutados.
+
+Siguiente bloque: conectar la emisión automática de registros y la lectura de progreso en Orchestrator, Implementation, Critic, Validation y Delivery (3.5 restante y 3.6), con pruebas de compatibilidad 3.7. La activación sigue dependiendo de evaluación real, revisión de promoción y verificación de plataformas. Estado del backlog: **10/41**; 3.5 parcial, 2.7 abierta.
+
+## Cierre de auditoría
+
+A35-01–A35-04 corregidos y verificados localmente el 2026-11-20. [Hallazgos originales y evidencia de cierre](AIC-02-TASK-3.5-AUDIT.md). La tarea 3.5 sigue parcial por la integración operativa pendiente, no por estos hallazgos.
+
+Los tres hallazgos posteriores de persistencia/CLI A35-P01–A35-P03 también están corregidos y verificados localmente: captura de identidad antes de esperas, rechazo de FIFO sin bloqueo y resultado de publicación separado de la limpieza. [Auditoría, reproducciones originales y cierre](AIC-02-TASK-3.5-PERSISTENCE-AUDIT.md). Continúa pendiente la integración operativa.

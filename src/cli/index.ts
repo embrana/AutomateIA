@@ -1,6 +1,7 @@
 import { Command } from 'commander';
+import { registerAgentPromotionCommands } from '../commands/agent-promotion.js';
+import { registerAgentProgressCommands } from '../commands/agent-progress.js';
 import { createRequire } from 'module';
-import { select } from '@inquirer/prompts';
 import ora from 'ora';
 import path from 'path';
 import { promises as fs } from 'fs';
@@ -115,6 +116,7 @@ async function pickJiraIssue(options: TicketPickerOptions): Promise<string> {
     throw new Error('No assigned Jira tickets found for the current filters.');
   }
 
+  const { select } = await import('@inquirer/prompts');
   return select({
     message: 'Choose a Jira ticket',
     choices: tickets.map((ticket) => ({
@@ -488,6 +490,9 @@ const opsxCmd = program
 const agentCmd = program
   .command('agent')
   .description('Run runtime agents');
+
+registerAgentPromotionCommands(agentCmd);
+registerAgentProgressCommands(agentCmd);
 
 const orchestrateCmd = program
   .command('orchestrate')

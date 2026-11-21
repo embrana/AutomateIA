@@ -2,6 +2,7 @@ import type { AgentBackend } from '../AgentBackend.js';
 import type { AgentBackendConfig } from '../config.js';
 import type { AgentInvocationRequest, AgentInvocationResult } from '../types.js';
 import { joinUrl, parseStructuredContent, resolveApiKey } from './shared.js';
+import { buildOpenAIHeaders } from './openai-headers.js';
 
 export class OpenAICompatibleAgentBackend implements AgentBackend {
   readonly mode = 'openai_compatible' as const;
@@ -11,14 +12,8 @@ export class OpenAICompatibleAgentBackend implements AgentBackend {
       throw new Error(`Backend "${request.backend_name}" requires "base_url" for openai_compatible mode.`);
     }
 
-    const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
-      ...(config.headers ?? {}),
-    };
     const apiKey = resolveApiKey(config);
-    if (apiKey) {
-      headers.Authorization = `Bearer ${apiKey}`;
-    }
+    const headers = buildOpenAIHeaders(config, apiKey);
 
     const requestPayload: Record<string, unknown> = {
       model: config.model ?? 'gpt-4.1-mini',
@@ -73,7 +68,7 @@ export class OpenAICompatibleAgentBackend implements AgentBackend {
         output_tokens:
           (responsePayload as { usage?: { completion_tokens?: unknown } })?.usage?.completion_tokens as number | null | undefined,
       },
-      notes: apiKey
+      notes: headers.has('authorization')
         ? ['OpenAI-compatible backend executed with authenticated HTTP request.']
         : ['OpenAI-compatible backend executed without Authorization header.'],
     };

@@ -1,0 +1,33 @@
+{
+  "observed_at": "2026-11-21T00:30:23.544Z",
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "probes": {
+    "mutable_scope": {
+      "record_succeeded": true,
+      "directory_ticket": "AI-7",
+      "stored_ticket": "AI-8",
+      "original_scope_read": "progress_record_identity_mismatch",
+      "changed_scope_read": "ENOENT"
+    },
+    "mutable_session": {
+      "record_succeeded": true,
+      "recorded_status": "verified",
+      "current_status": "unverified",
+      "foreign_snapshot_stored": true,
+      "evidence_in_destination": "ENOENT"
+    },
+    "post_publication_cleanup": {
+      "caller_result": "EACCES",
+      "published_records": 1,
+      "readable_record": "recorded_unverified"
+    },
+    "nonregular_file": {
+      "baseline_exit": 0,
+      "show": "ETIMEDOUT",
+      "list": "ETIMEDOUT",
+      "timeout_ms_each": 3000,
+      "terminated_with": "SIGKILL"
+    }
+  }
+}

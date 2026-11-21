@@ -1,0 +1,30 @@
+{
+  "timeout": {
+    "exit_code": null,
+    "signal": "SIGKILL",
+    "timed_out": true,
+    "spawn_error": null,
+    "duration_ms": 1869,
+    "status": "failed"
+  },
+  "incomplete_report_accepted": {
+    "total": 378,
+    "passed": 378,
+    "failed": 0,
+    "skipped": 0
+  },
+  "crlf": {
+    "same_normalized_fingerprint": true,
+    "lf_status": "passed",
+    "crlf_status": "failed",
+    "crlf_message": [
+      "Corpus changed: establish a new reviewed baseline version."
+    ]
+  },
+  "dist_output": {
+    "status": "failed",
+    "log": "Verifying build on darwin\nVerifying regression on darwin\nENOENT: no such file or directory, open '/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/aic27-audit-nWS7lD/isolated/dist/review-evidence/verification.json'\n",
+    "report_exists": false
+  },
+  "saved_source_fingerprint_matches": true
+}

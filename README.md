@@ -477,7 +477,7 @@ See the full terminal reference in [CLI](docs/cli.md) and the full walkthrough i
 
 ## Documentación del runtime agéntico
 
-Estado documentado: **2026-11-17**. Esta sección reúne el flujo de desarrollo, los diez agentes, sus conexiones a IA, los contratos, los controles y los diagramas del código implementado. El objetivo de la iniciativa AIC es conectar progresivamente todos los agentes a una capa común de IA; hoy conviven cuatro integraciones legacy y el piloto Planning opt-in.
+Estado documentado: **2026-11-20**. Esta sección reúne el flujo de desarrollo, los diez agentes, sus conexiones a IA, los contratos, los controles y los diagramas del código implementado. El objetivo de la iniciativa AIC es conectar progresivamente todos los agentes a una capa común de IA; hoy conviven cuatro integraciones legacy y el piloto Planning opt-in.
 
 ### Índice de documentación
 
@@ -497,6 +497,7 @@ Estado documentado: **2026-11-17**. Esta sección reúne el flujo de desarrollo,
 14. [Pruebas y evidencia de coherencia](#runtime-pruebas)
 15. [Backlog, prioridades y pendientes](#runtime-backlog)
 16. [Mapas editables y mantenimiento documental](#runtime-mantenimiento)
+17. [Progreso por paso y verificaciones](#runtime-progreso)
 
 <a id="runtime-alcance"></a>
 
@@ -709,6 +710,15 @@ classDiagram
     getExecutionMode()
     sanitizeForPersistence()
   }
+  class AiPromotionVerifier {
+    register()
+    verify()
+  }
+  class AiPromotionStore {
+    readDecision()
+    readEvidence()
+    revoke()
+  }
   class AiDeadline {
     run()
     check()
@@ -735,6 +745,8 @@ classDiagram
     candidate_output
   }
   PlanningAgent --> AgentAiService : opt-in
+  AgentAiService --> AiPromotionVerifier : assisted API
+  AiPromotionVerifier --> AiPromotionStore : evidencia y vigencia
   AgentAiService --> AiDeadline : plazo del servicio
   AgentAiService --> AgentBackendRegistry : resuelve e invoca
   AgentAiService ..> AiExecutionRequest : valida y registra
@@ -855,7 +867,7 @@ sequenceDiagram
   P-->>O: Envelope adaptado
   O->>O: Validar v2, identidad activa, modo y acción
   alt Envelope inválido
-    O->>A: Run FAILED; conservar bloqueo
+    O->>A: Run FAILED, conservar bloqueo
   else Envelope válido
     O->>A: Diagnósticos inmutables
     alt SUCCEEDED con salida efectiva
@@ -975,6 +987,8 @@ El fragmento siguiente es un ejemplo para incorporar en la configuración global
 
 `max_context_bytes` tiene máximo de 1.048.576 bytes y se aplica tanto a preparación como a prompts finales con schema/snapshot. Un exceso se rechaza sin truncar silenciosamente. El piloto admite un intento por invocación. Los costos pueden ser measured, estimated o unavailable; requieren tarifa/procedencia o supuestos explícitos. Un tope monetario estricto bloquea la llamada cuando no puede garantizarse previamente.
 
+La [operación de promociones](docs/agentic-runtime/AI-PROMOTIONS.md) agrega `osj agent promotion schema`, `identity`, `evidence`, `register`, `show`, `verify` y `revoke`. No requiere sesión Jira ni modifica modos. El host puede referenciar `promotion_id` en la política; Planning sigue bloqueando assisted incluso con decisión válida. El servicio verifica autorización antes y después de invocar y registra ID/huella en metadata v2. Assisted sin backend rechaza sin fallback. La huella de backend usa el algoritmo 2 de headers efectivos y los reportes checks v1 se contrastan con el resumen; decisiones con huella anterior requieren revisión compatible, sin migración automática.
+
 Con sesión/cambio activo, entradas y revisión vigente:
 
 ```bash
@@ -990,7 +1004,7 @@ osj orchestrate --until delivery
 
 ### 14. Pruebas y evidencia de coherencia
 
-Validación local de referencia: **285 tests aprobados** (254 runtime/configuración y 31 archive/cierre), build TypeScript, lint de módulos modificados y validación estricta del change. El harness integrado verificó 12 baselines y 36 candidatos mock, sin llamadas a modelos reales ni promoción. La matriz CI para macOS/Linux/Windows está preparada; no se acredita su ejecución remota por los resultados locales.
+Validación local de referencia (2026-11-20): **486 tests aprobados** (426 runtime/configuración, 31 archive/cierre y 29 del colector de evidencia), build TypeScript, lint de módulos modificados y validación estricta del change. El harness integrado verificó 12 baselines y 36 candidatos mock, sin llamadas a modelos reales ni promoción. La matriz CI para macOS/Linux/Windows usa un comando común y conserva reportes por plataforma. [Evidencia actual de 486 pruebas](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md) y [pendientes de plataforma de 2.7](docs/agentic-runtime/AIC-01-TASK-2.7-VERIFICATION.md): Linux/Windows siguen sin ejecución acreditada.
 
 | Corrección de auditoría | Evidencia |
 | --- | --- |
@@ -999,16 +1013,20 @@ Validación local de referencia: **285 tests aprobados** (254 runtime/configurac
 | v1 solo para lectura; escrituras nuevas v2 | [ai-contracts.test.ts](test/core/runtime/ai-contracts.test.ts) y pruebas de integración |
 | Fallo de preflight sin salida efectiva | Matriz de contratos y servicio |
 | ESCALATED limitado a intervención humana | Adaptador y validador de envelopes |
+| Decisiones persistentes, evidencia, revocación y CLI sin activar modos | [ai-promotion.test.ts](test/core/runtime/ai-promotion.test.ts), [servicio](test/core/runtime/ai-promotion-service.test.ts), [CLI](test/core/runtime/ai-promotion-cli.test.ts) |
+| Fallback sin autorización, huellas HTTP y checks contradictorios corregidos | [Auditoría cerrada](docs/agentic-runtime/AIC-01-TASK-2.3-AUDIT.md); 32 regresiones adicionales |
 
 Reproducir los checks principales desde la raíz del repositorio:
 
 ```bash
 node build.js
-npx vitest run test/core/runtime test/core/global-config.test.ts test/core/archive.test.ts test/cli/archive-routing.test.ts test/core/timer-archive-comment.test.ts
+npx vitest run test/core/runtime test/core/global-config.test.ts test/core/archive.test.ts test/cli/archive-routing.test.ts test/core/timer-archive-comment.test.ts test/scripts/agent-ai-verification.test.ts
 node scripts/evaluate-agent-ai.mjs --runtime-shadow --include-reserved
 node bin/openspec.js validate add-shared-ai-agent-capabilities --strict
 python3 scripts/generate-runtime-coherence.py --check
 ```
+
+Para ejecutar el conjunto y conservar evidencia comparable: `node scripts/verify-agent-ai.mjs --output "DIRECTORIO_NUEVO"`. El resultado registra plataforma, versiones, huella de fuentes y resultados de tests; rechaza pruebas omitidas y nunca acredita otras plataformas por inferencia.
 
 `validate` comprueba las specs; no acredita tests de aplicación ejecutados. `ValidationAgent` tampoco es un ejecutor universal de tests/build. Los diagramas y la trazabilidad corroboran los escenarios comprobados, sin constituir una prueba formal de todo el sistema.
 
@@ -1016,11 +1034,13 @@ python3 scripts/generate-runtime-coherence.py --check
 
 ### 15. Backlog, prioridades y pendientes
 
-La iniciativa conserva **9/41 tareas completadas y ninguna epic cerrada**. El servicio y la conexión técnica de Planning no equivalen a evaluación real ni habilitación assisted.
+Tarea 2.3 implementada: [registro y verificación persistente de promociones](docs/agentic-runtime/AI-PROMOTIONS.md), con decisiones inmutables, evidencia por hash, vigencia y revocación antes/después de invocar. [Plan y cierre](docs/agentic-runtime/AIC-01-TASK-2.3-IMPLEMENTATION-PLAN.md). La tarea 2.7 está en curso: [colector, CLI nativa y evidencia macOS](docs/agentic-runtime/AIC-01-TASK-2.7-VERIFICATION.md) entregados; faltan ejecuciones nativas de Linux/Windows.
+
+La iniciativa conserva **10/41 tareas completadas y ninguna epic cerrada**. El servicio y la conexión técnica de Planning no equivalen a evaluación real ni habilitación assisted.
 
 | Orden | Epic / hito | Siguiente resultado necesario |
 | --- | --- | --- |
-| 1 | AIC-00 y AIC-01 | Aprobar corpus/protocolo del piloto, persistir decisiones de promoción y comprobar CI multiplataforma |
+| 1 | AIC-00 y AIC-01 | Aprobar corpus/protocolo del piloto y comprobar CI multiplataforma; registro persistente entregado |
 | 2 | AIC-02a | Evaluar Planning con modelo real y rúbrica, latencia/costo y tres repeticiones por fixture |
 | 3 | AIC-02b | Adaptar progreso y consumidores a planes v2 antes de permitir assisted |
 | 4 | AIC-08 | Migrar las cuatro integraciones legacy y comprobar capacidades de runners |
@@ -1054,6 +1074,12 @@ python3 scripts/generate-runtime-coherence.py --check
 
 El check verifica XML, unicidad de IDs, referencias, ramas, accesibilidad, caminos terminales y archivos/bloques generados. No sustituye validación contra el XSD oficial ni ejecución en un motor BPMN. Si cambia routing, contratos o gates, actualizar modelo y documentación, regenerar los diagramas y ejecutar las pruebas relevantes. No cambiar únicamente el dibujo ni marcar tareas completas por haberlas documentado.
 
+
+<a id="runtime-progreso"></a>
+
+### 17. Progreso por paso y verificaciones (AIC-02 / 3.5)
+
+[Plan estructurado](docs/agentic-runtime/AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md) · [Contratos, estados, procedencia y evidencia](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md). Núcleo aislado entregado: progreso v2 por ids, VerificationReport v1, adaptadores de herramientas existentes, invalidación y lectura legacy_unverified. La integración operativa con consumidores sigue pendiente; Planning conserva deterministic/shadow. Historial inmutable y CLI `osj agent progress list/show` disponibles, siempre como evidencia histórica sin confianza vigente. 58 pruebas del núcleo y 30 de persistencia/CLI, 486 aprobadas en total; backlog 10/41.
 
 ## Docs
 

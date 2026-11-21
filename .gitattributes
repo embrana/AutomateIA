@@ -1,0 +1,3 @@
+# Reviewed AI fixtures carry byte-level hashes; checkout must preserve LF.
+/test/fixtures/agent-ai/planning/*.json text eol=lf
+/.gitattributes text eol=lf

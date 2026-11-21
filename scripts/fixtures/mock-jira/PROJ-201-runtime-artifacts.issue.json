@@ -1,0 +1,14 @@
+{
+  "id": "20100",
+  "key": "PROJ-201",
+  "fields": {
+    "summary": "Agregar comando runtime artifacts para monitorear artifacts del flujo agentico",
+    "status": {
+      "name": "Selected for Development"
+    },
+    "assignee": {
+      "displayName": "Demo Developer"
+    },
+    "description": "Como developer\nQuiero un comando `osj runtime artifacts`\nPara inspeccionar que artifacts genero el runtime del ticket o change activo y poder monitorear el flujo agentico sin navegar manualmente el filesystem.\n\nContexto actual\n- Hoy existen `osj runtime status` y `osj runtime explain`.\n- El runtime ya genera artifacts de context, discovery, planning, implementation, review, validation y delivery.\n- Para depurar el flujo actual tenemos que abrir rutas manualmente bajo `.openspec/runtime/...`.\n\nObjetivo del primer slice\n- CLI only, sin UI web.\n- Debe funcionar con la sesion/ticket activo.\n- Debe tener salida humana y salida `--json`.\n- Debe agrupar por etapa.\n- Debe indicar si el artifact existe y la ruta relativa.\n- Si hay change activo, incluir artifacts del change y del ticket.\n- Si no hay sesion activa, mostrar un error claro.\n\nAcceptance intent\n- Como minimo debe cubrir context, discovery, planning, implementation, review, validation, delivery y approvals.\n- No debe leer el contenido completo de cada archivo; solo metadata de monitoreo.\n- Las rutas deben ser seguras para macOS, Linux y Windows.\n\nReglas y constraints iniciales\n- Reutilizar el runtime store y el artifact manager existentes siempre que sea razonable.\n- Mantener compatibilidad con el flujo Jira + OPSX + runtime explain.\n- La salida JSON debe ser estable para poder usarla en tooling mas adelante.\n\nPreguntas abiertas\n- TBD: si conviene soportar `--stage` en el primer release.\n- TBD: si conviene soportar `--include-approvals` o incluir approvals siempre.\n- TBD: si la salida humana debe mostrar timestamps de actualizacion.\n\nOut of scope\n- Abrir archivos automaticamente.\n- Editar artifacts.\n- Modo watch o streaming.\n- Dashboard web.\n"
+  }
+}

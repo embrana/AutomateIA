@@ -134,7 +134,7 @@ describe('AgentAiService foundation', () => {
     request.prompt_version = 'test-v2';
     routing.backends!.pilot.model = 'other-model';
     await service.execute(request);
-    expect(verifyPromotion.mock.calls[1][0]).not.toEqual(first);
+    expect(verifyPromotion.mock.calls.at(-1)![0]).not.toEqual(first);
   });
 
   it('fails closed when promotion verification throws', async () => {
@@ -396,7 +396,7 @@ describe('AgentAiService foundation', () => {
     await service.execute(request);
     routing.backends!.pilot.base_url = 'https://different.example.invalid';
     await service.execute(request);
-    expect(identities[0]).not.toBe(identities[1]);
+    expect(identities[0]).not.toBe(identities.at(-1));
   });
 
   it('does not copy raw upstream payloads into metadata and normalizes invalid usage', async () => {

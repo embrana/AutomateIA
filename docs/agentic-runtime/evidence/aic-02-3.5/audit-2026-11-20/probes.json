@@ -1,0 +1,35 @@
+{
+  "log_mutation_during_evaluation": {
+    "states": [
+      "verified",
+      "verified"
+    ],
+    "first_report_afterward": "unverified",
+    "generation": 2
+  },
+  "identity_normalization": {
+    "plan_schema_accepts": true,
+    "plan_id": " audit-plan ",
+    "report_plan_id": "audit-plan",
+    "verification": "unverified",
+    "progress": "blocked"
+  },
+  "sanitized_log_size": {
+    "input_bytes": 3300000,
+    "persisted_bytes": 6000000,
+    "limit": 4194304,
+    "run_status": "passed",
+    "verification": "unverified"
+  },
+  "host_check_omission": {
+    "configured_checks": [
+      "check-0",
+      "required-extra"
+    ],
+    "plan_checks": [
+      "check-0"
+    ],
+    "omitted_invocations": 0,
+    "progress": "verified"
+  }
+}

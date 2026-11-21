@@ -10,6 +10,8 @@ import { RuntimeStore } from '../../../src/storage/fs/RuntimeStore.js';
 import { ApprovalManager } from '../../../src/core/runtime/approvals/ApprovalManager.js';
 import { ArchiveCommand } from '../../../src/core/archive.js';
 import { PlanningAgent } from '../../../src/agents/planning/PlanningAgent.js';
+import { promotionFixture } from '../../helpers/ai-promotion-fixture.js';
+import { AiPromotionVerifier } from '../../../src/core/runtime/agent-backends/AiPromotionVerifier.js';
 
 describe('Planning AI runtime integration', () => {
   let root: string;
@@ -72,6 +74,22 @@ describe('Planning AI runtime integration', () => {
   async function invocation(refs: string[]) {
     return readRef(refs.find(ref => ref.endsWith('/ai-invocation.json'))!);
   }
+
+  it('keeps assisted blocked even with a valid persisted promotion', async () => {
+    const config = getGlobalConfig();
+    config.agents!.execution!.planning!.mode = 'assisted';
+    config.agents!.execution!.planning!.promotion_id = 'decision-test';
+    const fixture = await promotionFixture(root, {
+      execution: config.agents!.execution!.planning!, backend: { name: 'pilot', config: config.agents!.backends!.pilot },
+      prompt: 'planning-shadow-v2.1', input: 'planning-input-v1', output: 'execution-plan-v2.1',
+    });
+    await new AiPromotionVerifier(fixture.store).register(fixture.decision);
+    saveGlobalConfig(config);
+    const result = await orchestrator.runAgent('planning_agent');
+    expect(await invocation(result.artifact_refs)).toMatchObject({ outcome: 'rejected', diagnostics: ['mode_not_ready'] });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(await manager.fileExists(manager.getPlanningRef('AI-123', change))).toBe(false);
+  });
 
   it('persists an isolated v2 candidate while downstream receives the unchanged legacy plan', async () => {
     const result = await orchestrator.runAgent('planning_agent');

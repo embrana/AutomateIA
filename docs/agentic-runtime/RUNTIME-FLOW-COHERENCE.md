@@ -1,6 +1,6 @@
 # Coherencia del runtime: Mermaid, UML y BPMN
 
-Verificado localmente: **2026-11-17**. Este documento describe el código presente en el workspace y las correcciones de la última auditoría. Es una arquitectura de **orquestación centralizada de agentes especializados**, con transiciones deterministas, estado y artifacts persistidos, políticas de autonomía y checkpoints humanos. No hay delegación libre entre agentes: `AgentOrchestrator` decide qué ejecutar mediante estados, gates y `recommended_next_action`.
+Verificado localmente: **2026-11-19**. Este documento describe el código presente en el workspace y las correcciones de la última auditoría. Es una arquitectura de **orquestación centralizada de agentes especializados**, con transiciones deterministas, estado y artifacts persistidos, políticas de autonomía y checkpoints humanos. No hay delegación libre entre agentes: `AgentOrchestrator` decide qué ejecutar mediante estados, gates y `recommended_next_action`.
 
 ## Abrir los mapas
 
@@ -112,6 +112,15 @@ classDiagram
     getExecutionMode()
     sanitizeForPersistence()
   }
+  class AiPromotionVerifier {
+    register()
+    verify()
+  }
+  class AiPromotionStore {
+    readDecision()
+    readEvidence()
+    revoke()
+  }
   class AiDeadline {
     run()
     check()
@@ -138,6 +147,8 @@ classDiagram
     candidate_output
   }
   PlanningAgent --> AgentAiService : opt-in
+  AgentAiService --> AiPromotionVerifier : assisted API
+  AiPromotionVerifier --> AiPromotionStore : evidencia y vigencia
   AgentAiService --> AiDeadline : plazo del servicio
   AgentAiService --> AgentBackendRegistry : resuelve e invoca
   AgentAiService ..> AiExecutionRequest : valida y registra
@@ -180,7 +191,7 @@ sequenceDiagram
   P-->>O: Envelope adaptado
   O->>O: Validar v2, identidad activa, modo y acción
   alt Envelope inválido
-    O->>A: Run FAILED; conservar bloqueo
+    O->>A: Run FAILED, conservar bloqueo
   else Envelope válido
     O->>A: Diagnósticos inmutables
     alt SUCCEEDED con salida efectiva
@@ -225,7 +236,7 @@ Estos son estados conceptuales del marcador de Planning, no nuevos valores del e
 | Assisted en Planning | rejected / null | mode_not_ready; no invoca |
 | Identidad/v1/matriz adulterada | Excepción del validador | Run FAILED; no persiste plan ni diagnósticos falsos |
 
-En el servicio genérico se prueba assisted con un verificador de promoción sintético. Esto no lo habilita en Planning. `ESCALATED` con reporte y la selección `deterministic_fallback` son capacidades del contrato, no nuevas rutas productivas del piloto.
+El servicio genérico usa un verificador persistente por defecto; los tests de assisted crean evidencia sintética en workspaces temporales. Esto no lo habilita en Planning. `ESCALATED` con reporte y la selección `deterministic_fallback` son capacidades del contrato, no nuevas rutas productivas del piloto.
 
 ## Trazabilidad y alcance de la confirmación
 
@@ -238,11 +249,11 @@ En el servicio genérico se prueba assisted con un verificador de promoción sin
 | Destino, inmutabilidad y redacción | [ArtifactManager](../../src/core/runtime/artifacts/ArtifactManager.ts) | ai-artifacts, planning-ai-runtime |
 | Cierre y aprobación vigentes | [ApprovalManager](../../src/core/runtime/approvals/ApprovalManager.ts), [ArchiveCommand](../../src/core/archive.ts) | planning-ai-runtime, archive, archive-routing, timer-archive-comment |
 
-Validación local: **285 tests aprobados** (254 runtime/configuración + 31 archive/cierre), build TypeScript y lint de los módulos cambiados. El harness integrado cubre 36 invocaciones mock sobre 12 casos; no hubo llamadas a modelos reales. El generador verifica estructura XML, unicidad de IDs, referencias, ramas, accesibilidad de nodos, caminos terminales y equivalencia de los archivos generados. No se validó el XML contra el XSD oficial ni se ejecutó en un motor BPMN.
+Validación local: **486 tests aprobados** (426 runtime/configuración + 31 archive/cierre + 29 del colector), build TypeScript y lint de los módulos cambiados. El harness integrado cubre 36 invocaciones mock sobre 12 casos; no hubo llamadas a modelos reales. El generador verifica estructura XML, unicidad de IDs, referencias, ramas, accesibilidad de nodos, caminos terminales y equivalencia de los archivos generados. No se validó el XML contra el XSD oficial ni se ejecutó en un motor BPMN.
 
 Los diagramas son una reconstrucción revisada contra código y pruebas, no una prueba formal de todo comportamiento. El plazo nuevo comienza al entrar en `AgentAiService.execute`: no cubre el ranking de archivos ni la preparación que Planning hace antes de llamarlo, ni la persistencia posterior. Las operaciones asíncronas se abandonan al vencer; callbacks cooperativos reciben controles indirectos, y la llamada HTTP recibe AbortSignal. No se puede interrumpir código JavaScript síncrono que bloquee el event loop.
 
-Siguen pendientes el verificador persistente de promociones, la evaluación con modelo real, adaptar consumidores a planes v2 y comprobar Windows/Linux. No se acreditan por este trabajo: se mantienen **9/41 tareas completadas** y ninguna epic cerrada.
+El registro/verificador persistente y su CLI cierran 2.3: **10/41 tareas completadas** y ninguna epic cerrada. Siguen pendientes la evaluación con modelo real, adaptar consumidores a planes v2 y comprobar Windows/Linux. [Flujo Mermaid, contratos y límites de promoción](AI-PROMOTIONS.md). SDLC y Planning conservan su topología: el gate de modo sigue rechazando assisted antes de consultar una promoción; por eso no se agrega una ruta assisted habilitada al BPMN.
 
 ## Regenerar y comprobar
 
@@ -256,3 +267,11 @@ node bin/openspec.js validate add-shared-ai-agent-capabilities --strict
 ```
 
 El modelo está mantenido en código Python; no se extrae automáticamente de TypeScript. Si cambia el routing, los gates o el contrato, revisar la trazabilidad, actualizar nodos/ramas y volver a generar Mermaid/BPMN/SVG antes de considerar coherentes los mapas.
+
+Auditoría 2.3 cerrada: selección assisted siempre sujeta a autorización, huellas HTTP con normalización compartida (algoritmo 2) y checks v1 vinculados/contrastados con cada ensayo. Las 32 nuevas regresiones elevan el total a 367. [Detalle del cierre](AIC-01-TASK-2.3-AUDIT.md). El flujo operativo de Planning permanece D/S; su BPMN no incorpora una ruta assisted habilitada.
+
+Avance 2.7: verificación nativa macOS con CLI en rutas con espacios/Unicode, reporte de tests sin omisiones y huella de inputs estable. [Evidencia y alcance](AIC-01-TASK-2.7-VERIFICATION.md). Linux/Windows continúan pendientes; la topología operativa y el estado 10/41 se conservan.
+
+Entrega aislada 3.5 (2026-11-20): contratos/cálculo de progreso y verificación por paso disponibles como módulos internos; todavía no se conectan al flujo operativo dibujado. [Relaciones del núcleo y evidencia](PLAN-PROGRESS-VERIFICATION.md). Por eso los diagramas operativos conservan sus transiciones y gates v1; migración de consumidores pendiente.
+
+Persistencia 3.5 (2026-11-20): PlanProgressStore y comandos list/show disponibles como API del host y consulta histórica; no hay nueva transición operativa en el orquestador. Los diagramas de flujo existentes conservan sus gates. [Historial y límites](PLAN-PROGRESS-VERIFICATION.md).

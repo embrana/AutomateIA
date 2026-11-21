@@ -1,0 +1,60 @@
+
+ RUN  v3.2.4 /Users/pm-ebrana/Documents/Replace/OpenSpec
+
+ ✓ test/core/runtime/agent-orchestrator.test.ts (12 tests) 1711ms
+ ✓ test/core/runtime/planning-ai-runtime.test.ts (32 tests) 2527ms
+   ✓ Planning AI runtime integration > keeps assisted blocked even with a valid persisted promotion  330ms
+ ✓ test/core/runtime/ai-planning-evaluation.test.ts (5 tests) 1490ms
+   ✓ offline Planning evaluation > runs the real Planning shadow integration and persists v2 diagnostics for 36 mock invocations  738ms
+ ✓ test/core/runtime/ai-promotion-service.test.ts (18 tests) 4031ms
+   ✓ Persistent promotion gate in the shared service > uses a stored decision by default and records the authorization evidence  616ms
+   ✓ Persistent promotion gate in the shared service > preserves an explicitly authorized fallback after a provider failure  405ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after revoke during invocation  349ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after change_evidence during invocation  320ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after change_decision during invocation  411ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after error_after_revoke during invocation  338ms
+ ✓ test/core/runtime/ai-promotion.test.ts (54 tests) 4636ms
+   ✓ Persistent AI promotions > registers and verifies immutable evidence without activating a mode  643ms
+   ✓ Persistent AI promotions > requires measurable matching cost for a monetary cap  350ms
+ ✓ test/core/runtime/agent-ai-service.test.ts (46 tests) 1498ms
+ ✓ test/scripts/agent-ai-verification.test.ts (29 tests) 1016ms
+   ✓ Native AI verification evidence > bounds timeout with inherited output, cleans the child tree and persists failure  759ms
+ ✓ test/core/runtime/ai-promotion-cli.test.ts (4 tests) 464ms
+ ✓ test/core/runtime/ai-promotion-process.test.ts (2 tests) 1263ms
+   ✓ Promotion CLI in a native process with spaced Unicode paths > registers, verifies and revokes using native argv and filesystem paths  1001ms
+ ✓ test/core/runtime/orchestrate-live-feedback.test.ts (3 tests) 254ms
+ ✓ test/core/archive.test.ts (25 tests) 131ms
+ ✓ test/core/runtime/plan-progress.test.ts (58 tests) 564ms
+ ✓ test/core/runtime/workspace-action-executor.test.ts (3 tests) 82ms
+ ✓ test/core/runtime/session-manager.test.ts (7 tests) 150ms
+ ✓ test/core/runtime/ai-artifacts.test.ts (9 tests) 61ms
+ ✓ test/core/runtime/ai-context.test.ts (16 tests) 59ms
+ ✓ test/core/runtime/agent-backends.test.ts (9 tests) 53ms
+ ✓ test/core/runtime/explain.test.ts (8 tests) 80ms
+ ✓ test/core/runtime/status.test.ts (2 tests) 40ms
+ ✓ test/core/runtime/ai-contracts.test.ts (44 tests) 23ms
+stdout | test/core/runtime/operations-monitoring.test.ts > OperationsMonitoringService > builds a static site bundle with embedded monitoring data
+Operations monitoring site written to /private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/openspec-ops-monitoring-DEwYz0/monitoring-site
+Open /private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/openspec-ops-monitoring-DEwYz0/monitoring-site/index.html or serve the directory as a static site.
+
+ ✓ test/core/runtime/operations-monitoring.test.ts (3 tests) 51ms
+ ✓ test/core/global-config.test.ts (23 tests) 17ms
+ ✓ test/core/runtime/plan-progress-store.test.ts (30 tests) 1923ms
+   ✓ Persisted plan progress remains historical and scoped > exposes list/show through a native CLI with no write or activation command  896ms
+ ✓ test/core/runtime/command-agent-backend.test.ts (1 test) 14ms
+ ✓ test/core/runtime/openai-promotion-headers.test.ts (5 tests) 20ms
+ ✓ test/core/runtime/approval-manager.test.ts (2 tests) 19ms
+ ✓ test/core/runtime/ai-api-cancellation.test.ts (1 test) 13ms
+ ✓ test/cli/archive-routing.test.ts (4 tests) 12ms
+ ✓ test/core/runtime/planning-ai-contract.test.ts (15 tests) 8ms
+ ✓ test/core/runtime/ai-cost.test.ts (7 tests) 10ms
+ ✓ test/core/runtime/orchestrate-summary.test.ts (4 tests) 3ms
+ ✓ test/core/runtime/state-engine.test.ts (3 tests) 2ms
+ ✓ test/core/timer-archive-comment.test.ts (2 tests) 2ms
+
+ Test Files  33 passed (33)
+      Tests  486 passed (486)
+   Start at  23:27:24
+   Duration  7.49s (transform 837ms, setup 0ms, collect 3.33s, tests 22.23s, environment 4ms, prepare 1.54s)
+
+JSON report written to /private/tmp/openspec-aic35-persistence-corrected-20261120/tests.json

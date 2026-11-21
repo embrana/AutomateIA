@@ -6,27 +6,28 @@ import type { ExecutionPlan } from './PlanningAgent.js';
 import { ArtifactManager } from '../../core/runtime/artifacts/ArtifactManager.js';
 import { RuntimeStore } from '../../storage/fs/RuntimeStore.js';
 import { captureAiContext, resolveAiPath, sha256 } from '../../core/runtime/agent-backends/AiContext.js';
+import { RuntimeIdentifierSchema as identifier } from '../../core/runtime/planning/identifiers.js';
 
 const refSchema = z.strictObject({ path: z.string().min(1), sha256: z.string().regex(/^[a-f0-9]{64}$/) });
 export const ExecutionPlanV2Schema = z.strictObject({
   schema_version: z.literal('2'),
-  plan_id: z.string().min(1),
+  plan_id: identifier,
   revision: z.string().regex(/^[a-f0-9]{64}$/),
   objective: z.string().min(1),
-  criterion_refs: z.array(z.string().min(1)).min(1),
+  criterion_refs: z.array(identifier).min(1),
   evidence_refs: z.array(refSchema),
   proposed_targets: z.array(z.strictObject({ path: z.string().min(1), operation: z.enum(['create', 'modify', 'delete']), justification: z.string().trim().min(1) })),
   steps: z.array(z.strictObject({
-    id: z.string().min(1), title: z.string().min(1), owner: z.literal('implementation_agent'),
-    depends_on: z.array(z.string().min(1)),
-    criterion_refs: z.array(z.string().min(1)),
-    task_refs: z.array(z.string().min(1)),
+    id: identifier, title: z.string().min(1), owner: z.literal('implementation_agent'),
+    depends_on: z.array(identifier),
+    criterion_refs: z.array(identifier),
+    task_refs: z.array(identifier),
     completion_checks: z.array(z.strictObject({
-      id: z.string().min(1), description: z.string().min(1),
-      kind: z.enum(['artifact', 'test', 'manual']), criterion_refs: z.array(z.string().min(1)),
+      id: identifier, description: z.string().min(1),
+      kind: z.enum(['artifact', 'test', 'manual']), criterion_refs: z.array(identifier),
     })).min(1),
   })).min(1),
-  uncovered_criterion_refs: z.array(z.string().min(1)),
+  uncovered_criterion_refs: z.array(identifier),
   open_questions: z.array(z.string()),
   estimated_risk: z.enum(['low', 'medium', 'high']),
   risks: z.array(z.string()),

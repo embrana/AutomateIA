@@ -19,13 +19,17 @@ Dependencias: AIC-00. Requisitos: F01–F06, F15–F17.
 
 - [x] 2.1 Definir schemas versionados de solicitud/resultado, matriz modo/outcome/source y salidas nullables; adaptar envelopes, persistencia y transiciones sin romper lectura histórica.
 - [x] 2.2 Implementar AgentAiService inyectable sobre AgentBackendRegistry con un adaptador API existente y mock elegibles; mantener rutas legacy por defecto y no habilitar command en la ruta nueva.
-- [ ] 2.3 Implementar preflight de permisos, capacidades, presupuesto y promoción; resolver manual prepared sin simular respuesta y postflight de schema/evidencia/gates.
+- [x] 2.3 Implementar preflight de permisos, capacidades, presupuesto y promoción; resolver manual prepared sin simular respuesta y postflight de schema/evidencia/gates.
 - [x] 2.4 Implementar timeout, cancelación API y máximo de intentos (uno por defecto); probar cada outcome, fallback elegible y cancelación sin continuación.
 - [x] 2.5 Implementar contexto con snapshot, evidence_refs y proposed_targets separados; comprobar ancestro, contención, symlinks, revalidación y manifest explícito de artifacts.
 - [x] 2.6 Registrar metadatos sanitizados y costo measured/estimated/unavailable; probar tokens en errores, ausencia de usage y bloqueo por política monetaria.
 - [ ] 2.7 Ejecutar build y regresión de flujos/envelopes afectados, lectura histórica y verificación Windows/Linux/macOS de rutas con espacios; documentar checks omitidos sin declarar soporte comprobado.
 
-Avance parcial (2026-11-16): 2.1 completada para el servicio común y su consumidor piloto. Solicitud serializable v1 y registro de invocación/resultado v2 validan identidad, versiones, fase, permisos, presupuesto, modo/outcome/source y salidas nullables. Tipos discriminados y adaptador común evitan éxito sin salida y preservan veredictos de dominio; el orquestador y la persistencia rechazan envelopes inconsistentes. Registros v1 siguen legibles sin inferirles modos. 2.3 entrega el pedido manual sanitizado pero requiere un verificador persistente de promociones. 2.7 tiene build, lint y 285 tests locales aprobados (254 runtime/configuración y 31 archive/cierre), pero Windows/Linux no ejecutados; la matriz CI está agregada. Planning permite shadow opt-in y conserva legacy sin configuración. Assisted permanece bloqueado en Planning; su selección interna en el servicio se prueba únicamente con autorización sintética del host. La auditoría revalidó 2.5/2.6: presupuesto configurable coherente y protección del manifiesto de entrada.
+Avance de 2.7: comando portable, reporte por plataforma/huella de fuentes, prueba CLI en proceso nativo y matriz CI con artifacts implementados. macOS: 398 tests aprobados sin omisiones, build, harness, specs y mapas. Linux/Windows pendientes; no se acredita la matriz remota. [Evidencia y criterio de cierre](../../../docs/agentic-runtime/AIC-01-TASK-2.7-VERIFICATION.md). Continúa abierta; 10/41 completas.
+
+Entrega 2.3 verificada el 2026-11-19: [plan y cierre](../../../docs/agentic-runtime/AIC-01-TASK-2.3-IMPLEMENTATION-PLAN.md), [contratos y operación](../../../docs/agentic-runtime/AI-PROMOTIONS.md). P23-1 a P23-6 implementados: registro/verificador persistente, identidad canónica, evidencia por hash, vigencia/revocación y CLI sin activar modos. 367 tests locales aprobados, build, lint de fuentes, harness offline (36 repeticiones), specs estrictas y coherencia de mapas. Estado actual: **10/41 completas**; 2.7 y 3.8 siguen pendientes.
+
+Registro histórico de avance (2026-11-16, anterior a la entrega 2.3): 2.1 completada para el servicio común y su consumidor piloto. Solicitud serializable v1 y registro de invocación/resultado v2 validan identidad, versiones, fase, permisos, presupuesto, modo/outcome/source y salidas nullables. Tipos discriminados y adaptador común evitan éxito sin salida y preservan veredictos de dominio; el orquestador y la persistencia rechazan envelopes inconsistentes. Registros v1 siguen legibles sin inferirles modos. 2.3 entrega el pedido manual sanitizado pero requiere un verificador persistente de promociones. 2.7 tiene build, lint y 285 tests locales aprobados (254 runtime/configuración y 31 archive/cierre), pero Windows/Linux no ejecutados; la matriz CI está agregada. Planning permite shadow opt-in y conserva legacy sin configuración. Assisted permanece bloqueado en Planning; su selección interna en el servicio se prueba únicamente con autorización sintética del host. La auditoría revalidó 2.5/2.6: presupuesto configurable coherente y protección del manifiesto de entrada.
 
 ## 3. AIC-02 — Planning shadow, progreso v2 y assisted
 
@@ -40,7 +44,7 @@ Hito 02a: comparación y evaluación; el candidato no se entrega a Implementatio
 
 Avance 02a: Planning conectado al orquestador en shadow, plan canónico v1 preservado y diagnósticos v2 persistidos. Se verificaron 36 repeticiones mock (tres por fixture), sin llamadas reales. 3.3 queda parcial hasta evaluar candidatos de un modelo real; 3.4 sigue pendiente. Una revisión obsoleta o un replan sin salida efectiva bloquea el consumo del plan anterior.
 
-Correcciones verificadas el 2026-11-16: 3.2 exige justification en proposed_targets (prompt/contrato v2.1). Archive y sus aprobaciones comprueban planning_run_id y no reutilizan decisiones previas después de un replan, aun al recuperar legacy. Con 2.1 hay 9 tareas completas de 41; no se cierran tareas de evaluación real ni de consumidores v2 por estas entregas.
+Correcciones verificadas el 2026-11-16: 3.2 exige justification en proposed_targets (prompt/contrato v2.1). Archive y sus aprobaciones comprueban planning_run_id y no reutilizan decisiones previas después de un replan, aun al recuperar legacy. En esa fecha, con 2.1 había 9 tareas completas de 41; no se cierran tareas de evaluación real ni de consumidores v2 por estas entregas.
 
 Hito 02b: consumidores compatibles antes de usar planes de IA en implementación.
 
@@ -48,6 +52,8 @@ Hito 02b: consumidores compatibles antes de usar planes de IA en implementación
 - [ ] 3.6 Adaptar Orchestrator, Implementation, Critic, Validation y Delivery a ids arbitrarios; eliminar inferencia de cumplimiento por P1/P2/P3, diff o presencia de tests en la ruta v2.
 - [ ] 3.7 Probar planes de 1, 3 y 8 pasos, dependencias inválidas, revisión y evidencia ausente/obsoleta/fabricada; verificar paths Windows/Linux/macOS y que tasks.md completo no habilita archive sin checks v2. Mantener shadow hasta compatibilidad de todos los consumidores.
 - [ ] 3.8 Registrar decisión revisada y comprobar gate de promoción por versiones, rollback explícito y regresión de consumidores afectados antes de habilitar Planning assisted.
+
+Avance técnico 3.5 (2026-11-20): núcleo aislado de PlanProgress v2 y VerificationReport v1, recibos vivos por productor permitido, adaptadores mínimos de comandos/ValidationRunner, invalidación de revisión/snapshot e histórico legacy_unverified. 32 regresiones nuevas; 430 tests locales aprobados. Persistencia/lectura operativa y consumidores siguen pendientes; 3.5 parcial, 3.6 sin iniciar y 10/41 completas. [Plan](../../../docs/agentic-runtime/AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md) y [contratos/evidencia](../../../docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md).
 
 ## 4. AIC-08 — Migrar las cuatro integraciones existentes
 
@@ -103,4 +109,12 @@ Dependencias: AIC-06 y contrato de progreso de AIC-02b para resúmenes v2. El ci
 
 
 
-Revalidación 2026-11-17: tareas 2.1 y 2.4 conservan completado tras corregir los cinco hallazgos posteriores: deadline común incluidas recuperación/preflight, identidad ligada al envelope activo, escrituras exclusivamente v2, rechazo de salida tras fallo de preflight y ESCALATED limitado a intervención humana. 19 regresiones nuevas. Mapas Mermaid/UML/BPMN: [coherencia implementada](../../../docs/agentic-runtime/RUNTIME-FLOW-COHERENCE.md). Total sin cambios: 9/41.
+Revalidación 2026-11-17: tareas 2.1 y 2.4 conservan completado tras corregir los cinco hallazgos posteriores: deadline común incluidas recuperación/preflight, identidad ligada al envelope activo, escrituras exclusivamente v2, rechazo de salida tras fallo de preflight y ESCALATED limitado a intervención humana. 19 regresiones nuevas. Mapas Mermaid/UML/BPMN: [coherencia implementada](../../../docs/agentic-runtime/RUNTIME-FLOW-COHERENCE.md). Total en esa fecha: 9/41; actualizado a 10/41 por 2.3 el 2026-11-19.
+
+Corrección de auditoría 2.3: A23-01/A23-02/A23-03 cerrados con 32 regresiones adicionales (367 tests aprobados). Autorización obligatoria para toda salida assisted, normalización de headers compartida con fingerprint 2 y reporte checks v1 vinculado y contrastado. [Evidencia de cierre](../../../docs/agentic-runtime/AIC-01-TASK-2.3-AUDIT.md). Se conserva **10/41**; no cambia el estado de 2.7 ni 3.8.
+
+Corrección de auditoría 3.5 (2026-11-20): A35-01–A35-04 cerrados con 26 regresiones adicionales, 456 tests aprobados y contratos/criterios actualizados. [Evidencia de cierre](../../../docs/agentic-runtime/AIC-02-TASK-3.5-AUDIT.md). Persistencia/lectura operativa y consumidores pendientes: 3.5 parcial, 10/41.
+
+Avance de persistencia 3.5 (2026-11-20): API del host para registros inmutables recalculados con sesión viva, previous_record_id y CLI `agent progress list/show` implementados; consulta histórica siempre recorded_unverified. 16 pruebas nuevas, 472 locales aprobadas. Emisión automática y cinco consumidores pendientes; 3.5 parcial y 10/41. [Detalle](../../../docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md).
+
+Corrección de persistencia 3.5 (2026-11-20): A35-P01–A35-P03 cerrados; 14 regresiones nuevas, 486 locales aprobadas. Captura de parámetros/sesión antes de esperas, lectura sin bloqueo ante FIFO y resultado de publicación independiente de limpieza. [Cierre y evidencia](../../../docs/agentic-runtime/AIC-02-TASK-3.5-PERSISTENCE-AUDIT.md). Integración automática pendiente, 3.5 parcial y 10/41.

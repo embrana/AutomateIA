@@ -124,6 +124,22 @@ Antes de habilitar Planning assisted, el sistema SHALL soportar ExecutionPlan v2
 - **WHEN** se lee un plan v1 con progreso heurístico
 - **THEN** conserva lectura compatible y muestra legacy_unverified sin convertirlo automáticamente en verified v2
 
+#### Scenario: Historial persistido de progreso v2
+- **WHEN** el host registra una evaluación v2 y posteriormente la consulta desde almacenamiento o CLI
+- **THEN** conserva un registro inmutable ligado al workspace, ticket, change y plan; presenta recorded_status separado de current_status unverified y exige reverificación antes de consumirlo como evidencia vigente
+
+#### Scenario: Revisión anterior conservada
+- **WHEN** una nueva evaluación referencia un registro previo del mismo ticket y change
+- **THEN** recalcula el progreso con una sesión viva, conserva la referencia anterior y su invalidación sin sobrescribir el historial; no acepta progreso declarado por JSON como un aprobado nuevo
+
+#### Scenario: Semántica modificada sin cambio de etiqueta de revisión
+- **WHEN** cambia el contenido del plan aunque conserve plan_id y revision
+- **THEN** el digest del plan invalida la vinculación anterior; el runtime no reutiliza sus resultados como progreso verificado del nuevo plan
+
+#### Scenario: Invalidación conservadora durante la transición
+- **WHEN** cambia plan, revisión o snapshot y aún no existe mapping semántico revisado entre versiones
+- **THEN** invalida todos los pasos previos, conserva referencias a su identidad anterior y recalcula el avance exclusivamente con evidencia vigente
+
 #### Scenario: Dependencia circular
 - **WHEN** un candidato contiene ids duplicados, dependencias inexistentes o ciclos
 - **THEN** rechaza el plan como invalid_output antes de seleccionarlo
@@ -138,6 +154,34 @@ El sistema SHALL importar reportes locales de herramientas permitidas como Verif
 #### Scenario: JSON sin procedencia
 - **WHEN** la IA o un archivo arbitrario afirma que pasaron tests sin evidencia de un productor permitido
 - **THEN** lo clasifica unverified y no satisface checks obligatorios, aunque el JSON tenga hash
+
+#### Scenario: Recibo de otra sesión o reinicio
+- **WHEN** el adaptador mínimo recibe un reporte serializado sin un recibo observado por su sesión viva
+- **THEN** lo clasifica unverified; conservar el JSON para auditoría no habilita confianza automática ni evita una nueva ejecución
+
+#### Scenario: Nuevo intento de un check
+- **WHEN** comienza un nuevo intento del mismo check o cambia la evidencia durante el cálculo de progreso
+- **THEN** el éxito anterior deja de acreditar cumplimiento; el runtime exige el resultado vigente y recalcula sin reutilizar un aprobado previo ante un fallo posterior
+
+#### Scenario: Log alterado después de verificar
+- **WHEN** un log referenciado desaparece, cambia de hash o resuelve fuera del workspace
+- **THEN** el reporte queda unverified y no satisface el completion_check asociado
+
+#### Scenario: Evidencia alterada durante el cálculo de progreso
+- **WHEN** un log cambia después de verificar su check y antes de completar la evaluación de otros pasos
+- **THEN** una revalidación final del conjunto bloquea el progreso; los consumidores deben recalcular su vigencia al aplicar un gate y no tratar el resultado como autorización durable
+
+#### Scenario: Política obligatoria separada del catálogo
+- **WHEN** el host suministra una política revisada con checks obligatorios y un catálogo de productores permitidos
+- **THEN** el runtime vincula la política a la identidad y digest del plan y rechaza checks omitidos, tipos debilitados o productores incompatibles antes de ejecutar; los productores adicionales del catálogo permanecen opcionales
+
+#### Scenario: Identidad no canónica
+- **WHEN** plan, pasos, referencias, checks o productores contienen identificadores con espacios periféricos
+- **THEN** los contratos los rechazan sin recortarlos silenciosamente; conservan espacios internos e identidades Unicode válidas
+
+#### Scenario: Log ampliado al sanitizar
+- **WHEN** la sanitización aumenta un log por encima del límite de 4 MiB
+- **THEN** rechaza la emisión antes de persistirlo, sin truncarlo ni reutilizar un aprobado anterior del check
 
 #### Scenario: Reporte ausente u obsoleto
 - **WHEN** falta el reporte de un check obligatorio o pertenece a otro snapshot

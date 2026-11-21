@@ -46,6 +46,42 @@ La ejecución efectiva assisted SHALL requerir una decisión revisada vinculada 
 - **WHEN** se desactiva assisted para un agente
 - **THEN** aplica la ruta legacy o baseline deterministic elegida explícitamente y conserva historial; volver a legacy no garantiza las mismas restricciones de errores que la ruta nueva
 
+#### Scenario: Registro explícito por workspace
+- **WHEN** el operador registra una decisión revisada con ID, workspace, revisor, motivo y vigencia
+- **THEN** publica un registro inmutable independiente de aprobaciones de tickets, con referencias JSON acotadas por path, tamaño y SHA-256; no cambia modo ni activa Planning
+
+#### Scenario: Identidad canónica sin circularidad
+- **WHEN** compara una decisión con la configuración efectiva
+- **THEN** usa fingerprints versionados con defaults y claves ordenadas de backend, endpoint, modelo, headers y política, junto con versiones de prompt y schemas de entrada/salida; excluye mode y promotion_id del hash de política y no persiste credenciales crudas
+
+#### Scenario: Evidencia insuficiente o alterada
+- **WHEN** falta evidencia, cambia un hash, la evaluación es mock, el protocolo es posterior o no existen tres ensayos por cada una de las doce fixtures
+- **THEN** deniega registro/verificación; exige ocho fixtures de calibración y cuatro reservadas, revisión posterior a evaluación, invariantes y límites satisfechos, sin regresión por dimensión y mejora media conforme al protocolo
+
+#### Scenario: Headers efectivos y huella de backend
+- **WHEN** calcula identidad o prepara una llamada openai_compatible
+- **THEN** utiliza la misma normalización de headers y precedencia: defaults, valores configurados y API key; rechaza nombres duplicados ignorando mayúsculas, no concatena Authorization ni Content-Type y omite valores crudos de credenciales del registro
+
+#### Scenario: Cambio del algoritmo de huella
+- **WHEN** se verifica una decisión con fingerprint_version 1 después de adoptar el algoritmo 2 de headers efectivos
+- **THEN** la rechaza sin conceder permisos por migración automática; conserva sus archivos y exige evidencia/revisión compatible con el algoritmo vigente
+
+#### Scenario: Checks contradictorios o de otro ensayo
+- **WHEN** un reporte de checks contradice el resumen, carece del schema soportado o refiere otra identidad, evaluación, fixture, repetición, corpus, protocolo, fuente, baseline o candidato
+- **THEN** rechaza tanto registro como verificación aun si los hashes son correctos; valida el reporte checks v1 y contrasta todos sus resultados de invariantes con el ensayo antes de autorizar
+
+#### Scenario: Revocación durante la invocación
+- **WHEN** una decisión cambia, vence o se revoca entre preflight y selección de salida
+- **THEN** la revalidación previa a invocar y posterior a la llamada impide usar candidato o fallback; conserva evidencia y no deshace costo ya incurrido; todas las verificaciones comparten deadline y cancelación del servicio
+
+#### Scenario: Promoción válida sin consumidores preparados
+- **WHEN** se configura Planning assisted con una decisión persistente válida pero solo admite deterministic y shadow
+- **THEN** rechaza mode_not_ready sin llamar al backend; registrar o verificar una promoción no equivale a habilitar consumidores
+
+#### Scenario: Costo de evaluación dentro del límite
+- **WHEN** una evaluación usa política monetary_cap
+- **THEN** exige costos measured o estimated del modelo y moneda declarados, suma de los treinta y seis ensayos dentro del monto y conserva el preflight que bloquea invocaciones futuras cuyo gasto estricto no pueda garantizar
+
 ### Requirement: AIC-F16 Observabilidad sin secretos
 El sistema SHALL registrar identidad, fuente seleccionada, versiones, duración, intentos, errores y procedencia del costo sin credenciales ni headers sensibles. La redacción SHALL cubrir valores de credenciales conocidas incluso en texto libre de criterios, manifests y pedidos manuales, además de claves sensibles etiquetadas. Costo SHALL distinguir measured, estimated o unavailable; una estimación SHALL identificar método, margen y tarifa/fecha.
 
@@ -56,6 +92,10 @@ El sistema SHALL registrar identidad, fuente seleccionada, versiones, duración,
 #### Scenario: Error contiene token
 - **WHEN** un backend falla con credenciales en mensaje o payload
 - **THEN** los artifacts y la salida del operador omiten o redactan esas credenciales
+
+#### Scenario: Trazabilidad de promoción
+- **WHEN** el servicio verifica una promoción para assisted API
+- **THEN** metadata v2 puede registrar ID, huella de decisión y verified sin payloads sensibles; una verificación fallida no admite salida seleccionada y los registros históricos sin el campo siguen legibles
 
 ### Requirement: AIC-F17 Regresión y portabilidad
 Cada entrega SHALL verificar los contratos y flujos timer/OPSX/approvals/archive afectados y paths/procesos en plataformas soportadas antes de declarar cierre. AIC-01 SHALL limitarse al piloto API; AIC-08 SHALL verificar runners command/direct_edit antes de habilitarlos en la ruta nueva.

@@ -49,6 +49,8 @@
     "test:ui": "vitest --ui",
     "test:coverage": "vitest --coverage",
     "demo:jira": "npm run build && node scripts/demo-jira-happy-path.mjs",
+    "demo:jira:manual": "npm run build && node scripts/demo-jira-manual-workflow.mjs",
+    "demo:jira:ide": "npm run build && node scripts/demo-jira-codex-ide.mjs",
     "test:postinstall": "node scripts/postinstall.js",
     "prepare": "pnpm run build",
     "prepublishOnly": "pnpm run build",

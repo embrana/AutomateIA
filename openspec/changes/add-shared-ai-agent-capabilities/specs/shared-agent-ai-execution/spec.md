@@ -64,15 +64,23 @@ El sistema SHALL mantener un baseline local válido como salida efectiva en shad
 - **THEN** conserva el baseline y el outcome real, registra la ausencia de candidato y no lo cuenta como evaluación exitosa; manual conserva un pedido sanitizado exportable con prompt, contexto, schema y versiones, separado del log y sin importación automática
 
 ### Requirement: AIC-F04 Fallos y manual explícitos
-El sistema SHALL distinguir not_invoked, executed_valid, prepared, unavailable, timed_out, invalid_output, failed, budget_exceeded, rejected y cancelled. selected_source SHALL ser deterministic, ai, deterministic_fallback o null; candidate_output y effective_output SHALL ser nullables. Fallback SHALL exigir política explícita, baseline válido y elegibilidad del rol según design D3; los críticos e Implementation SHALL NOT usarlo tras error en assisted.
+El sistema SHALL distinguir not_invoked, executed_valid, prepared, unavailable, timed_out, invalid_output, failed, budget_exceeded, rejected y cancelled. selected_source SHALL ser deterministic, ai, deterministic_fallback o null; candidate_output y effective_output SHALL ser nullables. Fallback SHALL exigir política explícita, baseline válido, elegibilidad del rol según design D3 y autorización de promoción vigente en assisted; los críticos e Implementation SHALL NOT usarlo tras error en assisted.
 
 #### Scenario: Backend no disponible
 - **WHEN** assisted falla sin fallback elegible
 - **THEN** conserva el diagnóstico y salida efectiva null, devuelve ESCALATED con REQUEST_HUMAN_APPROVAL y no persiste null como reporte de dominio válido
 
 #### Scenario: Fallback habilitado
-- **WHEN** Planning assisted falla, conserva plazo suficiente y tiene baseline revalidado con deterministic_fallback configurado
+- **WHEN** Planning assisted falla, conserva plazo suficiente, autorización de promoción vigente y baseline revalidado con deterministic_fallback configurado
 - **THEN** selecciona el baseline como deterministic_fallback, conserva el outcome de fallo y sigue sujeto a gates
+
+#### Scenario: Backend ausente sin autorización verificable
+- **WHEN** se configura assisted con deterministic_fallback pero no existe backend para verificar la identidad de promoción
+- **THEN** rechaza con salida efectiva null antes de calcular el baseline; una referencia de decisión no basta para autorizar la continuación
+
+#### Scenario: Error de preparación manual
+- **WHEN** el transporte manual falla en assisted sin autorización verificable
+- **THEN** no selecciona baseline ni candidato aunque haya fallback configurado; la excepción de promoción solo permite prepared sin salida efectiva
 
 #### Scenario: Modo manual
 - **WHEN** un transporte manual prepara un pedido en assisted

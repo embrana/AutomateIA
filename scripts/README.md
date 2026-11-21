@@ -51,3 +51,53 @@ Runs Gemini CLI in headless JSON mode as a local `CriticAgent` backend and conve
 ## configure-codex-backend.mjs
 
 Writes the global OpenSpec config entry that routes `ImplementationAgent` to the local Codex CLI runner.
+
+## demo-jira-happy-path.mjs
+
+Runs an automated mock Jira happy path end to end:
+
+- issue import
+- session creation
+- change generation
+- validation
+- archive
+- simulated Jira worklog/comment writes
+
+Use it when you want a fully automated sanity check.
+
+## demo-jira-manual-workflow.mjs
+
+Starts a long-running mock Jira sandbox for manual workflow testing.
+
+Use it when you want to drive the workflow yourself from the terminal, including:
+
+- Jira ticket ingestion
+- session creation
+- OPSX-guided discovery
+- root-spec generation and review
+- planning
+- implementation
+- validation
+- archive with simulated Jira writes
+
+Recommended entrypoint:
+
+```bash
+npm run demo:jira:manual
+```
+
+## demo-jira-codex-ide.mjs
+
+Starts a mock Jira sandbox specifically for running the workflow from the OpenSpec repo root inside Codex IDE.
+
+Use it when:
+
+- you want `osj purpose --jira ... --import-ticket` to create the session in the same workspace used by Codex
+- you want `/opsx-explore` and `/opsx-propose` slash commands to attach to that same active session
+- you want archive to simulate Jira writes while keeping the developer experience close to daily usage
+
+Recommended entrypoint:
+
+```bash
+npm run demo:jira:ide
+```

@@ -1,0 +1,78 @@
+{
+  "started_at": "2026-11-20T16:23:37.250Z",
+  "finished_at": "2026-11-20T16:23:48.610Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v22.14.0",
+  "status": "passed",
+  "tests": {
+    "total": 430,
+    "passed": 430,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source_fingerprint": {
+    "algorithm": "sha256-lf-fixture-bytes-v2",
+    "sha256": "d99f001bb7b77fbfeab6e0db4e3814552021181b9a63f3ffc44db38bdd7f4f23",
+    "file_count": 351
+  },
+  "source_unchanged": true,
+  "matrix_complete": false,
+  "artifact_type": "audit_control_summary",
+  "steps": [
+    {
+      "id": "build",
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 2884
+    },
+    {
+      "id": "regression",
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 7288
+    },
+    {
+      "id": "baseline-mock",
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 291
+    },
+    {
+      "id": "planning-shadow-mock",
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 464
+    },
+    {
+      "id": "specs",
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 174
+    },
+    {
+      "id": "diagrams",
+      "status": "passed",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 77
+    }
+  ]
+}

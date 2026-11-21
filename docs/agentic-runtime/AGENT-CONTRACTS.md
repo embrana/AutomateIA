@@ -6,7 +6,7 @@ See also: [ARCHITECTURE](./ARCHITECTURE.md), [STATE-MACHINES](./STATE-MACHINES.m
 
 ## Purpose
 
-Accuracy note (updated 2026-11-16): interface examples below are historical design contracts, not an exact mirror of current TypeScript. Use src/agents/base/Agent.ts and role-specific types for implemented interfaces; see CURRENT-IMPLEMENTATION.md for the ten-agent catalog. Shared AI contracts now validate a serializable request v1 and invocation/result v2, including mode/outcome/source invariants and explicit nullable outputs. AiAgentResult.ts provides discriminated new-route envelopes and the common compatibility adapter; the orchestrator validates them before persistence. Historical invocation v1 remains readable without inferring a mode. Planning's ExecutionPlan v2 is diagnostic in shadow while consumers receive the legacy v1 baseline. Promotion verification and domain consumers in [the new design](../../openspec/changes/add-shared-ai-agent-capabilities/design.md) remain pending; see [implementation evidence](AI-PILOT-IMPLEMENTATION.md).
+Accuracy note (updated 2026-11-16): interface examples below are historical design contracts, not an exact mirror of current TypeScript. Use src/agents/base/Agent.ts and role-specific types for implemented interfaces; see CURRENT-IMPLEMENTATION.md for the ten-agent catalog. Shared AI contracts now validate a serializable request v1 and invocation/result v2, including mode/outcome/source invariants and explicit nullable outputs. AiAgentResult.ts provides discriminated new-route envelopes and the common compatibility adapter; the orchestrator validates them before persistence. Historical invocation v1 remains readable without inferring a mode. Planning's ExecutionPlan v2 is diagnostic in shadow while consumers receive the legacy v1 baseline. Persistent promotion verification is implemented as of 2026-11-19 ([contracts and operation](AI-PROMOTIONS.md)); domain consumers in [the new design](../../openspec/changes/add-shared-ai-agent-capabilities/design.md) remain pending; see [implementation evidence](AI-PILOT-IMPLEMENTATION.md).
 
 Each agent receives a common runtime envelope plus role-specific inputs, and returns a structured result plus durable artifacts. This document defines those contracts so orchestration can stay deterministic.
 
@@ -516,3 +516,7 @@ When the implementation agent is backed by Codex or another code-editing model:
 - the orchestrator must store the report before moving to critique or validation
 - failure to persist artifacts is a runtime failure even if code edits were applied
 - the same backend abstraction should remain reusable by the other agents so connectivity stays uniform across the runtime
+
+## Progress/verification foundation (AIC-02/3.5)
+
+[PlanProgress v2 and VerificationReport v1](PLAN-PROGRESS-VERIFICATION.md) are implemented as isolated runtime modules. They bind results to plan/revision/content digest, step/check and source snapshot, with live producer receipts and verified logs. Production agent envelopes still carry the v1 operational plan; immutable progress history and read-only CLI inspection are available; automatic recording and consumer integration remain pending. A serialized report is not automatically trusted after restart.

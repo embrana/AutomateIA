@@ -6,9 +6,9 @@ Actualización: 2026-11-17. Entrega local de AIC-00/AIC-01 e integración técni
 
 - AgentAiService reutiliza AgentBackendRegistry e inyección de backends. Sin configuración execution devuelve null para que el consumidor conserve su ruta legacy.
 - El servicio admite Planning con API compatible con OpenAI o preparación manual. Rechaza command, proveedores nativos y otros roles en esta primera entrega; no modifica sus rutas legacy.
-- Contratos Zod estrictos, separación baseline/candidato/salida efectiva y los diez outcomes definidos. Planning admite deterministic/shadow; assisted devuelve mode_not_ready antes de invocar, incluso si se configura un backend válido. El servicio conserva su punto de extensión de promoción para la siguiente etapa.
+- Contratos Zod estrictos, separación baseline/candidato/salida efectiva y los diez outcomes definidos. Planning admite deterministic/shadow; assisted devuelve mode_not_ready antes de invocar, incluso si se configura un backend válido. El servicio usa ahora un verificador persistente de promoción por defecto; conserva el callback para hosts confiables y pruebas.
 - AIC-01/2.1 completa: solicitud serializable v1 y resultado/registro de invocación v2, con validación de identidad, versiones, límites, fase preflight/invocation/postflight y matriz modo/outcome/source. Uniones discriminadas separan salida seleccionada y ausencia de salida. El adaptador común mapea estados/acciones sin cambiar veredictos de dominio; orquestador y persistencia rechazan resultados contradictorios. Los registros v1 conservan lectura compatible sin inventar modo o contexto faltantes.
-- La identidad de promoción incluye agente, backend, huella de endpoint/modelo, prompt, schema y política. El almacenamiento/verificador de decisiones revisadas y la adaptación de consumidores aún no están implementados.
+- La identidad de promoción incluye agente, backend, huella de endpoint/modelo, prompt, schema y política. El almacenamiento/verificador de decisiones revisadas está implementado en 2.3; la adaptación de consumidores continúa pendiente. [Operación y límites](AI-PROMOTIONS.md).
 - Contexto limitado con hashes, referencias de evidencia existentes, destinos create/modify/delete con justification obligatoria, comprobación de symlinks y revalidación. No escribe archivos propuestos. Prompt planning-shadow-v2.1 y contrato execution-plan-v2.1; el formato de plan conserva schema_version=2.
 - Un intento por invocación; plazo absoluto dentro de AgentAiService para preflight, baseline, invocación, validación y recuperación, con cancelación propagada al HTTP. Agotar plazo/presupuesto o cancelar no selecciona fallback. Un timeout temprano del transporte permite recuperar solo si el baseline se revalida dentro del plazo. La preparación previa de Planning y la persistencia posterior quedan fuera del plazo del servicio.
 - Metadatos y diagnósticos persistidos por run, sin payloads crudos del proveedor. Las credenciales conocidas reflejadas en una respuesta invalidan el candidato. La redacción de valores conocidos y campos sensibles cubre también el manifiesto de entrada y el pedido manual, incluso en deterministic y si cambia la configuración tras invocar. El pedido manual es una copia sanitizada explícita, separada de los metadatos de invocación.
@@ -104,7 +104,7 @@ max_context_bytes es opcional: 65.536 bytes por defecto, máximo 1.048.576. La p
 Validación local de esta entrega:
 
 - Build TypeScript y lint de los archivos de runtime modificados aprobados.
-- Suite de runtime y configuración global: 254 tests aprobados; 31 tests adicionales de archive, routing y comentario de cierre aprobados (285 en total). La ampliación incluye matriz de contratos, lectura v1, rechazo previo a persistencia y conservación de un veredicto de dominio FAILED aunque la invocación haya sido exitosa.
+- Suite de runtime y configuración global: 336 tests aprobados; 31 tests adicionales de archive, routing y comentario de cierre aprobados (367 en total, 2026-11-19). La ampliación incluye matriz de contratos, lectura v1, rechazo previo a persistencia y conservación de un veredicto de dominio FAILED aunque la invocación haya sido exitosa.
 - Evaluación de Planning shadow: 12 baselines verificados y 36 repeticiones mock v2 válidas con artifacts; 0 llamadas reales. No hay puntuación humana ni afirmación de mejora de IA.
 - Matriz de CI agregada para Ubuntu/macOS/Windows. Solo la ejecución local macOS se verificó en esta sesión; la matriz remota no se ejecutó.
 
@@ -124,7 +124,7 @@ Las tareas 2.6 y 3.2 se revalidaron con estas regresiones y conservan su estado 
 
 ## Qué sigue pendiente
 
-1. Completar AIC-01: decisiones de promoción verificables persistidas (2.3) y evidencia de CI multiplataforma (2.7). Los contratos comunes y el adaptador del piloto están completos; otros roles se migran en sus epics.
+1. Completar AIC-01: evidencia de CI multiplataforma (2.7). Las decisiones de promoción verificables persistidas (2.3) están entregadas. Los contratos comunes y el adaptador del piloto están completos; otros roles se migran en sus epics.
 2. Completar AIC-02a: evaluar con un modelo real, puntuar rúbrica/calidad/latencia/costo y decidir promoción. La conexión técnica y el ensayo mock están implementados.
 3. AIC-02b: actualizar todos los consumidores y progreso por evidencia antes de permitir assisted.
 4. Antes de evaluar un modelo real: aprobar corpus, responsable, backend/modelo y límites de calidad, latencia y costo. protocol.json conserva estos campos en null y promotion_enabled=false.
@@ -148,3 +148,23 @@ Ninguna epic completa ni promoción se declara terminada por esta entrega. Confi
 Corregidos los cinco hallazgos posteriores: recuperación asíncrona fuera del plazo, identidad ajena al envelope activo, v1 aceptado en nuevas escrituras, errores preflight con salida efectiva y escalaciones que podían recomendar continuación automática. Se agregaron 19 regresiones; 285 tests locales aprobados en total. La lectura histórica usa createAiResultReaderSchema; emisiones, envelopes y persistencia nueva exigen v2. Un reporte ESCALATED solo permite REQUEST_HUMAN_APPROVAL.
 
 [Mapa de coherencia, evidencia y UML](RUNTIME-FLOW-COHERENCE.md), [flujos Mermaid](RUNTIME-FLOWS.md) y [BPMN 2.0](runtime-implemented.bpmn) reconstruidos desde el código actual. Tareas 2.1 y 2.4 revalidadas; se mantienen 9/41 completas. No se ejecutó CI remota ni se habilitó assisted.
+
+## Entrega 2.3 — 2026-11-19
+
+Registro local inmutable, identidad canónica, evidencia JSON por hash, evaluación revisada, vigencia/revocación y CLI implementados. AgentAiService usa el verificador persistente por defecto y revalida antes de llamar y antes de seleccionar candidato o fallback. Metadata v2 conserva ID/huella y resultado. 82 regresiones nuevas; 367 tests locales aprobados. Estado actual: **10/41 tareas completas**; ninguna epic ni promoción real cerrada. Planning sigue D/S. [Contratos, operación, Mermaid y límites](AI-PROMOTIONS.md).
+
+Auditoría de 2.3 corregida: 32 regresiones adicionales (367 tests totales). Sin backend no hay fallback assisted; la identidad usa fingerprint 2 de headers efectivos y el verificador exige checks v1 con resultados consistentes y vínculos al ensayo. [Hallazgos y cierre](AIC-01-TASK-2.3-AUDIT.md). No se habilitó assisted ni se otorgaron nuevas promociones.
+
+## Avance de 2.7 — verificación por plataforma
+
+Se agregó un colector común con reporte de plataforma, huella de fuentes normalizada y rechazo de tests omitidos/incompletos. La CLI se prueba como proceso real en un workspace con espacios y Unicode. La matriz incluye archive/cierre y conserva artifacts por sistema operativo. Resultado nativo macOS: **398 tests aprobados**, 31 adicionales respecto de 2.3 (2 de CLI y 29 del colector), build, harness mock, specs y mapas. Linux/Windows no ejecutados: 2.7 permanece abierta y el backlog sigue 10/41. [Comando, reportes y criterios pendientes](AIC-01-TASK-2.7-VERIFICATION.md).
+
+## Avance técnico de 3.5 — progreso con evidencia
+
+Núcleo aislado entregado: PlanProgress v2, VerificationReport v1, productores autorizados por host, recibos vivos y revalidación, adaptadores mínimos de comandos y ValidationRunner. Los intentos nuevos invalidan éxitos anteriores; revisión/semántica/snapshot invalida conservadoramente el progreso anterior. 32 pruebas nuevas, 430 locales aprobadas en total. Persistencia/lectura operativa y consumidores siguen pendientes; 3.5 parcial y 10/41. [Contratos y evidencia](PLAN-PROGRESS-VERIFICATION.md).
+
+Auditoría de 3.5 corregida: política obligatoria revisada independiente de productores permitidos, revalidación final de todos los logs, IDs canónicos compartidos y límite posterior a sanitización. 26 regresiones adicionales, 456 tests locales aprobados. [Hallazgos y cierre](AIC-02-TASK-3.5-AUDIT.md). No se habilitan consumidores ni assisted.
+
+Persistencia de progreso 3.5 entregada: API del host con evaluación viva, publicación inmutable por registro y comandos list/show sin confianza implícita. 16 pruebas nuevas, 472 aprobadas. Conexión automática al orquestador y consumidores pendientes; sin cambio de gates ni activación. [Operación](PLAN-PROGRESS-VERIFICATION.md).
+
+Corrección posterior de persistencia: identidad estable durante operaciones asíncronas, rechazo de FIFO sin bloquear consultas y cleanup_pending después de publicación exitosa. 14 regresiones nuevas; 486 locales aprobadas. [Cierre de A35-P01–A35-P03](AIC-02-TASK-3.5-PERSISTENCE-AUDIT.md). Sin activación ni cambio de gates.

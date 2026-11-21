@@ -14,6 +14,10 @@ import { calculateAiCost } from './AiCost.js';
 import { AiContextLimitError, captureAiContext, sha256, validateAiReferences, type AiContextSnapshot } from './AiContext.js';
 import { configuredAiSecrets, sanitizeAiDiagnostic } from './sanitize-ai-diagnostic.js';
 import { AiDeadline, AiExecutionStopped } from './AiDeadline.js';
+import { createAiPromotionIdentity } from './AiPromotionIdentity.js';
+import { AiPromotionStore } from './AiPromotionStore.js';
+import { AiPromotionVerifier } from './AiPromotionVerifier.js';
+import type { AiPromotionVerification } from './ai-promotion-contracts.js';
 
 export interface AiOutputContract<T> {
   version: string;
@@ -48,11 +52,11 @@ export interface AgentAiRequest<T> {
 
 export interface AgentAiServiceOptions {
   /**
-   * Trusted host policy. Default denies assisted. A caller must check a reviewed
+   * Trusted host override. Default uses the persistent verifier. A caller must check a reviewed
    * decision bound to corpus/protocol/versions AND readiness of downstream consumers.
    * Model output and agents.execution alone cannot grant promotion.
    */
-  verifyPromotion?: (identity: AiPromotionIdentity) => boolean | Promise<boolean>;
+  verifyPromotion?: (identity: AiPromotionIdentity) => boolean | AiPromotionVerification | Promise<boolean | AiPromotionVerification>;
 }
 
 const READ_ONLY_CONSTRAINTS: AgentConstraints = {
@@ -107,6 +111,8 @@ export class AgentAiService {
     let taskPrompt = '';
     let phase: 'preflight' | 'invocation' | 'postflight' = 'preflight';
     let serializedRequest: AiExecutionRequest | null = null;
+    let promotion: { decision_id: string | null; evidence_fingerprint: string | null; verified: boolean } | undefined;
+    let recheckPromotion: (() => Promise<boolean>) | undefined;
     const resultSchema = createAiResultSchema(request.contract.schema);
 
     const finish = (
@@ -122,6 +128,7 @@ export class AgentAiService {
       const model = backend ? backend.config.model ?? (backend.config.mode === 'openai_compatible' ? 'gpt-4.1-mini' : null) : null;
       const metadata = {
         schema_version: '2' as const, run_id: request.run_id, agent_name: request.agent_name,
+        ...(promotion ? { promotion } : {}),
         phase, request: serializedRequest ? { ...serializedRequest, backend_name: backendName, model, context_snapshot_id: contextId } : null,
         validated_evidence_refs: output === null ? [] : request.contract.evidence(output),
         backend_name: backendName, model,
@@ -191,6 +198,12 @@ export class AgentAiService {
     }
 
     const deadline = new AiDeadline(start, config.timeout_ms, request.remaining_ms, request.signal);
+    const authorizeAssistedSelection = async (): Promise<boolean> => {
+      if (config.mode !== 'assisted') return true;
+      if (recheckPromotion) return recheckPromotion();
+      promotion = { decision_id: config.promotion_id ?? null, evidence_fingerprint: null, verified: false };
+      return false;
+    };
     try {
       deadline.check();
       if (config.mode !== 'deterministic') {
@@ -198,6 +211,10 @@ export class AgentAiService {
           backend = this.registry.resolveForAgent(request.agent_name);
         } catch {
           return finish('rejected', null, null, 'invalid_backend_configuration');
+        }
+        if (!backend && config.mode === 'assisted') {
+          await authorizeAssistedSelection();
+          return finish('rejected', null, null, 'promotion_not_verified');
         }
         if (backend && !['openai_compatible', 'manual'].includes(backend.config.mode)) {
           return finish('rejected', null, null, 'transport_not_enabled_in_pilot');
@@ -221,24 +238,35 @@ export class AgentAiService {
             return finish('rejected', null, null, 'explicit_cost_policy_required');
           }
           if (config.mode === 'assisted') {
-            const promotionBackend = backend;
-            let promoted = false;
+            const promotionBackend = structuredClone(backend);
+            let identity: AiPromotionIdentity;
             try {
-              promoted = await deadline.run(() => this.options.verifyPromotion?.({
-                agent_name: request.agent_name, backend_name: promotionBackend.name,
-                backend_fingerprint: sha256(JSON.stringify({
-                  mode: promotionBackend.config.mode, base_url: promotionBackend.config.base_url,
-                  request_path: promotionBackend.config.request_path, model: promotionBackend.config.model,
-                })),
-                model: promotionBackend.config.model ?? 'gpt-4.1-mini',
-                prompt_version: request.prompt_version, output_schema_version: request.contract.version,
-                policy_fingerprint: sha256(JSON.stringify(config)),
-              }) ?? false);
-            } catch (error) {
-              if (error instanceof AiExecutionStopped) throw error;
-              /* Deny if the host cannot verify the promotion record. */
-            }
-            if (promoted !== true) return finish('rejected', null, null, 'promotion_not_verified');
+              identity = createAiPromotionIdentity({ agent_name: request.agent_name, backend: promotionBackend,
+                execution: config, prompt_version: request.prompt_version,
+                input_schema_version: request.input_schema_version ?? '1', output_schema_version: request.contract.version });
+            } catch { return finish('rejected', null, null, 'invalid_promotion_identity'); }
+            const verifier = new AiPromotionVerifier(new AiPromotionStore(request.workspace_root, { secrets: [...this.diagnosticSecrets] }));
+            let initialFingerprint: string | undefined;
+            recheckPromotion = async () => {
+              try {
+                const result = await deadline.run(() => this.options.verifyPromotion
+                  ? this.options.verifyPromotion(structuredClone(identity))
+                  : verifier.verify(config.promotion_id, identity));
+                const allowed = typeof result === 'boolean' ? result : result.allowed;
+                const fingerprint = typeof result === 'boolean' || !result.allowed ? undefined : result.evidence_fingerprint;
+                const verified = allowed === true && (initialFingerprint === undefined || fingerprint === initialFingerprint);
+                promotion = { decision_id: config.promotion_id ?? null, evidence_fingerprint: fingerprint ?? null, verified };
+                if (verified && fingerprint) initialFingerprint = fingerprint;
+                return verified;
+              } catch (error) {
+                if (error instanceof AiExecutionStopped) throw error;
+                promotion = { decision_id: config.promotion_id ?? null, evidence_fingerprint: null, verified: false };
+                return false;
+              }
+            };
+            if (!await recheckPromotion()) return finish('rejected', null, null, 'promotion_not_verified');
+            // Pin what was authorized; the provider must receive this same effective configuration.
+            backend = promotionBackend;
           }
         }
       }
@@ -300,7 +328,9 @@ export class AgentAiService {
         }
         deadline.check();
         if (config.mode === 'shadow') return finish(outcome, 'deterministic', baseline, code);
-        if (outcome !== 'prepared' && config.on_error === 'deterministic_fallback') {
+        if (outcome === 'prepared') return finish(outcome, null, null, code);
+        if (!await authorizeAssistedSelection()) return finish('rejected', null, null, 'promotion_not_verified');
+        if (config.on_error === 'deterministic_fallback') {
           return finish(outcome, 'deterministic_fallback', baseline, code);
         }
         return finish(outcome, null, null, code);
@@ -309,6 +339,7 @@ export class AgentAiService {
 
       try {
         deadline.check();
+        if (recheckPromotion && !await recheckPromotion()) return finish('rejected', null, null, 'promotion_not_verified');
         attempts = backend.config.mode === 'manual' ? 0 : 1;
         phase = 'invocation';
         const selectedBackend = backend;
@@ -330,6 +361,7 @@ export class AgentAiService {
         }
         await deadline.run(() => validate(baseline));
         deadline.check();
+        if (!await authorizeAssistedSelection()) return finish('rejected', null, null, 'promotion_not_verified');
         return config.mode === 'shadow'
           ? finish('executed_valid', 'deterministic', baseline, 'shadow_candidate_valid', candidate)
           : finish('executed_valid', 'ai', candidate, 'candidate_selected', candidate);

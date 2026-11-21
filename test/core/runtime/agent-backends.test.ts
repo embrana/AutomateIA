@@ -109,11 +109,10 @@ describe('agent backends', () => {
     expect(fetchSpy).toHaveBeenCalledWith(
       'https://example.com/v1/chat/completions',
       expect.objectContaining({
-        headers: expect.objectContaining({
-          Authorization: 'Bearer secret-key',
-        }),
+        headers: expect.any(Headers),
       })
     );
+    expect(new Headers(fetchSpy.mock.calls[0][1]?.headers).get('authorization')).toBe('Bearer secret-key');
     expect(result.structured_output).toEqual({
       status: 'applied',
       limitations: [],

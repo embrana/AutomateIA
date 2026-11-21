@@ -28,6 +28,14 @@ async function writeJsonFile(filePath: string, value: unknown): Promise<void> {
 }
 
 export class RuntimeStore {
+  getPlanProgressDir(ticketKey: string, changeName: string, projectDir = process.cwd()): string {
+    return path.join(this.getChangeDir(ticketKey, changeName, projectDir), 'planning', 'progress');
+  }
+
+  getAiGovernanceRoot(projectDir = process.cwd()): string {
+    return path.join(this.getRuntimeRoot(projectDir), 'ai-governance');
+  }
+
   getRuntimeRoot(projectDir = process.cwd()): string {
     return path.join(projectDir, '.openspec', 'runtime');
   }
