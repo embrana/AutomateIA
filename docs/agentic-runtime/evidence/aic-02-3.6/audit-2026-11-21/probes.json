@@ -1,0 +1,29 @@
+{
+  "observed_at": "2026-11-21T15:45:42.459Z",
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "probes": {
+    "workspace_alias": {
+      "planning_status": "SUCCEEDED",
+      "same_real_directory": true,
+      "verification": "planning_progress_invocation_mismatch",
+      "check_calls": 0
+    },
+    "foreign_active_workspace": {
+      "destination_has_active_session": false,
+      "active_session_is_foreign": true,
+      "record_succeeded": true,
+      "check_calls": 3,
+      "recorded_statuses": ["verified", "verified", "verified"],
+      "current_statuses": ["unverified", "unverified", "unverified"]
+    },
+    "inconsistent_invocation_identity": {
+      "canonical_result_contract_accepts": false,
+      "request_run_differs_from_metadata": true,
+      "coordinator_accepts": true,
+      "check_calls": 3,
+      "recorded_statuses": ["verified", "verified", "verified"],
+      "current_statuses": ["unverified", "unverified", "unverified"]
+    }
+  }
+}

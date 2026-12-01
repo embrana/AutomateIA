@@ -74,6 +74,9 @@ import {
 import { DEFAULT_RUNTIME_POLICY } from './AutonomyPolicy.js';
 import { RuntimeStore } from '../../../storage/fs/RuntimeStore.js';
 import { ApprovalManager } from '../approvals/ApprovalManager.js';
+import { PlanningProgressCoordinator, type PlanningProgressRequest } from '../planning/PlanningProgressCoordinator.js';
+import { preparePhaseVerification, type PlanningPhaseRequest } from '../planning/PhaseVerification.js';
+import { getActiveSession } from '../../timer/store.js';
 
 type SupportedAgent =
   | ContextAgent
@@ -203,6 +206,26 @@ export class AgentOrchestrator {
       validation_agent: new ValidationAgent(),
       delivery_agent: new DeliveryAgent(),
     };
+  }
+
+  /** Explicit phase selection from a reviewed host profile; no automatic phase hooks. */
+  async verifyPlanningPhase(request: PlanningPhaseRequest) {
+    return this.verifyPlanningProgress(preparePhaseVerification(request));
+  }
+
+  /** Explicit host API: observe checks against the current Planning baseline and persist untrusted history. */
+  async verifyPlanningProgress(request: PlanningProgressRequest) {
+    const projectRoot = path.resolve(this.artifactManager.getProjectRoot());
+    return new PlanningProgressCoordinator(projectRoot, async () => {
+      // Verification reads its own workspace session, without global cwd, runtime writes or Jira hydration.
+      const workspaceRoot = await fs.realpath(projectRoot);
+      const active = await getActiveSession(workspaceRoot);
+      if (!active) throw new Error('planning_progress_active_session_required');
+      if (!path.isAbsolute(active.cwd) || await fs.realpath(active.cwd) !== workspaceRoot) {
+        throw new Error('planning_progress_active_workspace_mismatch');
+      }
+      return { workspaceRoot, ticketKey: active.jira_issue_key, changeName: active.openspec_change?.name };
+    }).verify(request);
   }
 
   async runAgent(agentName: AgentName, options: { signal?: AbortSignal } = {}): Promise<AgentExecutionSummary> {

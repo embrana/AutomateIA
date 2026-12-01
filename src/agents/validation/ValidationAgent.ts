@@ -1,3 +1,4 @@
+import { prepareConsumerPlan, consumerPlanVerification, assertConsumerReportPlan, type ConsumerPlanInput, type ConsumerPlanVerification } from '../../core/runtime/planning/ConsumerPlan.js';
 import path from 'path';
 import { getTaskProgressForChange } from '../../utils/task-progress.js';
 import { ValidationClassifier } from '../../core/runtime/validation/ValidationClassifier.js';
@@ -12,16 +13,15 @@ import type {
 } from '../base/Agent.js';
 import type { CriticAgentOutput } from '../critic/CriticAgent.js';
 import type { ImplementationAgentOutput } from '../implementation/ImplementationAgent.js';
-import type { ExecutionPlan } from '../planning/PlanningAgent.js';
 
-export interface ValidationAgentInput {
+export interface ValidationAgentInput extends ConsumerPlanInput {
   normalized_context: NormalizedContext;
-  execution_plan: ExecutionPlan;
   implementation_report: ImplementationAgentOutput;
   critic_report: CriticAgentOutput;
 }
 
 export interface ValidationAgentOutput {
+  plan_verification?: ConsumerPlanVerification;
   validation_result: 'PASSED' | 'FAILED';
   checks: RuntimeValidationCheck[];
   failure_classification: ValidationFailureClassification;
@@ -45,6 +45,9 @@ export class ValidationAgent implements Agent<ValidationAgentInput, ValidationAg
     input: ValidationAgentInput,
     context: AgentContext
   ): Promise<AgentResultEnvelope<ValidationAgentOutput>> {
+    input = prepareConsumerPlan(input);
+    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report);
+    assertConsumerReportPlan(input.execution_plan_v2, input.critic_report);
     const changeName = context.runtimeSnapshot.session.change_name;
     if (!changeName) {
       throw new Error('ValidationAgent requires an active change.');
@@ -81,6 +84,9 @@ export class ValidationAgent implements Agent<ValidationAgentInput, ValidationAg
       },
     ];
 
+    if (input.execution_plan_v2) checks.push({ name: 'plan_v2_verification', status: 'failed',
+      details: 'Live v2 completion evidence is not connected to operational validation; host integration is required.' });
+
     const classification = this.validationClassifier.classify({
       checks,
       hasCriticBlockingFindings: criticBlockingFindings.length > 0,
@@ -90,7 +96,11 @@ export class ValidationAgent implements Agent<ValidationAgentInput, ValidationAg
       environmentFailure,
     });
 
+    if (input.execution_plan_v2 && classification.classification === 'RETRYABLE_IMPLEMENTATION_ERROR') {
+      classification.classification = 'REQUIRES_HUMAN_DECISION';
+    }
     const output: ValidationAgentOutput = {
+      ...(input.execution_plan_v2 ? { plan_verification: consumerPlanVerification(input.execution_plan_v2) } : {}),
       validation_result: classification.classification === 'PASSED' ? 'PASSED' : 'FAILED',
       checks,
       failure_classification: classification.classification,

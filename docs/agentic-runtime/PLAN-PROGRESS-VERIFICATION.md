@@ -1,6 +1,8 @@
 # Progreso v2 y reportes de verificación
 
-Entrega técnica del 2026-11-20. Corresponde al núcleo aislado de AIC-02 / tarea 3.5. Está implementado y probado, pero los agentes operativos todavía consumen planes v1. No habilita Planning assisted ni sustituye los gates actuales de archive. [Plan y pendientes](AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md).
+Base técnica entregada el 2026-11-20, ampliada el 2026-11-21 con una API explícita del orquestador que coordina verificaciones y persistencia. Corresponde a AIC-02 / 3.5 y la primera integración de 3.6. El flujo automático sigue entregando planes v1; desde el 2026-12-01 los cuatro agentes posteriores a Planning aceptan una [entrada v2 explícita](CONSUMER-PLAN-V2.md), aún sin consumo de evidencia viva. No habilita Planning assisted ni sustituye los gates actuales de archive. [Plan y pendientes](AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md).
+
+Desde el 2026-11-22 también está disponible `verifyPlanningPhase`, con perfiles revisados que asignan checks, herramientas e inputs a una fase explícita. [Contrato, límites y siguiente bloque](PHASE-VERIFICATION.md).
 
 ## Componentes implementados
 
@@ -11,8 +13,11 @@ Entrega técnica del 2026-11-20. Corresponde al núcleo aislado de AIC-02 / tare
 | [PlanProgress.ts](../../src/core/runtime/planning/PlanProgress.ts) | Cálculo determinista por paso/check/dependencias, revalidación, invalidación y trazabilidad de la revisión anterior. |
 | [PlanProgressStore.ts](../../src/core/runtime/planning/PlanProgressStore.ts) | Persistencia de evaluaciones, registros inmutables y consulta histórica acotada por workspace/ticket/change. |
 | [agent-progress.ts](../../src/commands/agent-progress.ts) | CLI de solo lectura list/show, sin publicación ni activación. |
+| [PlanningProgressCoordinator.ts](../../src/core/runtime/planning/PlanningProgressCoordinator.ts) | Implementa verifyPlanningProgress del orquestador: selección explícita del baseline vigente, ejecución de productores del host y persistencia ligada al run. |
+| [PhaseVerification.ts](../../src/core/runtime/planning/PhaseVerification.ts) | Compilación de perfiles revisados y selección por fase; 31 regresiones propias y cinco integraciones adicionales. |
 | [plan-progress.test.ts](../../test/core/runtime/plan-progress.test.ts) | 58 regresiones del núcleo, incluido un comando local real y adaptación del ValidationRunner existente. |
 | [plan-progress-store.test.ts](../../test/core/runtime/plan-progress-store.test.ts) | 30 regresiones locales de persistencia/CLI, incluidas mutaciones concurrentes, archivos no regulares y fallos de publicación/limpieza. |
+| [planning-progress-coordinator.test.ts](../../test/core/runtime/planning-progress-coordinator.test.ts) | 52 regresiones de integración con el orquestador, incluida una ejecución Node real y rechazo de candidatos shadow. |
 
 Relaciones del núcleo disponible; este diagrama no representa una integración operativa ya activada:
 
@@ -75,7 +80,9 @@ El snapshot cubre solamente los archivos declarados por el host, con un límite 
 2. Crear VerificationSession con workspaceRoot, plan, inputRefs, policy revisada y checks registrados por el host.
 3. Ejecutar session.run(stepId, checkId); conservar su reporte y referencias de log.
 4. Llamar evaluatePlanProgress con plan, session, reports indexados por check id y previous opcional.
-5. Persistir mediante PlanProgressStore.record y consultar el historial con la CLI; la emisión automática y presentación por los consumidores siguen pendientes. No inferir autorización de archive desde el historial.
+5. Persistir mediante PlanProgressStore.record y consultar el historial con la CLI. No inferir autorización de archive desde el historial.
+
+El host puede delegar selección, sesión, ejecución y persistencia a `AgentOrchestrator.verifyPlanningProgress` con una selección explícita del baseline v2 vigente, política revisada e inputs/productores permitidos. [Contrato y flujo completo](PLANNING-PROGRESS-ORCHESTRATION.md). Esta API no se dispara sola después de runAgent/orchestrateUntil; la conexión automática con fases y lectores operativos sigue pendiente.
 
 ## Persistencia y consulta del historial
 
@@ -84,6 +91,8 @@ PlanProgressStore.record recibe ticketKey, changeName, plan, una VerificationSes
 Antes del primer await captura los identificadores, previousRecordId y la referencia de sesión, y copia plan, reports e inProgress. Cambiar el objeto del llamador durante una operación pendiente no cambia el scope, la sesión comprobada, la evidencia ni la revisión anterior de esa operación. La sesión conserva sus controles vivos de vigencia; no se clonan ni recuperan sus recibos.
 
 Cada evaluación se guarda en `.openspec/runtime/tickets/<ticket>/changes/<change>/planning/progress/<uuid>.json` con plan, progreso, timestamps y previous_record_id. Usa escritura temporal, sync y publicación mediante hard link sin reemplazar destinos. El directorio exige soporte de hard links; si falta, falla sin hacer fallback a sobrescritura. Los registros previos nunca se modifican por esta API. Esto es inmutabilidad de la operación, no un bloqueo contra modificaciones externas del filesystem.
+
+La API coordinada agrega planning_run_id para trazar el run seleccionado; list/show lo exponen cuando está presente. El campo es opcional para conservar lectura de registros anteriores y de la API básica. No otorga confianza por sí mismo.
 
 El resultado de escritura contiene record_id, path, classification=recorded_unverified y cleanup_pending. Si la publicación tuvo éxito pero no se pudo eliminar el temporal, retorna el identificador publicado con cleanup_pending=true; el host puede gestionar la limpieza de `path + '.tmp'` sin repetir la evaluación por ese motivo. Normalmente cleanup_pending=false. Un fallo anterior a publicar conserva su error original aunque también falle la limpieza; el listado ignora temporales. No se implementa un recolector automático de temporales.
 
@@ -100,22 +109,24 @@ osj agent progress show AI-7 progress-history UUID_DEL_REGISTRO
 
 La CLI devuelve JSON, no requiere sesión Jira ni invoca backends. No ofrece register/import/approve: la escritura corresponde al host con sesión viva. El comando falla con exit code 1 ante rutas/identidades inválidas. El historial vacío devuelve una lista vacía sin crear directorios.
 
-La emisión automática de estos registros por el orquestador y su presentación en los cinco consumidores siguen pendientes. Los nuevos comandos permiten consultar registros que el host haya escrito mediante la API; no generan historial de ejecuciones legacy por inferencia.
+La emisión coordinada está disponible mediante la API explícita del orquestador. Dispararla automáticamente en las fases y presentar/consumir el progreso en los agentes operativos sigue pendiente. Los comandos permiten consultar registros escritos por cualquiera de las APIs del host; no generan historial de ejecuciones legacy por inferencia.
 
 ## Evidencia y siguiente paso
 
-La verificación local en macOS aprobó **486 tests**: 426 runtime/configuración, 31 archive/cierre y 29 del colector. Incluye 58 regresiones del núcleo y 30 de persistencia/CLI (16 iniciales y 14 de corrección). Build, lint del módulo de implementación modificado, harnesses mock, validación estricta y coherencia Mermaid/UML/BPMN aprobados. No se ejecutaron modelos reales.
+La verificación local en macOS aprobó **596 tests**: 536 runtime/configuración, 31 archive/cierre y 29 del colector. Incluye 58 regresiones del núcleo, 30 de persistencia/CLI, 52 de coordinación, 31 de perfiles por fase y 27 de consumidores. Build, lint de los módulos de implementación modificados, harnesses mock, validación estricta y coherencia Mermaid/UML/BPMN aprobados. No se ejecutaron modelos reales.
 
-- [Reporte completo](evidence/aic-02-3.5/macos-2026-11-20-persistence-corrected/verification.json).
-- [Resultados individuales](evidence/aic-02-3.5/macos-2026-11-20-persistence-corrected/tests.json).
-- [Fuentes y hashes](evidence/aic-02-3.5/macos-2026-11-20-persistence-corrected/source-inputs.json).
+- [Reporte completo](evidence/aic-02-3.6/macos-2026-12-01-consumers-corrected/verification.json).
+- [Resultados individuales](evidence/aic-02-3.6/macos-2026-12-01-consumers-corrected/tests.json).
+- [Fuentes y hashes](evidence/aic-02-3.6/macos-2026-12-01-consumers-corrected/source-inputs.json).
 
 La evidencia conserva task=AIC-01/2.7 porque usa el colector común de regresión; incluye el nuevo módulo y sus tests en la huella y resultados. No acredita cierre de ninguna tarea adicional. Linux/Windows y el Node 20 de CI no fueron ejecutados.
 
-Siguiente bloque: conectar la emisión automática de registros y la lectura de progreso en Orchestrator, Implementation, Critic, Validation y Delivery (3.5 restante y 3.6), con pruebas de compatibilidad 3.7. La activación sigue dependiendo de evaluación real, revisión de promoción y verificación de plataformas. Estado del backlog: **10/41**; 3.5 parcial, 2.7 abierta.
+Siguiente bloque: concretar los perfiles y manifiestos de cada consumidor sobre el contrato de fases implementado, conectar las entradas duales de Implementation, Critic, Validation y Delivery desde Orchestrator y su consumo de evidencia viva y resolver vigencia entre fases antes de conectar disparadores automáticos (3.5 restante y 3.6), con pruebas de compatibilidad 3.7. La activación sigue dependiendo de evaluación real, revisión de promoción y verificación de plataformas. Estado del backlog: **10/41**; 3.5 y 3.6 parciales, 2.7 abierta.
 
 ## Cierre de auditoría
 
 A35-01–A35-04 corregidos y verificados localmente el 2026-11-20. [Hallazgos originales y evidencia de cierre](AIC-02-TASK-3.5-AUDIT.md). La tarea 3.5 sigue parcial por la integración operativa pendiente, no por estos hallazgos.
 
 Los tres hallazgos posteriores de persistencia/CLI A35-P01–A35-P03 también están corregidos y verificados localmente: captura de identidad antes de esperas, rechazo de FIFO sin bloqueo y resultado de publicación separado de la limpieza. [Auditoría, reproducciones originales y cierre](AIC-02-TASK-3.5-PERSISTENCE-AUDIT.md). Continúa pendiente la integración operativa.
+
+A36-01–A36-03 de la integración del orquestador también están corregidos: sesión del workspace explícito, comparación física de rutas y validación compartida de identidad AI. 19 regresiones adicionales. [Cierre y evidencia](AIC-02-TASK-3.6-ORCHESTRATION-AUDIT.md).

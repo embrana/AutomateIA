@@ -1,0 +1,69 @@
+
+ RUN  v3.2.4 /Users/pm-ebrana/Documents/Replace/OpenSpec
+
+ ✓ test/core/runtime/agent-orchestrator.test.ts (12 tests) 1821ms
+   ✓ AgentOrchestrator > applies backend workspace actions locally and runs focused tests  302ms
+ ✓ test/core/runtime/planning-ai-runtime.test.ts (32 tests) 2613ms
+ ✓ test/core/runtime/ai-promotion-service.test.ts (18 tests) 4349ms
+   ✓ Persistent promotion gate in the shared service > uses a stored decision by default and records the authorization evidence  313ms
+   ✓ Persistent promotion gate in the shared service > preserves an explicitly authorized fallback after a provider failure  416ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after revoke during invocation  370ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after change_evidence during invocation  350ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after change_decision during invocation  426ms
+   ✓ Persistent promotion gate in the shared service > refuses output and fallback after error_after_revoke during invocation  382ms
+ ✓ test/core/runtime/plan-progress-store.test.ts (30 tests) 2144ms
+   ✓ Persisted plan progress remains historical and scoped > exposes list/show through a native CLI with no write or activation command  1069ms
+ ✓ test/core/runtime/ai-planning-evaluation.test.ts (5 tests) 2209ms
+   ✓ offline Planning evaluation > runs the real Planning shadow integration and persists v2 diagnostics for 36 mock invocations  869ms
+   ✓ offline Planning evaluation > verifies 12 frozen baselines and evaluates only 8 calibration fixtures, three times each  425ms
+   ✓ offline Planning evaluation > includes reserved mock repetitions only when explicitly requested  548ms
+   ✓ offline Planning evaluation > records failed repetitions without hiding them or selecting invalid output  351ms
+ ✓ test/core/runtime/ai-promotion.test.ts (54 tests) 5741ms
+   ✓ Persistent AI promotions > registers and verifies immutable evidence without activating a mode  351ms
+   ✓ Persistent AI promotions > requires measurable matching cost for a monetary cap  425ms
+ ✓ test/core/runtime/ai-promotion-process.test.ts (2 tests) 1624ms
+   ✓ Promotion CLI in a native process with spaced Unicode paths > registers, verifies and revokes using native argv and filesystem paths  1364ms
+ ✓ test/core/runtime/ai-promotion-cli.test.ts (4 tests) 284ms
+ ✓ test/scripts/agent-ai-verification.test.ts (29 tests) 1018ms
+   ✓ Native AI verification evidence > bounds timeout with inherited output, cleans the child tree and persists failure  755ms
+ ✓ test/core/runtime/agent-ai-service.test.ts (46 tests) 1479ms
+ ✓ test/core/runtime/orchestrate-live-feedback.test.ts (3 tests) 264ms
+ ✓ test/core/runtime/plan-progress.test.ts (58 tests) 567ms
+ ✓ test/core/archive.test.ts (25 tests) 152ms
+ ✓ test/core/runtime/session-manager.test.ts (7 tests) 121ms
+ ✓ test/core/runtime/workspace-action-executor.test.ts (3 tests) 98ms
+ ✓ test/core/runtime/ai-context.test.ts (16 tests) 67ms
+ ✓ test/core/runtime/agent-backends.test.ts (9 tests) 63ms
+ ✓ test/core/runtime/explain.test.ts (8 tests) 79ms
+ ✓ test/core/runtime/status.test.ts (2 tests) 38ms
+stdout | test/core/runtime/operations-monitoring.test.ts > OperationsMonitoringService > builds a static site bundle with embedded monitoring data
+Operations monitoring site written to /private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/openspec-ops-monitoring-43Q5Rb/monitoring-site
+Open /private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/openspec-ops-monitoring-43Q5Rb/monitoring-site/index.html or serve the directory as a static site.
+
+ ✓ test/core/runtime/operations-monitoring.test.ts (3 tests) 38ms
+ ✓ test/core/runtime/ai-artifacts.test.ts (9 tests) 62ms
+ ✓ test/core/runtime/approval-manager.test.ts (2 tests) 21ms
+ ✓ test/core/global-config.test.ts (23 tests) 30ms
+ ✓ test/core/runtime/ai-contracts.test.ts (44 tests) 27ms
+ ✓ test/core/runtime/openai-promotion-headers.test.ts (5 tests) 25ms
+ ✓ test/core/runtime/ai-api-cancellation.test.ts (1 test) 17ms
+ ✓ test/core/runtime/phase-verification.test.ts (29 tests) 25ms
+ ✓ test/cli/archive-routing.test.ts (4 tests) 7ms
+ ✓ test/core/runtime/command-agent-backend.test.ts (1 test) 12ms
+ ✓ test/core/runtime/ai-cost.test.ts (7 tests) 6ms
+ ✓ test/core/runtime/planning-ai-contract.test.ts (15 tests) 9ms
+ ✓ test/core/runtime/orchestrate-summary.test.ts (4 tests) 4ms
+ ✓ test/core/runtime/state-engine.test.ts (3 tests) 3ms
+ ✓ test/core/timer-archive-comment.test.ts (2 tests) 2ms
+ ✓ test/core/runtime/planning-progress-coordinator.test.ts (51 tests) 5313ms
+   ✓ Host verification coordinated by AgentOrchestrator > runs only phase-assigned tools and never merges previous phase approvals  340ms
+   ✓ Host verification coordinated by AgentOrchestrator > runs real document validation and a local command through phase tool bindings  306ms
+   ✓ Host verification coordinated by AgentOrchestrator > executes authorized checks, persists a run-bound record and preserves operational artifacts  391ms
+   ✓ Host verification coordinated by AgentOrchestrator > does not recover approvals from a previous record when checks are omitted  314ms
+
+ Test Files  35 passed (35)
+      Tests  566 passed (566)
+   Start at  18:34:34
+   Duration  10.40s (transform 855ms, setup 0ms, collect 3.40s, tests 30.33s, environment 5ms, prepare 1.89s)
+
+JSON report written to /private/tmp/openspec-phase-verification-20261122/tests.json

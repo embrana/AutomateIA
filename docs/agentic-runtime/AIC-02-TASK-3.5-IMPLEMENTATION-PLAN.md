@@ -2,6 +2,8 @@
 
 Inicio: 2026-11-20. Preparación técnica independiente de la evaluación de un modelo real; no cierra AIC-01/2.7 ni habilita Planning assisted.
 
+Estado vigente al 2026-11-22: núcleo, persistencia/CLI, API explícita de verificación del orquestador y contrato/compilador de perfiles por fase implementados. La selección explícita de revisión activa ya está resuelta. Siguen pendientes los disparadores automáticos de fase y los consumidores operativos v2; 3.5/3.6 parciales, backlog 10/41. Las entregas siguientes conservan la cronología y los resultados de cada etapa.
+
 ## Alcance de esta entrega
 
 1. Definir VerificationReport v1 y PlanProgress v2 con identidad de plan, revisión, digest semántico, snapshot y paso.
@@ -21,11 +23,11 @@ El snapshot usa un manifiesto explícito configurado por el host y hashes de sus
 
 El núcleo, los adaptadores mínimos y la persistencia/consulta CLI están implementados. 3.5 se conserva parcial hasta conectar emisión automática y lectura operativa del progreso con los consumidores de 3.6. El flujo actual sigue usando planes v1 y Planning deterministic/shadow. No se modifican gates de archive, decisiones de promoción ni configuración de agentes.
 
-## Entrega verificada
+## Entrega inicial verificada — 2026-11-20
 
 Núcleo y adaptadores mínimos implementados el 2026-11-20. Se agregaron 32 regresiones; verificación completa: 430 tests, build, lint de los módulos nuevos, harnesses mock, specs y mapas aprobados. Recibos/logs se vinculan al plan y los intentos nuevos invalidan el aprobado anterior. El progreso se invalida conservadoramente en su totalidad ante cambios de identidad/snapshot. [Contratos, operación y evidencia](PLAN-PROGRESS-VERIFICATION.md).
 
-Pendiente: persistencia/lectura operativa por los consumidores (3.5 restante), migración de los cinco consumidores (3.6), regresión integral 3.7 y gate 3.8. No se marca 3.5 completa por esta entrega aislada; 10/41 se conserva.
+Pendientes en esa entrega inicial: persistencia/lectura operativa por los consumidores (3.5 restante), migración de los cinco consumidores (3.6), regresión integral 3.7 y gate 3.8. La persistencia histórica se resolvió en la entrega siguiente; el consumo operativo continúa pendiente. No se marcó 3.5 completa por esta entrega aislada; 10/41 se conservó.
 
 Corrección de auditoría 2026-11-20: A35-01–A35-04 cerrados con revalidación final de evidencia, VerificationPolicy v1 obligatoria, IDs canónicos y límite del log sanitizado. 26 regresiones adicionales; 456 tests aprobados. [Cierre](AIC-02-TASK-3.5-AUDIT.md). El alcance de integración pendiente y el estado 10/41 se conservan.
 
@@ -33,6 +35,30 @@ Corrección de auditoría 2026-11-20: A35-01–A35-04 cerrados con revalidación
 
 PlanProgressStore implementado con publicación inmutable, evaluación viva obligatoria, identidad de workspace/ticket/change/plan, previous_record_id y consultas históricas siempre unverified. Comandos `osj agent progress list/show` disponibles. 16 pruebas nuevas, 472 locales aprobadas; build, lint, harnesses, specs y mapas aprobados. [Operación y evidencia](PLAN-PROGRESS-VERIFICATION.md).
 
-Pendiente para la siguiente iteración: orquestador como productor automático de registros, selección explícita de revisión activa y lectores en Implementation/Critic/Validation/Delivery. Mantener controles de procedencia al reiniciar; no convertir historial en autorización. 3.5 parcial, 3.6 pendiente y backlog 10/41.
+Pendientes al cerrar esta etapa del 2026-11-20: orquestador como productor automático de registros, selección explícita de revisión activa y lectores en Implementation/Critic/Validation/Delivery. La entrega del 2026-11-21 resolvió la selección explícita y la persistencia coordinada mediante la API del host; siguen pendientes los disparadores automáticos de fase y los lectores operativos. El estado de entonces era 3.5 parcial y 3.6 pendiente; el vigente es 3.5/3.6 parciales, con backlog 10/41. Se mantienen los controles de procedencia al reiniciar; el historial no otorga autorización.
 
-Corrección posterior de persistencia (2026-11-20): A35-P01–A35-P03 cerrados con captura de parámetros antes de esperas, rechazo no bloqueante de FIFO y cleanup_pending separado del resultado de publicación. 14 regresiones nuevas; 486 tests locales aprobados. [Cierre y evidencia](AIC-02-TASK-3.5-PERSISTENCE-AUDIT.md). La siguiente entrega continúa siendo la integración automática; 3.5 parcial y 10/41.
+Corrección posterior de persistencia (2026-11-20): A35-P01–A35-P03 cerrados con captura de parámetros antes de esperas, rechazo no bloqueante de FIFO y cleanup_pending separado del resultado de publicación. 14 regresiones nuevas; 486 tests locales aprobados. [Cierre y evidencia](AIC-02-TASK-3.5-PERSISTENCE-AUDIT.md). En esa etapa se proyectaba la integración automática; el primer avance fue la API explícita descrita abajo. Los disparadores automáticos siguen pendientes.
+
+## Integración explícita con el orquestador — 2026-11-21
+
+Implementado `AgentOrchestrator.verifyPlanningProgress`: selección explícita de ticket/change/run y plan/revisión/digest, comprobación de baseline/fuentes, sesión nueva, ejecución de productores autorizados y persistencia automática dentro de la llamada. planning_run_id queda en el historial; candidatos shadow y registros previos no son autoridad. 28 regresiones nuevas, 514 locales aprobadas. [Contrato funcional, arquitectura y evidencia](PLANNING-PROGRESS-ORCHESTRATION.md).
+
+La API no se dispara automáticamente por runAgent/orchestrateUntil. Siguiente bloque organizado:
+
+1. Contrato, compilador de políticas/manifiestos por fase y adaptación a herramientas existentes entregados el 2026-11-22. Falta definir los perfiles concretos de los consumidores; no se generan por inferencia desde el plan.
+2. Entradas duales explícitas implementadas en los cuatro agentes posteriores a Planning (2026-12-01). Falta conectarlas a la selección vigente de Orchestrator y al consumo de progreso/evidencia, preservando compatibilidad legacy.
+3. Conectar puntos de verificación automáticos y aplicar controles de vigencia antes de decisiones operativas.
+4. Probar reinicios, replanificaciones y ausencia/alteración de evidencia; verificar plataformas (3.7).
+5. Evaluar el modelo y resolver el gate 3.8 antes de activar assisted.
+
+3.5 y 3.6 quedan parciales; 2.7 sigue abierta y backlog 10/41. No se marca compatibilidad operativa completa por esta API preparatoria.
+
+Corrección de integración (2026-11-21): A36-01–A36-03 cerrados; sesión leída desde el workspace explícito, raíces canónicas y comprobaciones compartidas de identidad request/metadatos. 19 regresiones nuevas, 533 tests locales aprobados. [Auditoría y evidencia](AIC-02-TASK-3.6-ORCHESTRATION-AUDIT.md). La conexión automática y migración operativa permanecen como siguiente bloque; 3.5/3.6 parciales, 10/41.
+
+Entrega por fases (2026-11-22): PhaseVerificationProfile v1 y `AgentOrchestrator.verifyPlanningPhase` implementados. Cobertura exacta de checks, manifiestos explícitos y herramientas contrastadas antes de ejecutar la fase seleccionada; sin heredar aprobados entre sesiones. 33 regresiones nuevas y 566 tests locales aprobados. [Contrato y evidencia](PHASE-VERIFICATION.md). Perfiles concretos por consumidor, entradas operativas v2 y disparadores automáticos pendientes; 3.5/3.6 parciales, backlog 10/41.
+
+Corrección de herramientas por fase (2026-11-22): captura explícita de run y vinculación al receptor original para conservar métodos de clase y estado privado; tres regresiones adicionales, 569 tests locales aprobados. [Cierre y límites](PHASE-VERIFICATION.md#corrección-de-métodos-del-host--2026-11-22). Sin cierre de tareas: 3.5/3.6 parciales y backlog 10/41.
+
+Entrega inicial de consumidores (2026-12-01, anterior a la corrección A36-C01/A36-C02): entradas duales v1/v2 explícitas en Implementation, Critic, Validation y Delivery; identidad semántica común y rechazo de reportes incompatibles antes de ejecutar. V2 permanece unverified y bloquea archive incluso ante checkboxes completos o claims de éxito. 19 regresiones nuevas; **588 tests locales aprobados** (528 runtime/configuración, 31 archive/cierre y 29 del colector), build, lint, harnesses mock, specs y mapas. El flujo automático sigue usando v1; selección/entrada desde Orchestrator, evidencia viva y vigencia entre fases pendientes. 3.5/3.6 parciales, 3.7 y 2.7 abiertas; backlog **10/41**. [Contrato, flujo y siguiente bloque](CONSUMER-PLAN-V2.md).
+
+Corrección de consumidores (2026-12-01): A36-C01/A36-C02 cerrados; copia propia de la entrada antes de validar y esperar, y hints v1 explícitos en los prompts v2 de Implementation/Critic. Ocho regresiones nuevas, 27 de consumidores y **596 tests locales aprobados** (536 runtime/configuración, 31 archive/cierre y 29 del colector). Build, lint, harnesses mock, specs y mapas aprobados. Integración automática/evidencia viva pendientes; 3.5/3.6 parciales y backlog 10/41. [Cierre de auditoría](AIC-02-TASK-3.6-CONSUMER-AUDIT.md).

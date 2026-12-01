@@ -1,3 +1,4 @@
+import { prepareConsumerPlan, consumerPlanVerification, assertConsumerReportPlan, type ConsumerPlanInput, type ConsumerPlanVerification } from '../../core/runtime/planning/ConsumerPlan.js';
 import type {
   Agent,
   AgentContext,
@@ -17,13 +18,13 @@ export interface CriticFinding {
   message: string;
 }
 
-export interface CriticAgentInput {
+export interface CriticAgentInput extends ConsumerPlanInput {
   normalized_context: NormalizedContext;
-  execution_plan: ExecutionPlan;
   implementation_report: ImplementationAgentOutput;
 }
 
 export interface CriticAgentOutput {
+  plan_verification?: ConsumerPlanVerification;
   review_result: 'APPROVED' | 'CHANGES_REQUESTED';
   findings: CriticFinding[];
   backend_invocation: CriticBackendInvocation;
@@ -202,7 +203,7 @@ function buildDeterministicFindings(input: CriticAgentInput): CriticFinding[] {
     });
   }
 
-  if (input.execution_plan.test_strategy.length > 0 && input.implementation_report.tests_added.length === 0) {
+  if (!input.execution_plan_v2 && input.execution_plan.test_strategy.length > 0 && input.implementation_report.tests_added.length === 0) {
     findings.push({
       severity: 'medium',
       type: 'missing_test_coverage',
@@ -236,6 +237,8 @@ export class CriticAgent implements Agent<CriticAgentInput, CriticAgentOutput> {
     input: CriticAgentInput,
     context: AgentContext
   ): Promise<AgentResultEnvelope<CriticAgentOutput>> {
+    input = prepareConsumerPlan(input);
+    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report);
     const deterministicFindings = buildDeterministicFindings(input);
     const backendInvocation = await this.invokeConfiguredBackend(input, context);
     const backendFindings = parseBackendFindings(backendInvocation.structured_output?.findings);
@@ -261,6 +264,7 @@ export class CriticAgent implements Agent<CriticAgentInput, CriticAgentOutput> {
       agent_name: this.name,
       status: 'SUCCEEDED',
       output: {
+        ...(input.execution_plan_v2 ? { plan_verification: consumerPlanVerification(input.execution_plan_v2) } : {}),
         review_result: reviewResult,
         findings,
         backend_invocation: backendInvocation,
@@ -296,6 +300,7 @@ export class CriticAgent implements Agent<CriticAgentInput, CriticAgentOutput> {
       'Each finding must include severity, type, optional file, and message.',
       'Use CHANGES_REQUESTED only when there is a concrete issue that should send the loop back to implementation.',
       'Prefer concise findings tied to evidence in the implementation report or plan.',
+      ...(input.execution_plan_v2 ? ['An APPROVED review does not verify v2 completion checks or authorize archive; live host evidence is required.'] : []),
     ].join(' ');
 
     const taskPrompt = [
@@ -307,7 +312,13 @@ export class CriticAgent implements Agent<CriticAgentInput, CriticAgentOutput> {
       stringifyJson(summarizeNormalizedContext(input.normalized_context)),
       '',
       '# Execution Plan Summary',
-      stringifyJson(summarizeExecutionPlan(input.execution_plan)),
+      stringifyJson(input.execution_plan_v2 ?? summarizeExecutionPlan(input.execution_plan)),
+      ...(input.execution_plan_v2 ? [
+        '',
+        '# Operational Hints (legacy)',
+        stringifyJson({ files_likely_affected: input.execution_plan.files_likely_affected,
+          test_strategy: input.execution_plan.test_strategy }),
+      ] : []),
       '',
       '# Implementation Report Summary',
       stringifyJson(summarizeImplementationReport(input.implementation_report)),

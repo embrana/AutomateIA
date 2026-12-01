@@ -101,6 +101,19 @@ export const AiInvocationMetadataV2Schema = AiInvocationMetadataV1Schema.extend(
 /** Historical records have no execution mode; never infer one when reading v1. */
 export const AiInvocationMetadataSchema = z.discriminatedUnion('schema_version', [AiInvocationMetadataV1Schema, AiInvocationMetadataV2Schema]);
 export type AiInvocationMetadata = z.infer<typeof AiInvocationMetadataSchema>;
+
+function invocationIdentityIssues(metadata: AiInvocationMetadata): string[] {
+  if (metadata.schema_version !== '2' || !metadata.request) return [];
+  const request = metadata.request;
+  return (['agent_name', 'run_id', 'backend_name', 'model', 'prompt_version', 'output_schema_version', 'context_snapshot_id'] as const)
+    .filter(key => request[key] !== metadata[key])
+    .map(key => 'Request/result identity mismatch: ' + key);
+}
+
+/** Cross-field identity for metadata readers; does not invent outputs or a manual handoff. */
+export const AiInvocationIdentitySchema = AiInvocationMetadataSchema.superRefine((metadata, ctx) => {
+  for (const message of invocationIdentityIssues(metadata)) ctx.addIssue({ code: 'custom', message });
+});
 export const AiManualHandoffSchema = z.strictObject({
   schema_version: z.literal('1'), run_id: z.string().min(1),
   prompt_version: z.string().min(1), output_schema_version: z.string().min(1),
@@ -150,9 +163,7 @@ export function createAiResultSchema<T>(outputSchema: z.ZodType<T>, options: { a
       if (outcome !== 'rejected' || result.phase !== 'preflight' || result.attempts !== 0) fail('Missing request is only valid for preflight rejection');
       return;
     }
-    for (const key of ['agent_name', 'run_id', 'backend_name', 'model', 'prompt_version', 'output_schema_version', 'context_snapshot_id'] as const) {
-      if (request[key] !== result[key]) fail('Request/result identity mismatch: ' + key);
-    }
+    for (const message of invocationIdentityIssues(result)) fail(message);
     if (result.promotion && (!result.promotion.verified && source !== null)) fail('Unverified promotion cannot select an output');
     const mode = request.execution_mode;
     if (mode === 'deterministic' && (result.attempts !== 0 || !['not_invoked', 'failed', 'timed_out', 'budget_exceeded', 'rejected', 'cancelled'].includes(outcome))) fail('Deterministic mode cannot invoke');

@@ -477,7 +477,7 @@ See the full terminal reference in [CLI](docs/cli.md) and the full walkthrough i
 
 ## Documentación del runtime agéntico
 
-Estado documentado: **2026-11-20**. Esta sección reúne el flujo de desarrollo, los diez agentes, sus conexiones a IA, los contratos, los controles y los diagramas del código implementado. El objetivo de la iniciativa AIC es conectar progresivamente todos los agentes a una capa común de IA; hoy conviven cuatro integraciones legacy y el piloto Planning opt-in.
+Estado documentado: **2026-12-01**. Esta sección reúne el flujo de desarrollo, los diez agentes, sus conexiones a IA, los contratos, los controles y los diagramas del código implementado. El objetivo de la iniciativa AIC es conectar progresivamente todos los agentes a una capa común de IA; hoy conviven cuatro integraciones legacy y el piloto Planning opt-in.
 
 ### Índice de documentación
 
@@ -498,6 +498,7 @@ Estado documentado: **2026-11-20**. Esta sección reúne el flujo de desarrollo,
 15. [Backlog, prioridades y pendientes](#runtime-backlog)
 16. [Mapas editables y mantenimiento documental](#runtime-mantenimiento)
 17. [Progreso por paso y verificaciones](#runtime-progreso)
+18. [Entrada dual de consumidores v1/v2](#runtime-consumidores-v2)
 
 <a id="runtime-alcance"></a>
 
@@ -768,7 +769,7 @@ classDiagram
 | `shadow` | Compara candidato IA con baseline; persiste diagnóstico aislado | Baseline legacy |
 | `assisted` | Rechazado con `mode_not_ready` | No se habilita plan nuevo |
 
-El candidato `ExecutionPlan v2` contiene criterios/pasos con ids, dependencias, referencias de tareas, checks, evidencia, destinos justificados, riesgos y preguntas. Se comprueban ciclos, referencias y cobertura. Hoy es diagnóstico: los consumidores todavía usan P1/P2/P3 del plan legacy.
+El candidato `ExecutionPlan v2` contiene criterios/pasos con ids, dependencias, referencias de tareas, checks, evidencia, destinos justificados, riesgos y preguntas. Se comprueban ciclos, referencias y cobertura. El candidato sigue siendo diagnóstico: el flujo automático entrega el baseline legacy. Los cuatro consumidores admiten además una [entrada v2 explícita](docs/agentic-runtime/CONSUMER-PLAN-V2.md), con identidad compartida y cierre bloqueado hasta integrar evidencia viva.
 
 Este flowchart Mermaid representa el proceso del [BPMN 2.0 editable](docs/agentic-runtime/runtime-implemented.bpmn); Mermaid no genera BPMN nativo. El modelo BPMN es descriptivo (`isExecutable=false`), con dos procesos y coordenadas de diagramación.
 
@@ -1004,7 +1005,7 @@ osj orchestrate --until delivery
 
 ### 14. Pruebas y evidencia de coherencia
 
-Validación local de referencia (2026-11-20): **486 tests aprobados** (426 runtime/configuración, 31 archive/cierre y 29 del colector de evidencia), build TypeScript, lint de módulos modificados y validación estricta del change. El harness integrado verificó 12 baselines y 36 candidatos mock, sin llamadas a modelos reales ni promoción. La matriz CI para macOS/Linux/Windows usa un comando común y conserva reportes por plataforma. [Evidencia actual de 486 pruebas](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md) y [pendientes de plataforma de 2.7](docs/agentic-runtime/AIC-01-TASK-2.7-VERIFICATION.md): Linux/Windows siguen sin ejecución acreditada.
+Validación local de referencia (2026-12-01): **596 tests aprobados** (536 runtime/configuración, 31 archive/cierre y 29 del colector de evidencia), build TypeScript, lint de módulos modificados y validación estricta del change. El harness integrado verificó 12 baselines y 36 candidatos mock, sin llamadas a modelos reales ni promoción. La matriz CI para macOS/Linux/Windows usa un comando común y conserva reportes por plataforma. [Evidencia actual de 596 pruebas](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md) y [pendientes de plataforma de 2.7](docs/agentic-runtime/AIC-01-TASK-2.7-VERIFICATION.md): Linux/Windows siguen sin ejecución acreditada.
 
 | Corrección de auditoría | Evidencia |
 | --- | --- |
@@ -1079,7 +1080,7 @@ El check verifica XML, unicidad de IDs, referencias, ramas, accesibilidad, camin
 
 ### 17. Progreso por paso y verificaciones (AIC-02 / 3.5)
 
-[Plan estructurado](docs/agentic-runtime/AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md) · [Contratos, estados, procedencia y evidencia](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md). Núcleo aislado entregado: progreso v2 por ids, VerificationReport v1, adaptadores de herramientas existentes, invalidación y lectura legacy_unverified. La integración operativa con consumidores sigue pendiente; Planning conserva deterministic/shadow. Historial inmutable y CLI `osj agent progress list/show` disponibles, siempre como evidencia histórica sin confianza vigente. 58 pruebas del núcleo y 30 de persistencia/CLI, 486 aprobadas en total; backlog 10/41.
+[Plan estructurado](docs/agentic-runtime/AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md) · [Contratos, estados, procedencia y evidencia](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md). Núcleo aislado entregado: progreso v2 por ids, VerificationReport v1, adaptadores de herramientas existentes, invalidación y lectura legacy_unverified. La integración operativa con consumidores sigue pendiente; Planning conserva deterministic/shadow. Historial inmutable y CLI `osj agent progress list/show` disponibles, siempre como evidencia histórica sin confianza vigente. 58 pruebas del núcleo, 30 de persistencia/CLI, 52 de coordinación, 31 de perfiles por fase y 27 de consumidores, 596 aprobadas en total; backlog 10/41. La API explícita `AgentOrchestrator.verifyPlanningProgress` selecciona el baseline v2 vigente, ejecuta checks del host y persiste historial ligado al run. [Contrato y flujo de verificación](docs/agentic-runtime/PLANNING-PROGRESS-ORCHESTRATION.md). La API `verifyPlanningPhase` compila perfiles del host con asignaciones explícitas de fase/check/herramienta e inputs. [Políticas por fase](docs/agentic-runtime/PHASE-VERIFICATION.md). Perfiles concretos por consumidor, conexión automática con fases y migración operativa pendientes.
 
 ## Docs
 
@@ -1177,3 +1178,13 @@ See [MAINTAINERS.md](MAINTAINERS.md) for the list of core maintainers and adviso
 ## License
 
 MIT
+
+<a id="runtime-consumidores-v2"></a>
+
+### 18. Entrada dual de consumidores v1/v2
+
+Entrega de consumidores (2026-12-01): entradas duales v1/v2 explícitas en Implementation, Critic, Validation y Delivery; identidad semántica común y rechazo de reportes incompatibles antes de ejecutar. V2 permanece unverified y bloquea archive incluso ante checkboxes completos o claims de éxito. 27 regresiones de consumidores (19 iniciales y ocho de auditoría); **596 tests locales aprobados** (536 runtime/configuración, 31 archive/cierre y 29 del colector), build, lint, harnesses mock, specs y mapas. El flujo automático sigue usando v1; selección/entrada desde Orchestrator, evidencia viva y vigencia entre fases pendientes. 3.5/3.6 parciales, 3.7 y 2.7 abiertas; backlog **10/41**.
+
+[Contrato completo, matriz por agente, flujo Mermaid y próximos pasos](docs/agentic-runtime/CONSUMER-PLAN-V2.md). La marca `plan_verification` vincula el contenido del plan y declara únicamente `unverified`: no es evidencia viva ni autorización de cierre. Los mapas UML/BPMN del flujo automático conservan sus transiciones v1.
+
+A36-C01/A36-C02 corregidos: entradas capturadas antes de validar y esperar; estrategia de tests y archivos conservados en ambos prompts v2. [Auditoría y evidencia de cierre](docs/agentic-runtime/AIC-02-TASK-3.6-CONSUMER-AUDIT.md).

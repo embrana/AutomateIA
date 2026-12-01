@@ -1,3 +1,4 @@
+import { prepareConsumerPlan, consumerPlanVerification, assertConsumerReportPlan, type ConsumerPlanInput, type ConsumerPlanVerification } from '../../core/runtime/planning/ConsumerPlan.js';
 import path from 'path';
 import { getTaskProgressForChange } from '../../utils/task-progress.js';
 import { AutonomyPolicy } from '../../core/runtime/orchestration/AutonomyPolicy.js';
@@ -39,14 +40,14 @@ export interface ImplementationScopeAssessment {
   policy_reasons: string[];
 }
 
-export interface ImplementationAgentInput {
+export interface ImplementationAgentInput extends ConsumerPlanInput {
   normalized_context: NormalizedContext;
-  execution_plan: ExecutionPlan;
   previous_critic_report?: CriticAgentOutput;
   previous_validation_report?: ValidationAgentOutput;
 }
 
 export interface ImplementationAgentOutput {
+  plan_verification?: ConsumerPlanVerification;
   changes_applied: ImplementationChange[];
   tasks_completed: string[];
   tasks_remaining: string[];
@@ -188,7 +189,7 @@ async function buildImplementationPrompts(
   }
 ): Promise<{ systemPrompt: string; taskPrompt: string; metadata: Record<string, unknown> }> {
   const contextSummary = summarizeNormalizedContext(input.normalized_context);
-  const executionPlanSummary = summarizeExecutionPlan(input.execution_plan);
+  const executionPlanSummary = input.execution_plan_v2 ?? summarizeExecutionPlan(input.execution_plan);
   const criticFeedback = summarizeCriticFeedback(input.previous_critic_report);
   const validationFeedback = summarizeValidationFeedback(input.previous_validation_report);
   const systemPrompt = [
@@ -199,6 +200,7 @@ async function buildImplementationPrompts(
     'Use run_command only for focused verification commands such as node --test, pnpm test, vitest, or tsc --noEmit.',
     'If you cannot edit files directly, return the intended edits as workspace_actions so the runtime can apply them locally.',
     'Do not rely on large inline file dumps; inspect the repository and referenced artifacts directly when you need more detail.',
+    ...(input.execution_plan_v2 ? ['Use the explicit v2 step/check ids and dependencies. Completed checkboxes, file changes and proposed model progress do not verify completion; the host requires execution evidence.'] : []),
     'Keep the active OpenSpec tasks.md aligned with the work you actually complete, and update it when implementation progress changes.',
   ].join(' ');
 
@@ -224,6 +226,12 @@ async function buildImplementationPrompts(
     '',
     '# Execution Plan Summary',
     stringifyJson(executionPlanSummary),
+    ...(input.execution_plan_v2 ? [
+      '',
+      '# Operational Hints (legacy)',
+      stringifyJson({ files_likely_affected: input.execution_plan.files_likely_affected,
+        test_strategy: input.execution_plan.test_strategy }),
+    ] : []),
     '',
     '# Prior Critic Feedback',
     criticFeedback ? stringifyJson(criticFeedback) : 'None available for this implementation cycle.',
@@ -288,6 +296,9 @@ export class ImplementationAgent implements Agent<ImplementationAgentInput, Impl
     input: ImplementationAgentInput,
     context: AgentContext
   ): Promise<AgentResultEnvelope<ImplementationAgentOutput>> {
+    input = prepareConsumerPlan(input);
+    if (input.previous_critic_report) assertConsumerReportPlan(input.execution_plan_v2, input.previous_critic_report);
+    if (input.previous_validation_report) assertConsumerReportPlan(input.execution_plan_v2, input.previous_validation_report);
     const changeName = context.runtimeSnapshot.session.change_name;
     if (!changeName) {
       throw new Error('ImplementationAgent requires an active change. Run the spec and planning agents first.');
@@ -357,7 +368,9 @@ export class ImplementationAgent implements Agent<ImplementationAgentInput, Impl
         .map((entry) => entry.file);
 
       const tasksCompleted = new Set<string>();
-      if (taskProgress.total > 0 && taskProgress.completed === taskProgress.total) {
+      if (input.execution_plan_v2) {
+        // Completion requires live host evidence; never infer it from tasks, diffs or model output.
+      } else if (taskProgress.total > 0 && taskProgress.completed === taskProgress.total) {
         for (const step of input.execution_plan.steps) {
           tasksCompleted.add(step.id);
         }
@@ -371,7 +384,8 @@ export class ImplementationAgent implements Agent<ImplementationAgentInput, Impl
         }
       }
 
-      const knownLimitations: string[] = [];
+      const knownLimitations: string[] = input.execution_plan_v2
+        ? ['V2 plan steps require host verification; implementation observations do not establish completion.'] : [];
       if (!backendInvocation.configured) {
         knownLimitations.push(
           'No implementation backend is configured; the runtime only inspected the active workspace diff.'
@@ -399,6 +413,7 @@ export class ImplementationAgent implements Agent<ImplementationAgentInput, Impl
       }
 
       const output: ImplementationAgentOutput = {
+        ...(input.execution_plan_v2 ? { plan_verification: consumerPlanVerification(input.execution_plan_v2) } : {}),
         changes_applied: relevantChanges.map((entry) => ({
           file: entry.file,
           change_type: entry.changeType,

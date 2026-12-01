@@ -16,6 +16,7 @@ const MAX_BYTES = 4 * 1024 * 1024;
 const RecordSchema = z.strictObject({
   schema_version: z.literal('1'), record_id: recordId, previous_record_id: recordId.nullable(),
   workspace_root: z.string().min(1), ticket_key: component, change_name: component,
+  planning_run_id: component.optional(),
   recorded_at: z.iso.datetime(), plan: ExecutionPlanV2Schema, progress: PlanProgressSchema,
 });
 type ProgressRecord = z.infer<typeof RecordSchema>;
@@ -67,10 +68,11 @@ export class PlanProgressStore {
   /** Always evaluate using a live session. Never accept externally supplied progress as verified. */
   async record(options: {
     ticketKey: string; changeName: string; plan: unknown; session: VerificationSession;
-    reports: Readonly<Record<string, unknown>>; inProgress?: readonly string[]; previousRecordId?: string;
+    reports: Readonly<Record<string, unknown>>; inProgress?: readonly string[]; previousRecordId?: string; planningRunId?: string;
   }): Promise<{ record_id: string; path: string; classification: 'recorded_unverified'; cleanup_pending: boolean }> {
     // Capture the whole request before yielding. Never validate one session/scope and use another.
     const { ticketKey, changeName, session, previousRecordId } = options;
+    const planningRunId = options.planningRunId === undefined ? undefined : component.parse(options.planningRunId);
     const directory = this.directory(ticketKey, changeName);
     const plan = parseProgressPlan(options.plan);
     const reports = structuredClone(options.reports);
@@ -82,7 +84,7 @@ export class PlanProgressStore {
     const id = randomUUID();
     const record = RecordSchema.parse({ schema_version: '1', record_id: id,
       previous_record_id: previousRecordId ?? null, workspace_root: await fs.realpath(this.workspaceRoot),
-      ticket_key: ticketKey, change_name: changeName, recorded_at: new Date().toISOString(), plan, progress });
+      ticket_key: ticketKey, change_name: changeName, planning_run_id: planningRunId, recorded_at: new Date().toISOString(), plan, progress });
     // Preserve identity/hash bindings: refuse sensitive content instead of rewriting the stored plan.
     if (JSON.stringify(sanitizeAiDiagnostic(record)) !== JSON.stringify(record)) throw new Error('progress_record_sensitive_data');
     const content = JSON.stringify(record, null, 2) + '\n';
@@ -113,6 +115,7 @@ export class PlanProgressStore {
     const record = await this.readRecord(ticket, change, id);
     return { classification: 'recorded_unverified' as const, requires_reverification: true as const,
       record_id: record.record_id, previous_record_id: record.previous_record_id, recorded_at: record.recorded_at,
+      planning_run_id: record.planning_run_id,
       ticket_key: record.ticket_key, change_name: record.change_name,
       plan_id: record.progress.plan_id, revision: record.progress.revision, plan_sha256: record.progress.plan_sha256,
       policy_sha256: record.progress.policy_sha256, workspace_snapshot_id: record.progress.workspace_snapshot_id,
@@ -132,6 +135,7 @@ export class PlanProgressStore {
       if (!name.endsWith('.json') || !recordId.safeParse(name.slice(0, -5)).success) continue;
       const record = await this.show(ticket, change, name.slice(0, -5));
       entries.push({ record_id: record.record_id, recorded_at: record.recorded_at,
+        planning_run_id: record.planning_run_id,
         previous_record_id: record.previous_record_id, plan_id: record.plan_id, revision: record.revision,
         classification: record.classification, requires_reverification: record.requires_reverification });
     }

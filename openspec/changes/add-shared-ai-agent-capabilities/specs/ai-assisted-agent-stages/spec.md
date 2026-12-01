@@ -128,6 +128,26 @@ Antes de habilitar Planning assisted, el sistema SHALL soportar ExecutionPlan v2
 - **WHEN** el host registra una evaluación v2 y posteriormente la consulta desde almacenamiento o CLI
 - **THEN** conserva un registro inmutable ligado al workspace, ticket, change y plan; presenta recorded_status separado de current_status unverified y exige reverificación antes de consumirlo como evidencia vigente
 
+#### Scenario: Verificación coordinada de una selección explícita de Planning
+- **WHEN** el host solicita verificar progreso con ticket/change/run de Planning, plan/revisión/digest, política y productores autorizados
+- **THEN** el orquestador exige que la selección corresponda al baseline determinista v2 del run vigente y completado, comprueba sus fuentes y plan canónico, ejecuta los checks seleccionados con una sesión nueva y guarda historial vinculado a planning_run_id; nunca adopta el candidato shadow ni modifica gates por el historial
+
+#### Scenario: Selección reemplazada durante la verificación
+- **WHEN** cambia el run vigente, la sesión activa de ticket/change o un archivo de control durante los checks
+- **THEN** la verificación se detiene y no acredita una aprobación para el nuevo contexto; evidencia ya emitida permanece histórica y cualquier registro publicado antes de detectar el cambio sigue sin autoridad para gates
+
+#### Scenario: Perfil revisado de verificación por fase
+- **WHEN** el host solicita verificar una fase mediante un perfil ligado al plan, revisión y digest seleccionados
+- **THEN** el sistema exige cobertura exacta de todos los completion_checks, asignaciones explícitas de fase/paso/check, herramientas compatibles con las identidades declaradas y un manifiesto no vacío por binding; ejecuta únicamente los checks de la fase solicitada después de revalidar el run y baseline vigentes
+
+#### Scenario: Evidencia independiente entre fases
+- **WHEN** el host verifica otra fase y referencia un registro histórico anterior
+- **THEN** crea una sesión nueva, vincula fase y perfil a la identidad de política, conserva trazabilidad histórica y no reutiliza aprobados de la fase anterior; los checks sin evidencia viva y sus dependientes no se consideran verified
+
+#### Scenario: Validación documental separada de tests
+- **WHEN** un perfil asigna un completion_check de tipo test a una herramienta de validación documental
+- **THEN** el sistema rechaza la configuración antes de ejecutar herramientas; ValidationRunner no sustituye la ejecución de pruebas del producto
+
 #### Scenario: Revisión anterior conservada
 - **WHEN** una nueva evaluación referencia un registro previo del mismo ticket y change
 - **THEN** recalcula el progreso con una sesión viva, conserva la referencia anterior y su invalidación sin sobrescribir el historial; no acepta progreso declarado por JSON como un aprobado nuevo
@@ -191,3 +211,40 @@ El sistema SHALL importar reportes locales de herramientas permitidas como Verif
 - **WHEN** una referencia de log con drive letter o symlink resuelve fuera del alcance permitido
 - **THEN** la rechaza antes de leer, usando resolución y contención de F06 también en macOS/Linux
 
+
+### Requirement: Transitional consumers preserve explicit v2 identity without inferring completion
+Implementation, Critic, Validation and Delivery SHALL accept an explicit optional execution_plan_v2 alongside the legacy execution_plan. They SHALL validate the v2 graph and require matching objective, risk, rollback and ordered step identities/titles/owners. Before invoking tools or backends they SHALL reject upstream reports whose version, plan identity, revision or semantic hash does not match. Transitional report metadata SHALL declare only unverified and SHALL NOT constitute live verification evidence or a promotion decision. The default orchestrator route SHALL retain its v1 baseline until operational selection and evidence integration are implemented.
+
+#### Scenario: Checked tasks and model claims do not verify a v2 plan
+- **GIVEN** a structurally valid v2 plan of 1, 3 or 8 steps, checked tasks and observed source/test file changes
+- **WHEN** the backend claims completion and the four consumers process the same explicit plan
+- **THEN** Implementation reports no verified completed steps and preserves all step IDs as remaining
+- **AND** Critic approval does not establish completion and absence of newly added tests is not treated as failed v2 test coverage
+- **AND** Validation fails the missing live-verification check without requesting an implementation retry for that missing integration
+- **AND** Delivery blocks archive even if an upstream report claims PASSED, and describes file changes as observations
+
+#### Scenario: Stale or mixed reports fail before side effects
+- **GIVEN** a v2 input and an upstream report with missing metadata, another revision, changed semantic identity or a fabricated verified status
+- **WHEN** a consumer validates its inputs
+- **THEN** it rejects the report before backend or validation execution
+- **AND** legacy consumers reject reports carrying v2 metadata
+
+#### Scenario: Legacy callers retain their existing behavior
+- **GIVEN** execution_plan v1 without execution_plan_v2 and legacy upstream reports
+- **WHEN** the consumer chain runs
+- **THEN** the existing heuristic progress and closure policy remain in force without adding v2 metadata
+- **AND** that behavior is not evidence that v2 completion checks were verified
+
+#### Scenario: Caller mutation cannot replace validated consumer inputs during a run
+- **GIVEN** legacy or dual-plan inputs containing reports and normalized decision context
+- **WHEN** a consumer starts processing and the caller mutates those objects during asynchronous workspace, backend or validation work
+- **THEN** the consumer uses an owned snapshot captured before identity validation and the first await
+- **AND** prompts, findings, classifications and next actions use that same snapshot, including nested feedback and scope data
+- **AND** a report already inconsistent when captured is rejected before backend or validation execution
+
+#### Scenario: Dual-plan prompts retain operational hints
+- **GIVEN** a v1 plan containing a test strategy and affected files alongside a compatible v2 plan
+- **WHEN** Implementation or Critic constructs a backend prompt
+- **THEN** it includes the complete v2 plan and an explicit section containing the legacy test strategy and affected files
+- **AND** those hints do not establish completion evidence or change the v2 archive block
+- **AND** legacy-only callers retain their existing prompt structure

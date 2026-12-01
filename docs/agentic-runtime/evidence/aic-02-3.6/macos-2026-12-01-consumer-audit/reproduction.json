@@ -1,0 +1,38 @@
+{
+  "prompt_comparison": [
+    {
+      "agent": "implementation_agent",
+      "contains_strategy": true,
+      "metadata_contains_strategy": false
+    },
+    {
+      "agent": "implementation_agent",
+      "contains_strategy": false,
+      "metadata_contains_strategy": false
+    },
+    {
+      "agent": "critic_agent",
+      "contains_strategy": true,
+      "metadata_contains_strategy": false
+    },
+    {
+      "agent": "critic_agent",
+      "contains_strategy": false,
+      "metadata_contains_strategy": false
+    }
+  ],
+  "mutated_implementation_feedback": {
+    "rejected": false,
+    "stale_feedback_sent": true,
+    "output_revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "mutated_validation_report": {
+    "rejected": false,
+    "critic_check": {
+      "name": "critic_review",
+      "status": "passed",
+      "details": "Critic review approved the current implementation."
+    },
+    "archive_eligible": false
+  }
+}
