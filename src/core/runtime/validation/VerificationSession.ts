@@ -1,7 +1,8 @@
-import { promises as fs, realpathSync, openSync, fstatSync, readSync, closeSync } from 'node:fs';
+import { promises as fs, constants, lstatSync, statSync, realpathSync, openSync, fstatSync, readSync, closeSync } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { captureAiContext, assertAiContextCurrent, resolveAiPath, sha256, type AiContextSnapshot } from '../agent-backends/AiContext.js';
+import { readAiContextFile } from '../agent-backends/AiContextFile.js';
 import { sanitizeAiDiagnostic } from '../agent-backends/sanitize-ai-diagnostic.js';
 import { parseProgressPlan, progressPlanHash, VerificationReportSchema, VerificationPolicySchema, type VerificationPolicy, type VerificationReport, type VerificationVerdict } from '../planning/progress-contracts.js';
 import type { ExecutionPlanV2 } from '../../../agents/planning/PlanningAiContract.js';
@@ -53,10 +54,14 @@ function currentFileHash(root: string, ref: string): string {
   if (!relative || relative === '..' || relative.startsWith('..' + path.sep) || path.isAbsolute(relative)) {
     throw new Error('evidence_outside_workspace');
   }
-  const fd = openSync(filename, 'r');
+  const before = lstatSync(filename);
+  if (!before.isFile() || before.size > MAX_LOG_BYTES) throw new Error('invalid_evidence_file');
+  const flags = constants.O_RDONLY | (process.platform === 'win32' ? 0 : constants.O_NONBLOCK | constants.O_NOFOLLOW);
+  const fd = openSync(filename, flags);
   try {
     const stat = fstatSync(fd);
     if (!stat.isFile() || stat.size > MAX_LOG_BYTES) throw new Error('invalid_evidence_file');
+    if (stat.dev !== before.dev || stat.ino !== before.ino) throw new Error('evidence_changed_while_reading');
     const buffer = Buffer.alloc(stat.size + 1);
     let count = 0;
     while (count < buffer.length) {
@@ -64,7 +69,11 @@ function currentFileHash(root: string, ref: string): string {
       if (!read) break;
       count += read;
     }
-    if (count !== stat.size) throw new Error('evidence_changed_while_reading');
+    const after = fstatSync(fd);
+    if (count !== stat.size || after.size !== stat.size || after.mtimeMs !== stat.mtimeMs || after.ctimeMs !== stat.ctimeMs ||
+        realpathSync(path.resolve(root, ref)) !== filename) throw new Error('evidence_changed_while_reading');
+    const current = statSync(filename);
+    if (current.dev !== stat.dev || current.ino !== stat.ino) throw new Error('evidence_changed_while_reading');
     return sha256(buffer.subarray(0, count));
   } finally { closeSync(fd); }
 }
@@ -202,8 +211,7 @@ export class VerificationSession {
       await this.assertCurrent();
       for (const ref of report.log_refs) {
         const filename = await resolveAiPath(this.snapshot.root, ref.path);
-        const stat = await fs.stat(filename);
-        if (!stat.isFile() || stat.size > MAX_LOG_BYTES || sha256(await fs.readFile(filename)) !== ref.sha256) return 'unverified';
+        if (sha256(await readAiContextFile(this.snapshot.root, filename, MAX_LOG_BYTES)) !== ref.sha256) return 'unverified';
       }
       await this.assertCurrent();
       return this.latestRuns.get(checkId) === report.run_id ? report.status : 'unverified';

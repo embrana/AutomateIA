@@ -1,3 +1,4 @@
+import { createConsumerReportProvenance, type ConsumerReportProvenance } from '../../core/runtime/planning/ConsumerReportProvenance.js';
 import { prepareConsumerPlan, consumerPlanVerification, assertConsumerReportPlan, type ConsumerPlanInput, type ConsumerPlanVerification } from '../../core/runtime/planning/ConsumerPlan.js';
 import path from 'path';
 import { getTaskProgressForChange } from '../../utils/task-progress.js';
@@ -22,6 +23,7 @@ export interface ValidationAgentInput extends ConsumerPlanInput {
 
 export interface ValidationAgentOutput {
   plan_verification?: ConsumerPlanVerification;
+  report_provenance?: ConsumerReportProvenance;
   validation_result: 'PASSED' | 'FAILED';
   checks: RuntimeValidationCheck[];
   failure_classification: ValidationFailureClassification;
@@ -34,7 +36,8 @@ export class ValidationAgent implements Agent<ValidationAgentInput, ValidationAg
 
   constructor(
     private readonly validationRunner = new ValidationRunner(),
-    private readonly validationClassifier = new ValidationClassifier()
+    private readonly validationClassifier = new ValidationClassifier(),
+    private readonly readTaskProgress = getTaskProgressForChange
   ) {}
 
   async canRun(context: AgentContext): Promise<boolean> {
@@ -46,8 +49,9 @@ export class ValidationAgent implements Agent<ValidationAgentInput, ValidationAg
     context: AgentContext
   ): Promise<AgentResultEnvelope<ValidationAgentOutput>> {
     input = prepareConsumerPlan(input);
-    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report);
-    assertConsumerReportPlan(input.execution_plan_v2, input.critic_report);
+    const provenance = createConsumerReportProvenance(input, context, this.name);
+    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report, input.consumer_scope, 'implementation_agent', context.envelope.cycle_id);
+    assertConsumerReportPlan(input.execution_plan_v2, input.critic_report, input.consumer_scope, 'critic_agent', context.envelope.cycle_id);
     const changeName = context.runtimeSnapshot.session.change_name;
     if (!changeName) {
       throw new Error('ValidationAgent requires an active change.');
@@ -62,7 +66,7 @@ export class ValidationAgent implements Agent<ValidationAgentInput, ValidationAg
       environmentFailure = error instanceof Error ? error.message : 'Unknown validation runner failure';
     }
 
-    const taskProgress = await getTaskProgressForChange(path.join(context.projectRoot, 'openspec', 'changes'), changeName);
+    const taskProgress = await this.readTaskProgress(path.join(context.projectRoot, 'openspec', 'changes'), changeName);
     const tasksComplete = taskProgress.total > 0 && taskProgress.completed === taskProgress.total;
     const criticBlockingFindings = input.critic_report.findings.filter((finding) => finding.severity === 'high' || finding.severity === 'medium');
 
@@ -101,6 +105,7 @@ export class ValidationAgent implements Agent<ValidationAgentInput, ValidationAg
     }
     const output: ValidationAgentOutput = {
       ...(input.execution_plan_v2 ? { plan_verification: consumerPlanVerification(input.execution_plan_v2) } : {}),
+      ...(provenance ? { report_provenance: provenance } : {}),
       validation_result: classification.classification === 'PASSED' ? 'PASSED' : 'FAILED',
       checks,
       failure_classification: classification.classification,

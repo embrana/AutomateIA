@@ -1,3 +1,4 @@
+import { createConsumerReportProvenance, type ConsumerReportProvenance } from '../../core/runtime/planning/ConsumerReportProvenance.js';
 import { prepareConsumerPlan, consumerPlanVerification, assertConsumerReportPlan, type ConsumerPlanInput, type ConsumerPlanVerification } from '../../core/runtime/planning/ConsumerPlan.js';
 import path from 'path';
 import { getTaskProgressForChange } from '../../utils/task-progress.js';
@@ -48,6 +49,7 @@ export interface ImplementationAgentInput extends ConsumerPlanInput {
 
 export interface ImplementationAgentOutput {
   plan_verification?: ConsumerPlanVerification;
+  report_provenance?: ConsumerReportProvenance;
   changes_applied: ImplementationChange[];
   tasks_completed: string[];
   tasks_remaining: string[];
@@ -297,8 +299,9 @@ export class ImplementationAgent implements Agent<ImplementationAgentInput, Impl
     context: AgentContext
   ): Promise<AgentResultEnvelope<ImplementationAgentOutput>> {
     input = prepareConsumerPlan(input);
-    if (input.previous_critic_report) assertConsumerReportPlan(input.execution_plan_v2, input.previous_critic_report);
-    if (input.previous_validation_report) assertConsumerReportPlan(input.execution_plan_v2, input.previous_validation_report);
+    const provenance = createConsumerReportProvenance(input, context, this.name);
+    if (input.previous_critic_report) assertConsumerReportPlan(input.execution_plan_v2, input.previous_critic_report, input.consumer_scope, 'critic_agent');
+    if (input.previous_validation_report) assertConsumerReportPlan(input.execution_plan_v2, input.previous_validation_report, input.consumer_scope, 'validation_agent');
     const changeName = context.runtimeSnapshot.session.change_name;
     if (!changeName) {
       throw new Error('ImplementationAgent requires an active change. Run the spec and planning agents first.');
@@ -414,6 +417,7 @@ export class ImplementationAgent implements Agent<ImplementationAgentInput, Impl
 
       const output: ImplementationAgentOutput = {
         ...(input.execution_plan_v2 ? { plan_verification: consumerPlanVerification(input.execution_plan_v2) } : {}),
+        ...(provenance ? { report_provenance: provenance } : {}),
         changes_applied: relevantChanges.map((entry) => ({
           file: entry.file,
           change_type: entry.changeType,

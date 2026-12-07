@@ -1,0 +1,3427 @@
+{
+  "numTotalTestSuites": 32,
+  "numPassedTestSuites": 32,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 295,
+  "numPassedTests": 295,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1796237869575,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "resolveArchiveRouting"
+          ],
+          "fullName": "resolveArchiveRouting falls back to timer archive when the active session has no associated change",
+          "status": "passed",
+          "title": "falls back to timer archive when the active session has no associated change",
+          "duration": 2.512749999999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "resolveArchiveRouting"
+          ],
+          "fullName": "resolveArchiveRouting falls back to timer archive when the session references a missing change",
+          "status": "passed",
+          "title": "falls back to timer archive when the session references a missing change",
+          "duration": 0.8417910000000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "resolveArchiveRouting"
+          ],
+          "fullName": "resolveArchiveRouting keeps the target change when the inferred change exists",
+          "status": "passed",
+          "title": "keeps the target change when the inferred change exists",
+          "duration": 1.5123329999999982,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "resolveArchiveRouting"
+          ],
+          "fullName": "resolveArchiveRouting does not override an explicit change name",
+          "status": "passed",
+          "title": "does not override an explicit change name",
+          "duration": 0.786625000000015,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873704,
+      "endTime": 1796237873709.7866,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/cli/archive-routing.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should archive a change successfully",
+          "status": "passed",
+          "title": "should archive a change successfully",
+          "duration": 9.870666999999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should block archive when tasks are incomplete",
+          "status": "passed",
+          "title": "should block archive when tasks are incomplete",
+          "duration": 3.953333999999984,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should update specs when archiving (delta-based ADDED) and include change name in skeleton",
+          "status": "passed",
+          "title": "should update specs when archiving (delta-based ADDED) and include change name in skeleton",
+          "duration": 5.967041000000023,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should allow REMOVED requirements when creating new spec file (issue #403)",
+          "status": "passed",
+          "title": "should allow REMOVED requirements when creating new spec file (issue #403)",
+          "duration": 5.865375,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should still error on MODIFIED when creating new spec file",
+          "status": "passed",
+          "title": "should still error on MODIFIED when creating new spec file",
+          "duration": 3.377124999999978,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should still error on RENAMED when creating new spec file",
+          "status": "passed",
+          "title": "should still error on RENAMED when creating new spec file",
+          "duration": 3.358708999999976,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should throw error if change does not exist",
+          "status": "passed",
+          "title": "should throw error if change does not exist",
+          "duration": 1.164749999999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should throw error if archive already exists",
+          "status": "passed",
+          "title": "should throw error if archive already exists",
+          "duration": 3.172291999999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should handle changes without tasks.md",
+          "status": "passed",
+          "title": "should handle changes without tasks.md",
+          "duration": 3.6912910000000068,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should handle changes without specs",
+          "status": "passed",
+          "title": "should handle changes without specs",
+          "duration": 4.263791999999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should block archive when runtime governance requires archive approval",
+          "status": "passed",
+          "title": "should block archive when runtime governance requires archive approval",
+          "duration": 14.853749999999991,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should skip spec updates when --skip-specs flag is used",
+          "status": "passed",
+          "title": "should skip spec updates when --skip-specs flag is used",
+          "duration": 4.039874999999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should skip validation when commander sets validate to false (--no-validate)",
+          "status": "passed",
+          "title": "should skip validation when commander sets validate to false (--no-validate)",
+          "duration": 4.372708999999986,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should proceed with archive when user declines spec updates",
+          "status": "passed",
+          "title": "should proceed with archive when user declines spec updates",
+          "duration": 5.341875000000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should support header trim-only normalization for matching",
+          "status": "passed",
+          "title": "should support header trim-only normalization for matching",
+          "duration": 6.650958000000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should apply operations in order: RENAMED \u2192 REMOVED \u2192 MODIFIED \u2192 ADDED",
+          "status": "passed",
+          "title": "should apply operations in order: RENAMED \u2192 REMOVED \u2192 MODIFIED \u2192 ADDED",
+          "duration": 5.207959000000017,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should abort with error when MODIFIED/REMOVED reference non-existent requirements",
+          "status": "passed",
+          "title": "should abort with error when MODIFIED/REMOVED reference non-existent requirements",
+          "duration": 8.04649999999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should abort with a structural error when target spec hides requirements outside ## Requirements",
+          "status": "passed",
+          "title": "should abort with a structural error when target spec hides requirements outside ## Requirements",
+          "duration": 4.229791999999975,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should require MODIFIED to reference the NEW header when a rename exists (error format)",
+          "status": "passed",
+          "title": "should require MODIFIED to reference the NEW header when a rename exists (error format)",
+          "duration": 6.149084000000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should process multiple specs atomically (any failure aborts all)",
+          "status": "passed",
+          "title": "should process multiple specs atomically (any failure aborts all)",
+          "duration": 7.859667000000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "execute"
+          ],
+          "fullName": "ArchiveCommand execute should display aggregated totals across multiple specs",
+          "status": "passed",
+          "title": "should display aggregated totals across multiple specs",
+          "duration": 15.222166000000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "error handling"
+          ],
+          "fullName": "ArchiveCommand error handling should throw error when openspec directory does not exist",
+          "status": "passed",
+          "title": "should throw error when openspec directory does not exist",
+          "duration": 2.0824160000000234,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "interactive mode"
+          ],
+          "fullName": "ArchiveCommand interactive mode should use select prompt for change selection",
+          "status": "passed",
+          "title": "should use select prompt for change selection",
+          "duration": 5.033541000000014,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "interactive mode"
+          ],
+          "fullName": "ArchiveCommand interactive mode should use confirm prompt for task warnings",
+          "status": "passed",
+          "title": "should use confirm prompt for task warnings",
+          "duration": 2.709541999999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ArchiveCommand",
+            "interactive mode"
+          ],
+          "fullName": "ArchiveCommand interactive mode should block archive with incomplete tasks even when validation is skipped",
+          "status": "passed",
+          "title": "should block archive with incomplete tasks even when validation is skipped",
+          "duration": 3.8866669999999885,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237872692,
+      "endTime": 1796237872832.8867,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/archive.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "OpenSpec archive Jira comments"
+          ],
+          "fullName": "OpenSpec archive Jira comments deduplicates repeated archive diagnostics into an actionable summary",
+          "status": "passed",
+          "title": "deduplicates repeated archive diagnostics into an actionable summary",
+          "duration": 0.8788750000000078,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "OpenSpec archive Jira comments"
+          ],
+          "fullName": "OpenSpec archive Jira comments builds a compact blocked archive comment with the created worklog id",
+          "status": "passed",
+          "title": "builds a compact blocked archive comment with the created worklog id",
+          "duration": 0.604959000000008,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873848,
+      "endTime": 1796237873849.605,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/timer-archive-comment.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator orchestrates context, spec, and planning artifacts from an active session",
+          "status": "passed",
+          "title": "orchestrates context, spec, and planning artifacts from an active session",
+          "duration": 116.6875,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator marks ambiguity when the Jira ticket does not include structured SDD sections",
+          "status": "passed",
+          "title": "marks ambiguity when the Jira ticket does not include structured SDD sections",
+          "duration": 44.05874999999992,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator does not advance to implementation while a planning approval is still pending",
+          "status": "passed",
+          "title": "does not advance to implementation while a planning approval is still pending",
+          "duration": 99.90320799999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator runs the implementation, critic, and validation loop with persisted cycle state",
+          "status": "passed",
+          "title": "runs the implementation, critic, and validation loop with persisted cycle state",
+          "duration": 423.835292,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator routes implementation through a manual backend and persists prompt artifacts",
+          "status": "passed",
+          "title": "routes implementation through a manual backend and persists prompt artifacts",
+          "duration": 133.20683299999996,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator does not advance to critic while an implementation approval is still pending",
+          "status": "passed",
+          "title": "does not advance to critic while an implementation approval is still pending",
+          "duration": 112.22925000000009,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator feeds prior critic and validation artifacts back into the implementation prompt on retry",
+          "status": "passed",
+          "title": "feeds prior critic and validation artifacts back into the implementation prompt on retry",
+          "duration": 128.32829100000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator applies backend workspace actions locally and runs focused tests",
+          "status": "passed",
+          "title": "applies backend workspace actions locally and runs focused tests",
+          "duration": 287.42483400000015,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator routes critic through a dedicated backend and uses its findings to send the loop back to implementation",
+          "status": "passed",
+          "title": "routes critic through a dedicated backend and uses its findings to send the loop back to implementation",
+          "duration": 211.56420900000012,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator runs delivery, creates archive approval, and resumes archive readiness after approval",
+          "status": "passed",
+          "title": "runs delivery, creates archive approval, and resumes archive readiness after approval",
+          "duration": 226.61495800000012,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator ignores active change scaffold files when evaluating implementation diff budget",
+          "status": "passed",
+          "title": "ignores active change scaffold files when evaluating implementation diff budget",
+          "duration": 166.93995799999993,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AgentOrchestrator"
+          ],
+          "fullName": "AgentOrchestrator ignores pre-existing dirty workspace changes when evaluating implementation scope",
+          "status": "passed",
+          "title": "ignores pre-existing dirty workspace changes when evaluating implementation scope",
+          "duration": 182.0621659999997,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237870326,
+      "endTime": 1796237872459.0623,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/agent-orchestrator.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts writes only an explicit immutable manifest and sanitized diagnostics",
+          "status": "passed",
+          "title": "writes only an explicit immutable manifest and sanitized diagnostics",
+          "duration": 16.56645800000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts does not manufacture candidate artifacts for failed runs",
+          "status": "passed",
+          "title": "does not manufacture candidate artifacts for failed runs",
+          "duration": 6.73195800000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts rejects raw invocation payloads instead of copying them into metadata",
+          "status": "passed",
+          "title": "rejects raw invocation payloads instead of copying them into metadata",
+          "duration": 3.3939160000000186,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts refuses legacy writes and foreign artifact destinations",
+          "status": "passed",
+          "title": "refuses legacy writes and foreign artifact destinations",
+          "duration": 3.413667000000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts rejects contradictory output selection before creating an artifact directory",
+          "status": "passed",
+          "title": "rejects contradictory output selection before creating an artifact directory",
+          "duration": 1.293500000000023,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts rejects a manual handoff attached to an executed run before writing artifacts",
+          "status": "passed",
+          "title": "rejects a manual handoff attached to an executed run before writing artifacts",
+          "duration": 1.4889579999999967,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts rejects traversal identities for artifacts and state",
+          "status": "passed",
+          "title": "rejects traversal identities for artifacts and state",
+          "duration": 1.910207999999983,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts rejects symlink escapes before writing artifacts",
+          "status": "passed",
+          "title": "rejects symlink escapes before writing artifacts",
+          "duration": 3.2095839999999782,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI diagnostic artifacts"
+          ],
+          "fullName": "AI diagnostic artifacts atomically replaces planning availability without accumulating temporary files",
+          "status": "passed",
+          "title": "atomically replaces planning availability without accumulating temporary files",
+          "duration": 6.484332999999992,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873522,
+      "endTime": 1796237873567.4844,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/ai-artifacts.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence uses native paths and portable serialized references, independent of input order",
+          "status": "passed",
+          "title": "uses native paths and portable serialized references, independent of input order",
+          "duration": 16.10183400000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects an absolute, escape or invalid reference: ../outside/private.txt",
+          "status": "passed",
+          "title": "rejects an absolute, escape or invalid reference: ../outside/private.txt",
+          "duration": 2.806791000000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects an absolute, escape or invalid reference: /etc/passwd",
+          "status": "passed",
+          "title": "rejects an absolute, escape or invalid reference: /etc/passwd",
+          "duration": 1.7437909999999874,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects an absolute, escape or invalid reference: C:\\outside\\private.txt",
+          "status": "passed",
+          "title": "rejects an absolute, escape or invalid reference: C:\\outside\\private.txt",
+          "duration": 1.8765420000000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects an absolute, escape or invalid reference: \\\\server\\share\\file.txt",
+          "status": "passed",
+          "title": "rejects an absolute, escape or invalid reference: \\\\server\\share\\file.txt",
+          "duration": 2.695875000000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects an absolute, escape or invalid reference: ",
+          "status": "passed",
+          "title": "rejects an absolute, escape or invalid reference: ",
+          "duration": 2.0946250000000077,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects an absolute, escape or invalid reference: .",
+          "status": "passed",
+          "title": "rejects an absolute, escape or invalid reference: .",
+          "duration": 1.774124999999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects an absolute, escape or invalid reference: a\u0000b",
+          "status": "passed",
+          "title": "rejects an absolute, escape or invalid reference: a\u0000b",
+          "duration": 1.650999999999982,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects a symlink escape both for evidence and a target not yet created",
+          "status": "passed",
+          "title": "rejects a symlink escape both for evidence and a target not yet created",
+          "duration": 3.4017920000000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects a dangling symlink rather than treating it as a safe new directory",
+          "status": "passed",
+          "title": "rejects a dangling symlink rather than treating it as a safe new directory",
+          "duration": 2.329833000000008,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence accepts nested new targets but rejects them as evidence",
+          "status": "passed",
+          "title": "accepts nested new targets but rejects them as evidence",
+          "duration": 3.4532920000000047,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rechecks create targets when another writer creates the file",
+          "status": "passed",
+          "title": "rechecks create targets when another writer creates the file",
+          "duration": 3.0192909999999813,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence requires existing modify/delete targets and rejects duplicate target operations",
+          "status": "passed",
+          "title": "requires existing modify/delete targets and rejects duplicate target operations",
+          "duration": 2.732875000000007,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence does not accept changed sources even when no output evidence refs are supplied",
+          "status": "passed",
+          "title": "does not accept changed sources even when no output evidence refs are supplied",
+          "duration": 2.437000000000012,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rejects directories, duplicate sources and oversized content",
+          "status": "passed",
+          "title": "rejects directories, duplicate sources and oversized content",
+          "duration": 3.5181249999999977,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "AI context containment and evidence"
+          ],
+          "fullName": "AI context containment and evidence rechecks a link that changes to point outside the workspace",
+          "status": "passed",
+          "title": "rechecks a link that changes to point outside the workspace",
+          "duration": 3.8107499999999845,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873293,
+      "endTime": 1796237873348.8108,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/ai-context.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "ApprovalManager"
+          ],
+          "fullName": "ApprovalManager rejects stale implementation approvals without regressing validated runtime state",
+          "status": "passed",
+          "title": "rejects stale implementation approvals without regressing validated runtime state",
+          "duration": 7.654665999999992,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "ApprovalManager"
+          ],
+          "fullName": "ApprovalManager approves implementation review checkpoints without breaking under-review runtime state",
+          "status": "passed",
+          "title": "approves implementation review checkpoints without breaking under-review runtime state",
+          "duration": 5.5418750000000045,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873522,
+      "endTime": 1796237873535.542,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/approval-manager.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects conflicting objective",
+          "status": "passed",
+          "title": "rejects conflicting objective",
+          "duration": 2.8117079999999532,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects conflicting rollback_strategy",
+          "status": "passed",
+          "title": "rejects conflicting rollback_strategy",
+          "duration": 0.3720000000000141,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects conflicting estimated_risk",
+          "status": "passed",
+          "title": "rejects conflicting estimated_risk",
+          "duration": 0.4861670000000231,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects conflicting step identity",
+          "status": "passed",
+          "title": "rejects conflicting step identity",
+          "duration": 0.36262500000003683,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects malformed missing before consumption",
+          "status": "passed",
+          "title": "rejects malformed missing before consumption",
+          "duration": 0.25799999999998136,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects malformed cycle before consumption",
+          "status": "passed",
+          "title": "rejects malformed cycle before consumption",
+          "duration": 0.3667080000000169,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects malformed version before consumption",
+          "status": "passed",
+          "title": "rejects malformed version before consumption",
+          "duration": 0.45120800000000827,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract captures both plans without retaining caller-owned arrays",
+          "status": "passed",
+          "title": "captures both plans without retaining caller-owned arrays",
+          "duration": 0.3026249999999777,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects report mismatch: missing",
+          "status": "passed",
+          "title": "rejects report mismatch: missing",
+          "duration": 1.9945000000000164,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects report mismatch: revision",
+          "status": "passed",
+          "title": "rejects report mismatch: revision",
+          "duration": 0.6007079999999974,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects report mismatch: content",
+          "status": "passed",
+          "title": "rejects report mismatch: content",
+          "duration": 0.22841700000003584,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects report mismatch: verified",
+          "status": "passed",
+          "title": "rejects report mismatch: verified",
+          "duration": 0.2899580000000128,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Consumer plan contract"
+          ],
+          "fullName": "Consumer plan contract rejects report mismatch: legacy",
+          "status": "passed",
+          "title": "rejects report mismatch: legacy",
+          "duration": 0.19249999999999545,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs preserves 1 arbitrary step identities and blocks closure despite checkboxes, diffs and claimed success",
+          "status": "passed",
+          "title": "preserves 1 arbitrary step identities and blocks closure despite checkboxes, diffs and claimed success",
+          "duration": 177.11595899999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs preserves 3 arbitrary step identities and blocks closure despite checkboxes, diffs and claimed success",
+          "status": "passed",
+          "title": "preserves 3 arbitrary step identities and blocks closure despite checkboxes, diffs and claimed success",
+          "duration": 131.135375,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs preserves 8 arbitrary step identities and blocks closure despite checkboxes, diffs and claimed success",
+          "status": "passed",
+          "title": "preserves 8 arbitrary step identities and blocks closure despite checkboxes, diffs and claimed success",
+          "duration": 126.01854200000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs does not infer missing test coverage from the absence of new test files in v2",
+          "status": "passed",
+          "title": "does not infer missing test coverage from the absence of new test files in v2",
+          "duration": 97.371667,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs keeps legacy completion, prompts and archive behavior",
+          "status": "passed",
+          "title": "keeps legacy completion, prompts and archive behavior",
+          "duration": 115.88854100000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs rejects mixed or stale reports before backend and validator invocation",
+          "status": "passed",
+          "title": "rejects mixed or stale reports before backend and validator invocation",
+          "duration": 122.51491700000008,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs captures feedback before asynchronous implementation work (v2=false)",
+          "status": "passed",
+          "title": "captures feedback before asynchronous implementation work (v2=false)",
+          "duration": 162.21775000000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs captures feedback before asynchronous implementation work (v2=true)",
+          "status": "passed",
+          "title": "captures feedback before asynchronous implementation work (v2=true)",
+          "duration": 175.36858399999983,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs captures findings, scope and context while validation is waiting (v2=false)",
+          "status": "passed",
+          "title": "captures findings, scope and context while validation is waiting (v2=false)",
+          "duration": 97.62420799999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs captures findings, scope and context while validation is waiting (v2=true)",
+          "status": "passed",
+          "title": "captures findings, scope and context while validation is waiting (v2=true)",
+          "duration": 128.79545800000005,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs keeps the captured scope when Critic returns from its backend (v2=false)",
+          "status": "passed",
+          "title": "keeps the captured scope when Critic returns from its backend (v2=false)",
+          "duration": 80.97904199999994,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs keeps the captured scope when Critic returns from its backend (v2=true)",
+          "status": "passed",
+          "title": "keeps the captured scope when Critic returns from its backend (v2=true)",
+          "duration": 73.56045799999993,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs sends test strategy and affected files to both backends (v2=false)",
+          "status": "passed",
+          "title": "sends test strategy and affected files to both backends (v2=false)",
+          "duration": 71.91287500000021,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Direct consumer chain with v2 and legacy inputs"
+          ],
+          "fullName": "Direct consumer chain with v2 and legacy inputs sends test strategy and affected files to both backends (v2=true)",
+          "status": "passed",
+          "title": "sends test strategy and affected files to both backends (v2=true)",
+          "duration": 68.29724999999985,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237872710,
+      "endTime": 1796237874348.2974,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/consumer-plan.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped records a live evaluation and exposes only unverified history after reading",
+          "status": "passed",
+          "title": "records a live evaluation and exposes only unverified history after reading",
+          "duration": 44.67837499999996,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped recomputes stale evidence instead of saving an externally claimed verified state",
+          "status": "passed",
+          "title": "recomputes stale evidence instead of saving an externally claimed verified state",
+          "duration": 25.137249999999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped preserves previous records and revision invalidation links",
+          "status": "passed",
+          "title": "preserves previous records and revision invalidation links",
+          "duration": 35.07162500000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped publishes concurrent records with distinct identities and no temporary artifacts",
+          "status": "passed",
+          "title": "publishes concurrent records with distinct identities and no temporary artifacts",
+          "duration": 21.965540999999973,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects escaping ticket components",
+          "status": "passed",
+          "title": "rejects escaping ticket components",
+          "duration": 1.994542000000024,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects escaping change components",
+          "status": "passed",
+          "title": "rejects escaping change components",
+          "duration": 0.9468750000000341,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects escaping id components",
+          "status": "passed",
+          "title": "rejects escaping id components",
+          "duration": 0.881334000000038,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped returns an empty history without creating directories",
+          "status": "passed",
+          "title": "returns an empty history without creating directories",
+          "duration": 1.5756250000000591,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped refuses a session or copied record from another workspace",
+          "status": "passed",
+          "title": "refuses a session or copied record from another workspace",
+          "duration": 44.53416600000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped refuses a structurally inconsistent stored identity",
+          "status": "passed",
+          "title": "refuses a structurally inconsistent stored identity",
+          "duration": 22.50999999999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped refuses a structurally inconsistent stored digest",
+          "status": "passed",
+          "title": "refuses a structurally inconsistent stored digest",
+          "duration": 19.414458999999965,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped refuses a structurally inconsistent stored steps",
+          "status": "passed",
+          "title": "refuses a structurally inconsistent stored steps",
+          "duration": 18.405666999999994,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped refuses symlink escapes on reading and writing",
+          "status": "passed",
+          "title": "refuses symlink escapes on reading and writing",
+          "duration": 11.197915999999964,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects oversized or malformed stored JSON without treating it as empty history",
+          "status": "passed",
+          "title": "rejects oversized or malformed stored JSON without treating it as empty history",
+          "duration": 26.507791999999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped does not reuse another ticket history as the previous record",
+          "status": "passed",
+          "title": "does not reuse another ticket history as the previous record",
+          "duration": 16.089332999999897,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped exposes list/show through a native CLI with no write or activation command",
+          "status": "passed",
+          "title": "exposes list/show through a native CLI with no write or activation command",
+          "duration": 1337.3815829999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped captures ticketKey before the first await",
+          "status": "passed",
+          "title": "captures ticketKey before the first await",
+          "duration": 24.82879200000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped captures changeName before the first await",
+          "status": "passed",
+          "title": "captures changeName before the first await",
+          "duration": 25.12137500000017,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped keeps the checked session when the caller replaces it with a foreign session",
+          "status": "passed",
+          "title": "keeps the checked session when the caller replaces it with a foreign session",
+          "duration": 26.078958000000057,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped captures nested reports and plan data before yielding",
+          "status": "passed",
+          "title": "captures nested reports and plan data before yielding",
+          "duration": 18.30074999999988,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped captures the requested active steps before yielding",
+          "status": "passed",
+          "title": "captures the requested active steps before yielding",
+          "duration": 18.845749999999953,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped persists the same previous record that was read even if its parameter changes",
+          "status": "passed",
+          "title": "persists the same previous record that was read even if its parameter changes",
+          "duration": 28.22879200000034,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped returns the published identity with cleanup_pending if deleting the temporary fails",
+          "status": "passed",
+          "title": "returns the published identity with cleanup_pending if deleting the temporary fails",
+          "duration": 19.20445800000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped preserves publication failure when cleanup also fails: false",
+          "status": "passed",
+          "title": "preserves publication failure when cleanup also fails: false",
+          "duration": 14.08120800000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped preserves publication failure when cleanup also fails: true",
+          "status": "passed",
+          "title": "preserves publication failure when cleanup also fails: true",
+          "duration": 21.77466699999968,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects a directory masquerading as a history record before opening it",
+          "status": "passed",
+          "title": "rejects a directory masquerading as a history record before opening it",
+          "duration": 17.141499999999724,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects replacement by another regular file between stat and open",
+          "status": "passed",
+          "title": "rejects replacement by another regular file between stat and open",
+          "duration": 15.187875000000076,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects a FIFO through native CLI show without timing out",
+          "status": "passed",
+          "title": "rejects a FIFO through native CLI show without timing out",
+          "duration": 248.59937499999978,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects a FIFO through native CLI list without timing out",
+          "status": "passed",
+          "title": "rejects a FIFO through native CLI list without timing out",
+          "duration": 262.67066699999987,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Persisted plan progress remains historical and scoped"
+          ],
+          "fullName": "Persisted plan progress remains historical and scoped rejects a FIFO substituted after stat using nonblocking open and descriptor validation",
+          "status": "passed",
+          "title": "rejects a FIFO substituted after stat using nonblocking open and descriptor validation",
+          "duration": 22.67904200000021,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237870010,
+      "endTime": 1796237872401.679,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/plan-progress-store.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics requires a nonempty justification for every proposed target",
+          "status": "passed",
+          "title": "requires a nonempty justification for every proposed target",
+          "duration": 3.2692499999999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics keeps explicit IDs, deterministically generates missing IDs and versions reordering",
+          "status": "passed",
+          "title": "keeps explicit IDs, deterministically generates missing IDs and versions reordering",
+          "duration": 0.7663750000000107,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects duplicate explicit IDs and empty criteria",
+          "status": "passed",
+          "title": "rejects duplicate explicit IDs and empty criteria",
+          "duration": 0.47724999999999795,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics validates 1 arbitrary step IDs without P1/P2/P3 assumptions",
+          "status": "passed",
+          "title": "validates 1 arbitrary step IDs without P1/P2/P3 assumptions",
+          "duration": 0.34337500000000887,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics validates 3 arbitrary step IDs without P1/P2/P3 assumptions",
+          "status": "passed",
+          "title": "validates 3 arbitrary step IDs without P1/P2/P3 assumptions",
+          "duration": 0.1570000000000107,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics validates 8 arbitrary step IDs without P1/P2/P3 assumptions",
+          "status": "passed",
+          "title": "validates 8 arbitrary step IDs without P1/P2/P3 assumptions",
+          "duration": 0.3672499999999843,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects duplicate",
+          "status": "passed",
+          "title": "rejects duplicate",
+          "duration": 0.1662499999999909,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects missing_dependency",
+          "status": "passed",
+          "title": "rejects missing_dependency",
+          "duration": 0.2709159999999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects cycle",
+          "status": "passed",
+          "title": "rejects cycle",
+          "duration": 0.3401669999999797,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects unknown_task",
+          "status": "passed",
+          "title": "rejects unknown_task",
+          "duration": 0.2655420000000106,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects unknown_criterion",
+          "status": "passed",
+          "title": "rejects unknown_criterion",
+          "duration": 0.16612499999999386,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects duplicate_check",
+          "status": "passed",
+          "title": "rejects duplicate_check",
+          "duration": 0.11008400000000051,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects revision",
+          "status": "passed",
+          "title": "rejects revision",
+          "duration": 0.09408300000001191,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics rejects gap",
+          "status": "passed",
+          "title": "rejects gap",
+          "duration": 0.11100000000001842,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning v2 identity and semantics"
+          ],
+          "fullName": "Planning v2 identity and semantics permits an explicitly reported coverage gap instead of inventing coverage",
+          "status": "passed",
+          "title": "permits an explicitly reported coverage gap instead of inventing coverage",
+          "duration": 0.12745899999998755,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873714,
+      "endTime": 1796237873721.2656,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/planning-ai-contract.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration keeps assisted blocked even with a valid persisted promotion",
+          "status": "passed",
+          "title": "keeps assisted blocked even with a valid persisted promotion",
+          "duration": 506.6332500000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration persists an isolated v2 candidate while downstream receives the unchanged legacy plan",
+          "status": "passed",
+          "title": "persists an isolated v2 candidate while downstream receives the unchanged legacy plan",
+          "duration": 196.99037499999986,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration requires a fresh review for historical approvals without a source hash",
+          "status": "passed",
+          "title": "requires a fresh review for historical approvals without a source hash",
+          "duration": 101.73712499999988,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration does not accept a candidate or fallback after the review is revoked during invocation",
+          "status": "passed",
+          "title": "does not accept a candidate or fallback after the review is revoked during invocation",
+          "duration": 122.10808300000008,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects credentials echoed inside a schema-valid candidate",
+          "status": "passed",
+          "title": "rejects credentials echoed inside a schema-valid candidate",
+          "duration": 99.93883299999993,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration records manual preparation without an HTTP call or fictitious candidate",
+          "status": "passed",
+          "title": "records manual preparation without an HTTP call or fictitious candidate",
+          "duration": 86.86962500000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration redacts known credentials from input manifests and handoffs in shadow",
+          "status": "passed",
+          "title": "redacts known credentials from input manifests and handoffs in shadow",
+          "duration": 82.8241250000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration redacts known credentials from input manifests and handoffs in deterministic",
+          "status": "passed",
+          "title": "redacts known credentials from input manifests and handoffs in deterministic",
+          "duration": 85.704792,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration redacts known credentials from input manifests and handoffs in manual",
+          "status": "passed",
+          "title": "redacts known credentials from input manifests and handoffs in manual",
+          "duration": 82.83070900000007,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration honors increased context budgets during preparation",
+          "status": "passed",
+          "title": "honors increased context budgets during preparation",
+          "duration": 81.79374999999982,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration reports source or combined prompt overflow explicitly (70000 bytes)",
+          "status": "passed",
+          "title": "reports source or combined prompt overflow explicitly (70000 bytes)",
+          "duration": 68.25645799999984,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration reports source or combined prompt overflow explicitly (62000 bytes)",
+          "status": "passed",
+          "title": "reports source or combined prompt overflow explicitly (62000 bytes)",
+          "duration": 52.643249999999625,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration revokes archive eligibility on replan and binds renewed decisions to the current run",
+          "status": "passed",
+          "title": "revokes archive eligibility on replan and binds renewed decisions to the current run",
+          "duration": 115.87887499999988,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration does not approve a historical archive checkpoint after replanning",
+          "status": "passed",
+          "title": "does not approve a historical archive checkpoint after replanning",
+          "duration": 79.876667,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration persists the current Planning identity in delivery and permits a matching approval",
+          "status": "passed",
+          "title": "persists the current Planning identity in delivery and permits a matching approval",
+          "duration": 141.92845799999986,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration fails closed for corrupt planning availability at the archive boundary",
+          "status": "passed",
+          "title": "fails closed for corrupt planning availability at the archive boundary",
+          "duration": 35.04808400000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration keeps baseline effective when the provider returns invalid JSON",
+          "status": "passed",
+          "title": "keeps baseline effective when the provider returns invalid JSON",
+          "duration": 60.49458400000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration does not persist provider secrets from exceptions",
+          "status": "passed",
+          "title": "does not persist provider secrets from exceptions",
+          "duration": 63.80004199999985,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects a stale Root Spec review without invoking or persisting a null domain report",
+          "status": "passed",
+          "title": "rejects a stale Root Spec review without invoking or persisting a null domain report",
+          "duration": 74.94179099999974,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration blocks assisted even with a usable API and preserves the old plan only as historical evidence",
+          "status": "passed",
+          "title": "blocks assisted even with a usable API and preserves the old plan only as historical evidence",
+          "duration": 109.86683300000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration records cancellation as terminal and does not leave a usable plan",
+          "status": "passed",
+          "title": "records cancellation as terminal and does not leave a usable plan",
+          "duration": 65.34733299999971,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration marks runs failed if diagnostic persistence fails, without releasing the old plan",
+          "status": "passed",
+          "title": "marks runs failed if diagnostic persistence fails, without releasing the old plan",
+          "duration": 57.01491699999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects a contradictory new-route envelope before writing a canonical plan or diagnostics",
+          "status": "passed",
+          "title": "rejects a contradictory new-route envelope before writing a canonical plan or diagnostics",
+          "duration": 62.661583000000064,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged run_id before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged run_id before persistence and leaves downstream blocked",
+          "duration": 60.556249999999636,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged ticket_key before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged ticket_key before persistence and leaves downstream blocked",
+          "duration": 63.86804200000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged session_id before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged session_id before persistence and leaves downstream blocked",
+          "duration": 66.80420800000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged cycle_id before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged cycle_id before persistence and leaves downstream blocked",
+          "duration": 60.40295900000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged change_name before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged change_name before persistence and leaves downstream blocked",
+          "duration": 56.9890419999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged workspace_root before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged workspace_root before persistence and leaves downstream blocked",
+          "duration": 56.47866699999986,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged mode before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged mode before persistence and leaves downstream blocked",
+          "duration": 49.81670900000017,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged legacy before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged legacy before persistence and leaves downstream blocked",
+          "duration": 67.09454199999982,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Planning AI runtime integration"
+          ],
+          "fullName": "Planning AI runtime integration rejects forged missing before persistence and leaves downstream blocked",
+          "status": "passed",
+          "title": "rejects forged missing before persistence and leaves downstream blocked",
+          "duration": 54.59170899999981,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237870381,
+      "endTime": 1796237873353.5918,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/planning-ai-runtime.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator runs only phase-assigned tools and never merges previous phase approvals",
+          "status": "passed",
+          "title": "runs only phase-assigned tools and never merges previous phase approvals",
+          "duration": 538.2681249999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator executes a captured class method through coordinator copies and persists its observed log",
+          "status": "passed",
+          "title": "executes a captured class method through coordinator copies and persists its observed log",
+          "duration": 253.11583300000007,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator revalidates the current Planning selection through the phase API",
+          "status": "passed",
+          "title": "revalidates the current Planning selection through the phase API",
+          "duration": 152.26870800000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator stops phase checks when a declared source changes",
+          "status": "passed",
+          "title": "stops phase checks when a declared source changes",
+          "duration": 139.8834999999999,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator runs real document validation and a local command through phase tool bindings",
+          "status": "passed",
+          "title": "runs real document validation and a local command through phase tool bindings",
+          "duration": 240.46679199999994,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator executes authorized checks, persists a run-bound record and preserves operational artifacts",
+          "status": "passed",
+          "title": "executes authorized checks, persists a run-bound record and preserves operational artifacts",
+          "duration": 188.62233300000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator observes an actual local command through the host adapter",
+          "status": "passed",
+          "title": "observes an actual local command through the host adapter",
+          "duration": 214.52458399999978,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a different selected ticket_key before running checks",
+          "status": "passed",
+          "title": "rejects a different selected ticket_key before running checks",
+          "duration": 76.60904199999959,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a different selected change_name before running checks",
+          "status": "passed",
+          "title": "rejects a different selected change_name before running checks",
+          "duration": 61.62462500000038,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a different selected planning_run_id before running checks",
+          "status": "passed",
+          "title": "rejects a different selected planning_run_id before running checks",
+          "duration": 49.732332999999926,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a different selected plan_id before running checks",
+          "status": "passed",
+          "title": "rejects a different selected plan_id before running checks",
+          "duration": 72.41541700000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a different selected revision before running checks",
+          "status": "passed",
+          "title": "rejects a different selected revision before running checks",
+          "duration": 71.95383399999992,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a different selected plan_sha256 before running checks",
+          "status": "passed",
+          "title": "rejects a different selected plan_sha256 before running checks",
+          "duration": 65.41158300000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects an old Planning run even when its plan digest is unchanged",
+          "status": "passed",
+          "title": "rejects an old Planning run even when its plan digest is unchanged",
+          "duration": 97.47308300000032,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator links a new Planning run to history and invalidates its previous snapshot",
+          "status": "passed",
+          "title": "links a new Planning run to history and invalidates its previous snapshot",
+          "duration": 264.356084,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator refuses to select the candidate from a genuine shadow Planning run",
+          "status": "passed",
+          "title": "refuses to select the candidate from a genuine shadow Planning run",
+          "duration": 113.16412500000024,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects changed root before invoking producers",
+          "status": "passed",
+          "title": "rejects changed root before invoking producers",
+          "duration": 102.63137499999993,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects changed review before invoking producers",
+          "status": "passed",
+          "title": "rejects changed review before invoking producers",
+          "duration": 79.06170799999973,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects changed context before invoking producers",
+          "status": "passed",
+          "title": "rejects changed context before invoking producers",
+          "duration": 76.51733399999966,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects changed tasks before invoking producers",
+          "status": "passed",
+          "title": "rejects changed tasks before invoking producers",
+          "duration": 74.12699999999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects changed legacy before invoking producers",
+          "status": "passed",
+          "title": "rejects changed legacy before invoking producers",
+          "duration": 78.19004099999984,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects changed blocked before invoking producers",
+          "status": "passed",
+          "title": "rejects changed blocked before invoking producers",
+          "duration": 68.96458299999995,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects unknown before running any check",
+          "status": "passed",
+          "title": "rejects unknown before running any check",
+          "duration": 97.22991700000011,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects duplicate before running any check",
+          "status": "passed",
+          "title": "rejects duplicate before running any check",
+          "duration": 63.0768750000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects wrong-kind before running any check",
+          "status": "passed",
+          "title": "rejects wrong-kind before running any check",
+          "duration": 97.8621250000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects wrong-policy before running any check",
+          "status": "passed",
+          "title": "rejects wrong-policy before running any check",
+          "duration": 78.60274999999956,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator keeps failed checks and their dependants blocked in the recorded result",
+          "status": "passed",
+          "title": "keeps failed checks and their dependants blocked in the recorded result",
+          "duration": 237.94720899999993,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator does not recover approvals from a previous record when checks are omitted",
+          "status": "passed",
+          "title": "does not recover approvals from a previous record when checks are omitted",
+          "duration": 124.14941699999963,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects an absent previous record before executing producers",
+          "status": "passed",
+          "title": "rejects an absent previous record before executing producers",
+          "duration": 37.47279200000048,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator captures selection, policy, inputs and producer functions before awaiting context",
+          "status": "passed",
+          "title": "captures selection, policy, inputs and producer functions before awaiting context",
+          "duration": 94.72229200000038,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator honors cancellation before verification without recording completion",
+          "status": "passed",
+          "title": "honors cancellation before verification without recording completion",
+          "duration": 32.817667000000256,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator honors cancellation during verification without recording completion",
+          "status": "passed",
+          "title": "honors cancellation during verification without recording completion",
+          "duration": 48.51312499999949,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator stops if a new Planning run replaces the selection while a check is executing",
+          "status": "passed",
+          "title": "stops if a new Planning run replaces the selection while a check is executing",
+          "duration": 59.174041000000216,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator does not borrow a foreign session with the same ticket/change when its own session is absent",
+          "status": "passed",
+          "title": "does not borrow a foreign session with the same ticket/change when its own session is absent",
+          "duration": 32.82029199999943,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator reads its own session and leaves cwd and foreign runtime untouched when cwd is another project",
+          "status": "passed",
+          "title": "reads its own session and leaves cwd and foreign runtime untouched when cwd is another project",
+          "duration": 79.59829199999967,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a local session file whose cwd points at another workspace",
+          "status": "passed",
+          "title": "rejects a local session file whose cwd points at another workspace",
+          "duration": 29.067000000000007,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator stops if the local active session is removed during a check",
+          "status": "passed",
+          "title": "stops if the local active session is removed during a check",
+          "duration": 41.68574999999964,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator stops if the local active session is changed-scope during a check",
+          "status": "passed",
+          "title": "stops if the local active session is changed-scope during a check",
+          "duration": 40.44245799999953,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator does not hydrate Jira or synchronize runtime while checking an active session",
+          "status": "passed",
+          "title": "does not hydrate Jira or synchronize runtime while checking an active session",
+          "duration": 78.75849999999991,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator accepts a Planning root alias with a session also using the alias: false",
+          "status": "passed",
+          "title": "accepts a Planning root alias with a session also using the alias: false",
+          "duration": 90.4974170000005,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator accepts a Planning root alias with a session also using the alias: true",
+          "status": "passed",
+          "title": "accepts a Planning root alias with a session also using the alias: true",
+          "duration": 95.9091669999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects foreign invocation workspace roots",
+          "status": "passed",
+          "title": "rejects foreign invocation workspace roots",
+          "duration": 35.54766699999982,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects missing invocation workspace roots",
+          "status": "passed",
+          "title": "rejects missing invocation workspace roots",
+          "duration": 30.24933300000066,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects relative invocation workspace roots",
+          "status": "passed",
+          "title": "rejects relative invocation workspace roots",
+          "duration": 32.58966700000019,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects mismatched request/agent_name identity before executing producers",
+          "status": "passed",
+          "title": "rejects mismatched request/agent_name identity before executing producers",
+          "duration": 35.940958999999566,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects mismatched request/run_id identity before executing producers",
+          "status": "passed",
+          "title": "rejects mismatched request/run_id identity before executing producers",
+          "duration": 33.65837499999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects mismatched request/backend_name identity before executing producers",
+          "status": "passed",
+          "title": "rejects mismatched request/backend_name identity before executing producers",
+          "duration": 38.58745799999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects mismatched request/model identity before executing producers",
+          "status": "passed",
+          "title": "rejects mismatched request/model identity before executing producers",
+          "duration": 33.150666999999885,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects mismatched request/prompt_version identity before executing producers",
+          "status": "passed",
+          "title": "rejects mismatched request/prompt_version identity before executing producers",
+          "duration": 30.74016699999993,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects mismatched request/output_schema_version identity before executing producers",
+          "status": "passed",
+          "title": "rejects mismatched request/output_schema_version identity before executing producers",
+          "duration": 32.87141699999938,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects mismatched request/context_snapshot_id identity before executing producers",
+          "status": "passed",
+          "title": "rejects mismatched request/context_snapshot_id identity before executing producers",
+          "duration": 34.100249999999505,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator accepts a valid prepared manual shadow baseline without reconstructing missing candidate outputs",
+          "status": "passed",
+          "title": "accepts a valid prepared manual shadow baseline without reconstructing missing candidate outputs",
+          "duration": 91.84829199999967,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator prepares current dual inputs without writes, backends, verification or runtime hydration",
+          "status": "passed",
+          "title": "prepares current dual inputs without writes, backends, verification or runtime hydration",
+          "duration": 41.31850000000031,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator prepares usable inputs for all four consumers from persisted reports while keeping archive blocked",
+          "status": "passed",
+          "title": "prepares usable inputs for all four consumers from persisted reports while keeping archive blocked",
+          "duration": 110.4848750000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects required reports from a replaced Planning run despite an identical plan hash",
+          "status": "passed",
+          "title": "rejects required reports from a replaced Planning run despite an identical plan hash",
+          "duration": 78.85524999999961,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator excludes optional feedback from another planning_run_id with a trace and without rewriting it",
+          "status": "passed",
+          "title": "excludes optional feedback from another planning_run_id with a trace and without rewriting it",
+          "duration": 68.22116600000027,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator excludes optional feedback from another session_id with a trace and without rewriting it",
+          "status": "passed",
+          "title": "excludes optional feedback from another session_id with a trace and without rewriting it",
+          "duration": 71.81283300000086,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects optional feedback with incompatible workspace_root rather than hiding it as old feedback",
+          "status": "passed",
+          "title": "rejects optional feedback with incompatible workspace_root rather than hiding it as old feedback",
+          "duration": 67.89579199999935,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects optional feedback with incompatible ticket_key rather than hiding it as old feedback",
+          "status": "passed",
+          "title": "rejects optional feedback with incompatible ticket_key rather than hiding it as old feedback",
+          "duration": 62.79774999999972,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects optional feedback with incompatible change_name rather than hiding it as old feedback",
+          "status": "passed",
+          "title": "rejects optional feedback with incompatible change_name rather than hiding it as old feedback",
+          "duration": 61.91479199999958,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects optional feedback with incompatible producer_agent rather than hiding it as old feedback",
+          "status": "passed",
+          "title": "rejects optional feedback with incompatible producer_agent rather than hiding it as old feedback",
+          "duration": 62.767667000000074,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects optional feedback with incompatible plan_sha256 rather than hiding it as old feedback",
+          "status": "passed",
+          "title": "rejects optional feedback with incompatible plan_sha256 rather than hiding it as old feedback",
+          "duration": 69.59195799999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects required report scope mismatch in planning_run_id",
+          "status": "passed",
+          "title": "rejects required report scope mismatch in planning_run_id",
+          "duration": 67.11175000000003,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects required report scope mismatch in session_id",
+          "status": "passed",
+          "title": "rejects required report scope mismatch in session_id",
+          "duration": 63.11962499999936,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects required report scope mismatch in workspace_root",
+          "status": "passed",
+          "title": "rejects required report scope mismatch in workspace_root",
+          "duration": 67.8603750000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects required report scope mismatch in ticket_key",
+          "status": "passed",
+          "title": "rejects required report scope mismatch in ticket_key",
+          "duration": 78.82937500000025,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects required report scope mismatch in change_name",
+          "status": "passed",
+          "title": "rejects required report scope mismatch in change_name",
+          "duration": 67.93966600000022,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects required report scope mismatch in producer_agent",
+          "status": "passed",
+          "title": "rejects required report scope mismatch in producer_agent",
+          "duration": 68.27008400000068,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects unbound v2 reports in scoped preparation for implementation_agent",
+          "status": "passed",
+          "title": "rejects unbound v2 reports in scoped preparation for implementation_agent",
+          "duration": 66.15925000000061,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects unbound v2 reports in scoped preparation for critic_agent",
+          "status": "passed",
+          "title": "rejects unbound v2 reports in scoped preparation for critic_agent",
+          "duration": 63.90845799999988,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects another cycle before critic_agent executes",
+          "status": "passed",
+          "title": "rejects another cycle before critic_agent executes",
+          "duration": 61.14499999999953,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects another cycle before validation_agent executes",
+          "status": "passed",
+          "title": "rejects another cycle before validation_agent executes",
+          "duration": 60.621083,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects another cycle before delivery_agent executes",
+          "status": "passed",
+          "title": "rejects another cycle before delivery_agent executes",
+          "duration": 70.00054100000034,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator allows same-scope feedback from a different cycle without treating it as completion evidence",
+          "status": "passed",
+          "title": "allows same-scope feedback from a different cycle without treating it as completion evidence",
+          "duration": 81.8715000000002,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects execution context mismatch in agent_name before invocation",
+          "status": "passed",
+          "title": "rejects execution context mismatch in agent_name before invocation",
+          "duration": 37.77204200000051,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects execution context mismatch in workspace_root before invocation",
+          "status": "passed",
+          "title": "rejects execution context mismatch in workspace_root before invocation",
+          "duration": 37.36224999999922,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects execution context mismatch in ticket_key before invocation",
+          "status": "passed",
+          "title": "rejects execution context mismatch in ticket_key before invocation",
+          "duration": 38.98554200000035,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects execution context mismatch in change_name before invocation",
+          "status": "passed",
+          "title": "rejects execution context mismatch in change_name before invocation",
+          "duration": 42.179582999999184,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects execution context mismatch in session_id before invocation",
+          "status": "passed",
+          "title": "rejects execution context mismatch in session_id before invocation",
+          "duration": 39.66829200000029,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects downgrading a scoped report to an unbound direct input",
+          "status": "passed",
+          "title": "rejects downgrading a scoped report to an unbound direct input",
+          "duration": 71.37900000000081,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects missing required reports for critic_agent",
+          "status": "passed",
+          "title": "rejects missing required reports for critic_agent",
+          "duration": 32.30795799999942,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects missing required reports for validation_agent",
+          "status": "passed",
+          "title": "rejects missing required reports for validation_agent",
+          "duration": 31.732875000000604,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects missing required reports for delivery_agent",
+          "status": "passed",
+          "title": "rejects missing required reports for delivery_agent",
+          "duration": 32.295624999999745,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects legacy feedback/report mixing for implementation_agent",
+          "status": "passed",
+          "title": "rejects legacy feedback/report mixing for implementation_agent",
+          "duration": 38.56891700000051,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects legacy feedback/report mixing for critic_agent",
+          "status": "passed",
+          "title": "rejects legacy feedback/report mixing for critic_agent",
+          "duration": 34.0317500000001,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects incompatible consumer selection ticket_key",
+          "status": "passed",
+          "title": "rejects incompatible consumer selection ticket_key",
+          "duration": 26.613124999999854,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects incompatible consumer selection change_name",
+          "status": "passed",
+          "title": "rejects incompatible consumer selection change_name",
+          "duration": 26.561874999999418,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects incompatible consumer selection planning_run_id",
+          "status": "passed",
+          "title": "rejects incompatible consumer selection planning_run_id",
+          "duration": 27.08300000000054,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects incompatible consumer selection plan_id",
+          "status": "passed",
+          "title": "rejects incompatible consumer selection plan_id",
+          "duration": 28.290124999999534,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects incompatible consumer selection revision",
+          "status": "passed",
+          "title": "rejects incompatible consumer selection revision",
+          "duration": 29.023333999999522,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects incompatible consumer selection plan_sha256",
+          "status": "passed",
+          "title": "rejects incompatible consumer selection plan_sha256",
+          "duration": 30.11145899999974,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects an obsolete consumer run even when the baseline content is identical",
+          "status": "passed",
+          "title": "rejects an obsolete consumer run even when the baseline content is identical",
+          "duration": 37.87420799999927,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator captures the consumer request before awaiting selection",
+          "status": "passed",
+          "title": "captures the consumer request before awaiting selection",
+          "duration": 36.005458000000544,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator prepares inputs from its own workspace while cwd points to a foreign project",
+          "status": "passed",
+          "title": "prepares inputs from its own workspace while cwd points to a foreign project",
+          "duration": 36.993915999999444,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects report changes while preparing report inputs",
+          "status": "passed",
+          "title": "rejects report changes while preparing report inputs",
+          "duration": 53.20579199999975,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects planning-state changes while preparing report inputs",
+          "status": "passed",
+          "title": "rejects planning-state changes while preparing report inputs",
+          "duration": 53.152916000000005,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects cancellation changes while preparing report inputs",
+          "status": "passed",
+          "title": "rejects cancellation changes while preparing report inputs",
+          "duration": 54.32383300000038,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects cancellation before preparation",
+          "status": "passed",
+          "title": "rejects cancellation before preparation",
+          "duration": 26.067957999999635,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator keeps ordinary runAgent on its legacy path",
+          "status": "passed",
+          "title": "keeps ordinary runAgent on its legacy path",
+          "duration": 40.43341599999985,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects optional feedback that appears after the report set was captured",
+          "status": "passed",
+          "title": "rejects optional feedback that appears after the report set was captured",
+          "duration": 35.28233300000011,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects non-consumer agents before reading selection artifacts",
+          "status": "passed",
+          "title": "rejects non-consumer agents before reading selection artifacts",
+          "duration": 31.40625000000091,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects late report changes during the last baseline read",
+          "status": "passed",
+          "title": "rejects late report changes during the last baseline read",
+          "duration": 57.36579200000051,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects late optional changes during the last baseline read",
+          "status": "passed",
+          "title": "rejects late optional changes during the last baseline read",
+          "duration": 56.65187499999956,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects late cancel changes during the last baseline read",
+          "status": "passed",
+          "title": "rejects late cancel changes during the last baseline read",
+          "duration": 56.61845899999935,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects late baseline changes during the last baseline read",
+          "status": "passed",
+          "title": "rejects late baseline changes during the last baseline read",
+          "duration": 56.31208300000071,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects late session changes during the last baseline read",
+          "status": "passed",
+          "title": "rejects late session changes during the last baseline read",
+          "duration": 69.22291700000096,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a late directory replacement in the bounded final read",
+          "status": "passed",
+          "title": "rejects a late directory replacement in the bounded final read",
+          "duration": 59.96612500000083,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a late oversized replacement in the bounded final read",
+          "status": "passed",
+          "title": "rejects a late oversized replacement in the bounded final read",
+          "duration": 59.31254199999967,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a late external-link replacement in the bounded final read",
+          "status": "passed",
+          "title": "rejects a late external-link replacement in the bounded final read",
+          "duration": 58.05212500000016,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator rejects a late FIFO without blocking the final read",
+          "status": "passed",
+          "title": "rejects a late FIFO without blocking the final read",
+          "duration": 59.92729099999997,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Host verification coordinated by AgentOrchestrator"
+          ],
+          "fullName": "Host verification coordinated by AgentOrchestrator stops verification if cancelled at the end of shared baseline selection",
+          "status": "passed",
+          "title": "stops verification if cancelled at the end of shared baseline selection",
+          "duration": 32.03212499999972,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237870337,
+      "endTime": 1796237878393.0322,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/planning-progress-coordinator.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "SessionManager runtime bridge"
+          ],
+          "fullName": "SessionManager runtime bridge creates ticket, session, and change runtime state from a Jira-backed purpose flow",
+          "status": "passed",
+          "title": "creates ticket, session, and change runtime state from a Jira-backed purpose flow",
+          "duration": 33.228834000000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "SessionManager runtime bridge"
+          ],
+          "fullName": "SessionManager runtime bridge tracks pause, resume, and cancel transitions in runtime state",
+          "status": "passed",
+          "title": "tracks pause, resume, and cancel transitions in runtime state",
+          "duration": 12.177625000000006,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "SessionManager runtime bridge"
+          ],
+          "fullName": "SessionManager runtime bridge starts a fresh runtime session after cancelling the previous session for the same ticket",
+          "status": "passed",
+          "title": "starts a fresh runtime session after cancelling the previous session for the same ticket",
+          "duration": 8.507666999999998,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "SessionManager runtime bridge"
+          ],
+          "fullName": "SessionManager runtime bridge does not inherit spec-ready ticket state or stale change references into a new session for the same ticket",
+          "status": "passed",
+          "title": "does not inherit spec-ready ticket state or stale change references into a new session for the same ticket",
+          "duration": 14.567457999999988,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "SessionManager runtime bridge"
+          ],
+          "fullName": "SessionManager runtime bridge records blocked and successful archive outcomes on runtime state",
+          "status": "passed",
+          "title": "records blocked and successful archive outcomes on runtime state",
+          "duration": 16.90783300000004,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "SessionManager runtime bridge"
+          ],
+          "fullName": "SessionManager runtime bridge can record archive outcome for a change without an active timer session lookup",
+          "status": "passed",
+          "title": "can record archive outcome for a change without an active timer session lookup",
+          "duration": 14.692874999999958,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "SessionManager runtime bridge"
+          ],
+          "fullName": "SessionManager runtime bridge keeps ticket state aligned with change state on active-session refresh",
+          "status": "passed",
+          "title": "keeps ticket state aligned with change state on active-session refresh",
+          "duration": 16.82583299999999,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873042,
+      "endTime": 1796237873158.826,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/session-manager.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "StateEngine"
+          ],
+          "fullName": "StateEngine allows escalating from spec-ready to human escalation required",
+          "status": "passed",
+          "title": "allows escalating from spec-ready to human escalation required",
+          "duration": 0.9404169999999965,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "StateEngine"
+          ],
+          "fullName": "StateEngine allows returning from human escalation required to under review",
+          "status": "passed",
+          "title": "allows returning from human escalation required to under review",
+          "duration": 0.2732499999999902,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "StateEngine"
+          ],
+          "fullName": "StateEngine allows returning from under review to in execution after implementation approval",
+          "status": "passed",
+          "title": "allows returning from under review to in execution after implementation approval",
+          "duration": 0.10462499999999864,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1796237873837,
+      "endTime": 1796237873838.2732,
+      "status": "passed",
+      "message": "",
+      "name": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/state-engine.test.ts"
+    }
+  ]
+}

@@ -477,7 +477,7 @@ See the full terminal reference in [CLI](docs/cli.md) and the full walkthrough i
 
 ## Documentación del runtime agéntico
 
-Estado documentado: **2026-12-01**. Esta sección reúne el flujo de desarrollo, los diez agentes, sus conexiones a IA, los contratos, los controles y los diagramas del código implementado. El objetivo de la iniciativa AIC es conectar progresivamente todos los agentes a una capa común de IA; hoy conviven cuatro integraciones legacy y el piloto Planning opt-in.
+Estado documentado: **2026-12-02**. Esta sección reúne el flujo de desarrollo, los diez agentes, sus conexiones a IA, los contratos, los controles y los diagramas del código implementado. El objetivo de la iniciativa AIC es conectar progresivamente todos los agentes a una capa común de IA; hoy conviven cuatro integraciones legacy y el piloto Planning opt-in.
 
 ### Índice de documentación
 
@@ -499,6 +499,14 @@ Estado documentado: **2026-12-01**. Esta sección reúne el flujo de desarrollo,
 16. [Mapas editables y mantenimiento documental](#runtime-mantenimiento)
 17. [Progreso por paso y verificaciones](#runtime-progreso)
 18. [Entrada dual de consumidores v1/v2](#runtime-consumidores-v2)
+19. [Preparación de entradas desde Orchestrator](#runtime-preparacion-consumidores)
+20. [Prioridad por capas y procedencia de reportes](#runtime-prioridad-capas)
+21. [Auditoría y plan de pruebas por impacto](#runtime-auditoria-pruebas)
+22. [Vinculación persistida de reportes y runs](#runtime-reportes-persistidos)
+23. [Verificación de consumidores y vigencia entre fases](#runtime-verificacion-consumidores)
+24. [Perfiles del proyecto por archivo y hash](#runtime-perfiles-proyecto)
+25. [Publicación de reportes con selección activa](#runtime-publicacion-reportes)
+26. [Ejecución opt-in de Validation y Delivery](#runtime-ejecucion-consumidores)
 
 <a id="runtime-alcance"></a>
 
@@ -1005,7 +1013,7 @@ osj orchestrate --until delivery
 
 ### 14. Pruebas y evidencia de coherencia
 
-Validación local de referencia (2026-12-01): **596 tests aprobados** (536 runtime/configuración, 31 archive/cierre y 29 del colector de evidencia), build TypeScript, lint de módulos modificados y validación estricta del change. El harness integrado verificó 12 baselines y 36 candidatos mock, sin llamadas a modelos reales ni promoción. La matriz CI para macOS/Linux/Windows usa un comando común y conserva reportes por plataforma. [Evidencia actual de 596 pruebas](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md) y [pendientes de plataforma de 2.7](docs/agentic-runtime/AIC-01-TASK-2.7-VERIFICATION.md): Linux/Windows siguen sin ejecución acreditada.
+Validación local de referencia (2026-12-06): **867 tests aprobados** (799 runtime/configuración, 31 archive/cierre y 37 del colector de evidencia), build TypeScript, lint de módulos modificados y validación estricta del change. El harness integrado verificó 12 baselines y 36 candidatos mock, sin llamadas a modelos reales ni promoción. La matriz CI para macOS/Linux/Windows usa un comando común y conserva reportes por plataforma. [Evidencia actual de 867 pruebas](docs/agentic-runtime/CONSUMER-READONLY-EXECUTION.md#implementación-y-evidencia) y [pendientes de plataforma de 2.7](docs/agentic-runtime/AIC-01-TASK-2.7-VERIFICATION.md): Linux/Windows siguen sin ejecución acreditada.
 
 | Corrección de auditoría | Evidencia |
 | --- | --- |
@@ -1027,7 +1035,7 @@ node bin/openspec.js validate add-shared-ai-agent-capabilities --strict
 python3 scripts/generate-runtime-coherence.py --check
 ```
 
-Para ejecutar el conjunto y conservar evidencia comparable: `node scripts/verify-agent-ai.mjs --output "DIRECTORIO_NUEVO"`. El resultado registra plataforma, versiones, huella de fuentes y resultados de tests; rechaza pruebas omitidas y nunca acredita otras plataformas por inferencia.
+Para ejecutar el conjunto y conservar evidencia comparable: `node scripts/verify-agent-ai.mjs --output "DIRECTORIO_NUEVO"`. El resultado registra plataforma, versiones, huella de fuentes y resultados de tests; rechaza omisiones inesperadas, registra los casos no aplicables declarados y nunca acredita otras plataformas por inferencia.
 
 `validate` comprueba las specs; no acredita tests de aplicación ejecutados. `ValidationAgent` tampoco es un ejecutor universal de tests/build. Los diagramas y la trazabilidad corroboran los escenarios comprobados, sin constituir una prueba formal de todo el sistema.
 
@@ -1051,7 +1059,7 @@ La iniciativa conserva **10/41 tareas completadas y ninguna epic cerrada**. El s
 | 8 | AIC-06 | Importar verificaciones confiables y añadir diagnóstico IA |
 | 9 | AIC-07 | Resúmenes/borradores de delivery y permisos de cierre auditados |
 
-El orden indica prioridad, no una dependencia lineal estricta entre todas las epics. La relación exacta está en el [plan](docs/agentic-runtime/AI-CAPABILITIES-PLAN.md) y las [tareas](openspec/changes/add-shared-ai-agent-capabilities/tasks.md). El [protocolo del piloto](test/fixtures/agent-ai/planning/protocol.json) conserva decisiones pendientes y promoción deshabilitada. La evaluación real debe fijar responsable, backend/modelo y umbrales antes de evaluar resultados.
+La tabla conserva el orden original de epics. La prioridad inmediata de implementación se rige por la [hoja de ruta por capas](docs/agentic-runtime/LAYERED-IMPLEMENTATION-ROADMAP.md), actualizada al 2026-12-06: perfiles, publicación y ejecución opt-in de Validation/Delivery disponibles; Implementation/Critic requieren su contrato de mutaciones. La relación de dependencias está en el [plan](docs/agentic-runtime/AI-CAPABILITIES-PLAN.md) y las [tareas](openspec/changes/add-shared-ai-agent-capabilities/tasks.md). El [protocolo del piloto](test/fixtures/agent-ai/planning/protocol.json) conserva decisiones pendientes y promoción deshabilitada. La evaluación real debe fijar responsable, backend/modelo y umbrales antes de evaluar resultados.
 
 <a id="runtime-mantenimiento"></a>
 
@@ -1080,7 +1088,7 @@ El check verifica XML, unicidad de IDs, referencias, ramas, accesibilidad, camin
 
 ### 17. Progreso por paso y verificaciones (AIC-02 / 3.5)
 
-[Plan estructurado](docs/agentic-runtime/AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md) · [Contratos, estados, procedencia y evidencia](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md). Núcleo aislado entregado: progreso v2 por ids, VerificationReport v1, adaptadores de herramientas existentes, invalidación y lectura legacy_unverified. La integración operativa con consumidores sigue pendiente; Planning conserva deterministic/shadow. Historial inmutable y CLI `osj agent progress list/show` disponibles, siempre como evidencia histórica sin confianza vigente. 58 pruebas del núcleo, 30 de persistencia/CLI, 52 de coordinación, 31 de perfiles por fase y 27 de consumidores, 596 aprobadas en total; backlog 10/41. La API explícita `AgentOrchestrator.verifyPlanningProgress` selecciona el baseline v2 vigente, ejecuta checks del host y persiste historial ligado al run. [Contrato y flujo de verificación](docs/agentic-runtime/PLANNING-PROGRESS-ORCHESTRATION.md). La API `verifyPlanningPhase` compila perfiles del host con asignaciones explícitas de fase/check/herramienta e inputs. [Políticas por fase](docs/agentic-runtime/PHASE-VERIFICATION.md). Perfiles concretos por consumidor, conexión automática con fases y migración operativa pendientes.
+[Plan estructurado](docs/agentic-runtime/AIC-02-TASK-3.5-IMPLEMENTATION-PLAN.md) · [Contratos, estados, procedencia y evidencia](docs/agentic-runtime/PLAN-PROGRESS-VERIFICATION.md). Núcleo aislado entregado: progreso v2 por ids, VerificationReport v1, adaptadores de herramientas existentes, invalidación y lectura legacy_unverified. La integración operativa con consumidores sigue pendiente; Planning conserva deterministic/shadow. Historial inmutable y CLI `osj agent progress list/show` disponibles, siempre como evidencia histórica sin confianza vigente. 59 pruebas del núcleo, 30 de persistencia/CLI, 214 de coordinación, 63 de vinculación/publicación persistida, 37 de perfiles por fase, 23 del cargador de perfiles y 27 de consumidores, 867 aprobadas en total; backlog 10/41. La API explícita `AgentOrchestrator.verifyPlanningProgress` selecciona el baseline v2 vigente, ejecuta checks del host y persiste historial ligado al run. [Contrato y flujo de verificación](docs/agentic-runtime/PLANNING-PROGRESS-ORCHESTRATION.md). La API `verifyPlanningPhase` compila perfiles del host con asignaciones explícitas de fase/check/herramienta e inputs. [Políticas por fase](docs/agentic-runtime/PHASE-VERIFICATION.md). La API [verifyPlanningConsumer](docs/agentic-runtime/CONSUMER-VERIFICATION.md) repite prerrequisitos y controla inputs sellados. Carga de perfiles del proyecto y publicación explícita entregadas; asignaciones por criterio, conexión automática con fases y migración operativa pendientes.
 
 ## Docs
 
@@ -1183,8 +1191,94 @@ MIT
 
 ### 18. Entrada dual de consumidores v1/v2
 
-Entrega de consumidores (2026-12-01): entradas duales v1/v2 explícitas en Implementation, Critic, Validation y Delivery; identidad semántica común y rechazo de reportes incompatibles antes de ejecutar. V2 permanece unverified y bloquea archive incluso ante checkboxes completos o claims de éxito. 27 regresiones de consumidores (19 iniciales y ocho de auditoría); **596 tests locales aprobados** (536 runtime/configuración, 31 archive/cierre y 29 del colector), build, lint, harnesses mock, specs y mapas. El flujo automático sigue usando v1; selección/entrada desde Orchestrator, evidencia viva y vigencia entre fases pendientes. 3.5/3.6 parciales, 3.7 y 2.7 abiertas; backlog **10/41**.
+Entrega histórica de consumidores (2026-12-01, anterior a las secciones 19–20): entradas duales v1/v2 explícitas en Implementation, Critic, Validation y Delivery; identidad semántica común y rechazo de reportes incompatibles antes de ejecutar. V2 permanece unverified y bloquea archive incluso ante checkboxes completos o claims de éxito. 27 regresiones de consumidores (19 iniciales y ocho de auditoría); **596 tests locales aprobados** (536 runtime/configuración, 31 archive/cierre y 29 del colector), build, lint, harnesses mock, specs y mapas. El flujo automático sigue usando v1; selección/entrada desde Orchestrator, evidencia viva y vigencia entre fases pendientes. 3.5/3.6 parciales, 3.7 y 2.7 abiertas; backlog **10/41**.
 
 [Contrato completo, matriz por agente, flujo Mermaid y próximos pasos](docs/agentic-runtime/CONSUMER-PLAN-V2.md). La marca `plan_verification` vincula el contenido del plan y declara únicamente `unverified`: no es evidencia viva ni autorización de cierre. Los mapas UML/BPMN del flujo automático conservan sus transiciones v1.
 
 A36-C01/A36-C02 corregidos: entradas capturadas antes de validar y esperar; estrategia de tests y archivos conservados en ambos prompts v2. [Auditoría y evidencia de cierre](docs/agentic-runtime/AIC-02-TASK-3.6-CONSUMER-AUDIT.md).
+
+<a id="runtime-preparacion-consumidores"></a>
+
+### 19. Preparación de entradas desde Orchestrator
+
+Registro histórico de preparación (2026-12-01, corrección del 2026-12-02 anterior al contrato de procedencia de la sección 20): `AgentOrchestrator.preparePlanningConsumerInput` selecciona el baseline v2 vigente y ensambla entradas duales con reportes locales compatibles. Selección compartida con la verificación, control de lecturas y cancelación, sin ejecutar agentes ni escribir estado. 33 regresiones (23 iniciales y diez de auditoría), 85 de coordinación y **629 tests aprobados** (569 runtime/configuración, 31 archive/cierre y 29 del colector), build, lint, harnesses mock, specs y mapas. `runAgent`/`orchestrateUntil` conservan v1; procedencia de reportes por run, ejecución opt-in y evidencia viva siguen pendientes. 3.5/3.6 parciales; backlog 10/41.
+
+[Contrato, matriz de reportes, flujo y límites de vigencia](docs/agentic-runtime/PLANNING-CONSUMER-INPUT.md). La identidad del plan en un reporte no demuestra de qué ejecución provino; esta preparación no reemplaza los recibos vivos ni autoriza cierre.
+
+Corrección de preparación (2026-12-02): A36-I01/A36-I02 cerrados con comprobación final conjunta y acotada de baseline/sesión/reportes/ausencias sin ceder antes del retorno, y cancelación comprobada tras las lecturas. Diez regresiones nuevas, 85 de coordinación y **629 tests aprobados** (569 runtime/configuración, 31 archive/cierre y 29 del colector); build, lint, mocks, specs y mapas aprobados. No se activa ejecución v2 ni assisted; 3.5/3.6 parciales y backlog 10/41. [Auditoría y evidencia](docs/agentic-runtime/AIC-02-TASK-3.6-PREPARATION-AUDIT.md).
+
+<a id="runtime-prioridad-capas"></a>
+
+### 20. Prioridad por capas y procedencia de reportes
+
+Orden vigente: **procedencia → verificación/vigencia → ejecución opt-in → compatibilidad/evaluación/promoción → migración y nuevas capacidades**. Protocolo del piloto y plataformas avanzan en paralelo. El mínimo de verificación precede a la ejecución operativa; no depende de terminar todo el diagnóstico IA de Validation. [Plan completo, tareas y dependencias](docs/agentic-runtime/LAYERED-IMPLEMENTATION-ROADMAP.md).
+
+Primera unidad implementada: `consumer_scope` y `report_provenance` en Implementation, Critic, Validation y Delivery. Reportes requeridos de otro Planning run/sesión se rechazan aunque coincida el hash del plan; el ciclo se comprueba al consumir. El feedback opcional de otra planificación/sesión se excluye con una razón y conserva su archivo. [Contrato completo y evidencia](docs/agentic-runtime/CONSUMER-REPORT-PROVENANCE.md).
+
+Verificación: **655 tests aprobados**, 26 nuevos, sin fallos ni omisiones; build, lint, mocks, specs y mapas aprobados en macOS/Node 22. Falta acreditar Linux/Windows y Node 20. Ese siguiente paso histórico se entregó en las secciones 22 y 23; la prioridad actual está en la hoja de ruta por capas. Se mantiene `unverified`, archive v2 bloqueado y rutas automáticas v1. Backlog **10/41**; 3.5/3.6 siguen parciales.
+
+<a id="runtime-auditoria-pruebas"></a>
+
+### 21. Auditoría y plan de pruebas por impacto
+
+[Auditoría del 2026-12-02 cerrada](docs/agentic-runtime/AIC-02-TASK-3.6-PROVENANCE-AUDIT.md): AP-01/AP-02/AP-03 corregidos con lectura acotada por descriptor, casos no aplicables declarados para Windows y pruebas de ciclo independientes por reporte. **676 tests aprobados** en macOS/Node 22, sin fallos ni omisiones; build, lint, mocks, specs y mapas aprobados. La evidencia original de 295/655 se conserva como histórica. Windows/Linux aún necesitan ejecución nativa.
+
+[Plan de pruebas](docs/agentic-runtime/TEST-PLAN-BY-LAYER.md), actualizado tras la sección 26: 264 para iterar sobre contrato/perfil, 459 para procedencia persistida, 492 incluyendo cierre y 588 para verificación por fases; suite completa de 867 en hitos. No se eliminaron pruebas. El colector acepta solo las tres omisiones POSIX declaradas en Windows y conserva su razón; el workflow CI no cambió. El vínculo persistido se entrega en la sección 22 y la verificación explícita en la 23; la carga de perfiles se entrega en la sección 24 y la publicación en la 25 y la ejecución opt-in de Validation/Delivery en la 26. Siguen Implementation/Critic con su contrato de mutaciones. Backlog 10/41 y assisted bloqueado.
+
+<a id="runtime-reportes-persistidos"></a>
+
+### 22. Vinculación persistida de reportes y runs
+
+`sealConsumerReport` comprueba un run productor SUCCEEDED, conserva una copia exacta del reporte y publica un recibo que vincula sus hashes e identidades. La preparación v2 exige esa vinculación en los reportes que reutiliza y vuelve a comprobar run, recibo y copia antes de retornar. Un reinicio conserva el historial; replan, archivos faltantes o alteraciones invalidan su reutilización.
+
+[Contrato, operación, límites y evidencia](docs/agentic-runtime/CONSUMER-REPORT-BINDINGS.md). Se mantiene `unverified`: el sellado es una observación persistida del host, no evidencia viva ni autenticación del modelo. La publicación integrada con ejecución sigue pendiente; runAgent/orchestrateUntil conservan v1 y archive v2 permanece bloqueado.
+
+**720 tests aprobados**, 44 nuevos, sin fallos ni omisiones en macOS/Node 22; build, lint, mocks, specs y mapas aprobados. Windows/Linux siguen pendientes. Continuidad: la sección 23 implementa verificación explícita y repetición entre fases. Las secciones 24 y 25 añaden carga de perfiles y publicación explícita; sigue el ciclo de ejecución opt-in. Backlog 10/41; 3.5/3.6 parciales.
+
+<a id="runtime-verificacion-consumidores"></a>
+
+### 23. Verificación de consumidores y vigencia entre fases
+
+`AgentOrchestrator.verifyPlanningConsumer` conecta los inputs preparados y reportes sellados con un perfil revisado del host. Asigna la fase por rol, repite los checks del paso y sus dependencias en una sesión nueva, y comprueba la vigencia de reportes, registros, recibos y copias alrededor de cada herramienta y del historial. No reutiliza aprobados históricos. `verifyPlanningPhase` conserva su ejecución limitada a la fase.
+
+[API, responsabilidades por consumidor, manifiestos, política y evidencia](docs/agentic-runtime/CONSUMER-VERIFICATION.md). El resultado incluye fase, estrategia y checks ejecutados; sigue siendo historial sin autoridad vigente para archive. La sección 24 añade carga de perfiles y la 25 publicación explícita; siguen las asignaciones revisadas por criterio y el ciclo de ejecución opt-in.
+
+**744 tests aprobados**, 24 nuevos (20 iniciales y cuatro de auditoría), sin fallos ni omisiones en macOS/Node 22; build, lint, mocks, specs y mapas aprobados. Windows/Linux y Node 20 pendientes. Backlog **10/41**, 3.5/3.6 parciales; assisted y archive v2 bloqueados.
+
+CV-01/CV-02/CV-03 corregidos: el guard incluye fuentes exclusivas del perfil hasta el retorno, la lectura de logs rechaza FIFO sin bloqueo y el mapa rol/fase es inmutable. [Auditoría y evidencia de cierre](docs/agentic-runtime/AIC-02-TASK-3.6-VERIFICATION-AUDIT.md).
+
+<a id="runtime-perfiles-proyecto"></a>
+
+### 24. Perfiles del proyecto por archivo y hash
+
+`verifyPlanningConsumer` admite `profile: {ref, sha256}` además del perfil inline. El host selecciona el hash revisado; el cargador valida ruta, bytes, esquema y plan, y agrega el archivo al manifiesto y los guards. La respuesta identifica el perfil mediante profile_binding. El JSON solo referencia herramientas previamente registradas; no ejecuta comandos por sí solo.
+
+[Uso, catálogo concreto de checks OpenSpec, manifiestos y evidencia](docs/agentic-runtime/PROJECT-VERIFICATION-PROFILES.md). Se probaron los cuatro roles y herramientas reales en fixtures. Cada plan necesita asignaciones revisadas; no se instala una política universal. La sección 25 incorpora publicación explícita y la 26 ejecución de Validation/Delivery; sigue el contrato de mutaciones de Implementation/Critic.
+
+**783 tests aprobados**, 39 nuevos (29 iniciales y diez de auditoría); build, lint, mocks, specs y mapas en macOS/Node 22. Linux/Windows y Node 20 pendientes. Backlog **10/41**, 3.5/3.6 parciales; assisted y archive v2 bloqueados.
+
+PF-01/PF-02/PF-03 corregidos: guard final rechaza reemplazos y cambios de enlace durante lectura, conserva herramientas propias no enumerables y aclara las escrituras de la verificación. [Cierre y evidencia](docs/agentic-runtime/AIC-02-TASK-3.6-PROFILE-AUDIT.md#cierre-de-pf-01pf-02pf-03).
+
+<a id="runtime-publicacion-reportes"></a>
+
+### 25. Publicación de reportes con selección activa
+
+`AgentOrchestrator.publishConsumerReport` publica un resultado v2 ya observado de Implementation, Critic, Validation o Delivery. Exige un productor persistido SUCCEEDED y una selección vigente; prepara copias independientes y recibo, revalida las entradas y reemplaza el reporte operativo como punto de commit. Un fallo anterior conserva el destino; la limpieza posterior no revoca una publicación exitosa.
+
+[API, archivos, flujo Mermaid, fallos, límites y evidencia](docs/agentic-runtime/CONSUMER-REPORT-PUBLICATION.md). Es el primer incremento de la capa 3: no invoca agentes ni ejecuta checks de un perfil, y el recibo permanece recorded_unverified. La sección 26 integra contexto/perfil y ciclo de vida de Validation/Delivery; sigue definir mutaciones permitidas para Implementation/Critic. runAgent/orchestrateUntil conservan v1.
+
+**834 tests aprobados**, 51 nuevos desde el incremento de publicación (27 del almacén y 24 de integración, incluidos los cierres PUB-01/PUB-02); build, lint, mocks, specs y mapas aprobados en macOS/Node 22. Linux/Windows y Node 20 pendientes. Backlog **10/41**, 3.5/3.6 parciales; assisted y archive v2 bloqueados.
+
+PUB-01/PUB-02 corregidos: publicación y sellado validan la estructura del reporte y establecen una barrera persistente de archive antes del recibo. El control real de cierre rechaza autorizaciones anteriores y vuelve a comprobar la barrera antes de devolver permiso. La barrera permanece ante replan, sobrescritura legacy o fallos posteriores a crearla; todavía no hay una operación para liberarla. [Auditoría y evidencia](docs/agentic-runtime/AIC-02-TASK-3.6-PUBLICATION-AUDIT.md#cierre-de-pub-01pub-02).
+
+<a id="runtime-ejecucion-consumidores"></a>
+
+### 26. Ejecución opt-in de Validation y Delivery
+
+`executePlanningConsumer` ejecuta estos dos agentes con contexto capturado y permisos de lectura, registra RUNNING antes de invocar y contrasta el resultado con el plan/ciclo/productor. Después repite los checks del perfil y sus prerrequisitos, registra SUCCEEDED y publica con sello y barrera de archive. Fallos o cambios de fuentes posteriores a RUNNING llevan a FAILED si la persistencia sigue disponible; una cancelación posterior al commit no revoca un reporte ya publicado.
+
+[API, estados, fuentes, cancelación, límites y flujo Mermaid](docs/agentic-runtime/CONSUMER-READONLY-EXECUTION.md). Los checks fallidos pueden conservarse como diagnóstico; no constituyen aprobación ni evalúan el nuevo output en memoria. Validation v2 conserva plan_v2_verification fallido y validation_result=FAILED aunque pasen los checks del perfil; SUCCEEDED solo describe la ejecución del productor. No se ejecutan acciones de cierre, Jira ni modelos por esta API. Las herramientas siguen siendo funciones confiables del host. Implementation/Critic permanecen rechazados hasta definir sus mutaciones y permisos; las rutas automáticas conservan v1.
+
+**867 tests aprobados**, 33 nuevos desde la entrega anterior (27 iniciales y seis de auditoría); build, lint, mocks, specs y mapas aprobados en macOS/Node 22. Linux/Windows y Node 20 pendientes. Backlog **10/41**; 3.5/3.6 parciales, assisted y archive v2 bloqueados.
+
+EXEC-01/EXEC-02/EXEC-03 corregidos: preflight completo antes de crear el run, ausencia de directorios protegida frente a enlaces rotos y validación sobre bytes capturados de specs/tareas. También pasaron **43 pruebas de validador/CLI** fuera del colector, incluidas tres nuevas. [Auditoría y evidencia](docs/agentic-runtime/AIC-02-TASK-3.6-EXECUTION-AUDIT.md).

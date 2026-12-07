@@ -1,12 +1,15 @@
 # AIC-01 / 2.7 — Verificación nativa y evidencia
 
+Estado revisado al 2026-12-07: [ejecución de Validation/Delivery y evidencia vigente](CONSUMER-READONLY-EXECUTION.md). Las notas de entregas anteriores conservan sus conteos y pendientes históricos; la prioridad actual es el contrato de mutaciones de Implementation/Critic.
+
+
 Actualizado el 2026-11-20, hora de Montevideo. **Estado: parcial; macOS verificado, Linux y Windows pendientes.** El backlog conserva 10/41 tareas completas. Planning continúa en deterministic/shadow; esta tarea no evalúa modelos reales ni activa agentes.
 
 ## Entrega implementada
 
 1. [Comando portable de verificación](../../scripts/verify-agent-ai.mjs): build, regresión runtime/configuración/archive/cierre, pruebas del propio verificador, harness mock, specs estrictas y coherencia de mapas.
 2. [Prueba de CLI en proceso nativo](../../test/core/runtime/ai-promotion-process.test.ts): registro, verificación, revocación y rechazo de escape de evidencia desde un workspace con espacios y Unicode, con configuración aislada y argv sin shell. Comprueba que los comandos no cambien el modo configurado.
-3. [Regresiones del colector](../../test/scripts/agent-ai-verification.test.ts): un exit code cero no sustituye el reporte de tests; rechaza reportes incompletos, vacíos o con omisiones, fallos de proceso, ejecutables ausentes y timeout. La validación cruza contadores con aserciones individuales y exige todos los archivos de prueba previstos, sin fijar el total de tests. La huella incluye archivos nuevos locales; conserva los bytes de fixtures de Planning y normaliza CRLF en otros formatos textuales conocidos.
+3. [Regresiones del colector](../../test/scripts/agent-ai-verification.test.ts): un exit code cero no sustituye el reporte de tests; rechaza reportes incompletos, vacíos o con omisiones, fallos de proceso, ejecutables ausentes y timeout. La validación cruza contadores con aserciones individuales y exige todos los archivos de prueba previstos, sin fijar el total de tests. Política vigente desde CV-02 (2026-12-03): solo tres casos FIFO declarados por archivo/nombre/razón admiten pending en Windows y se registran como not_applicable; cualquier otra omisión falla. La huella incluye archivos nuevos locales; conserva los bytes de fixtures de Planning y normaliza CRLF en otros formatos textuales conocidos.
 4. [Matriz CI](../../.github/workflows/agent-ai-pilot.yml): ejecuta el mismo comando en ubuntu-latest, macos-latest y windows-latest. Incluye archive/cierre, exporta evidencia incluso ante fallos y amplía los filtros a CLI, almacenamiento, helpers, scripts y configuración. Conserva permisos de solo lectura del repositorio.
 
 ## Evidencia comprobada
@@ -50,7 +53,7 @@ npx vitest run test/core/runtime/ai-promotion-process.test.ts
 
 1. Ejecutar la matriz con la revisión que contiene estos cambios, o ejecutar el comando nativamente en Linux y Windows sobre los mismos inputs.
 2. Conservar los tres reportes con la misma versión y valor de huella de fuentes y revisar diferencias de entorno. No mezclar un macOS local con cambios sin commit y runners que solo contienen una revisión anterior.
-3. Exigir build, regresión sin omisiones, harness, specs y mapas aprobados en las tres plataformas; investigar fallos sin convertirlos en skips para completar la matriz.
+3. Exigir build, regresión sin omisiones inesperadas (casos no aplicables declarados y registrados por plataforma), harness, specs y mapas aprobados en las tres plataformas; investigar fallos sin convertirlos en skips para completar la matriz.
 4. Solo entonces marcar 2.7 completa y pasar de 10/41 a 11/41. La preparación de CI y los tests locales por sí solos no cumplen ese cierre.
 
 Las decisiones del piloto real (1.1/1.4), su evaluación (3.3/3.4) y la compatibilidad/activación de consumidores (3.5–3.8) continúan pendientes. No se publica código ni se ejecuta un workflow remoto como efecto secundario del comando local.
@@ -58,3 +61,7 @@ Las decisiones del piloto real (1.1/1.4), su evaluación (3.3/3.4) y la compatib
 ## Correcciones de auditoría del 2026-11-20
 
 Los cuatro hallazgos A27-01–A27-04 están corregidos y verificados localmente: timeout acotado, reporte íntegro, finales de línea coherentes y destino de evidencia seguro. Se agregaron 20 regresiones (29 del colector en total); la ejecución completa aprobó 398 tests y los seis pasos. La evidencia anterior del 2026-11-19 se conserva como histórica. [Auditoría y cierre](AIC-01-TASK-2.7-AUDIT.md). Linux/Windows siguen pendientes; 2.7 permanece abierta.
+
+Cierre de auditoría de procedencia (2026-12-02): AP-01/AP-02/AP-03 corregidos. Captura/revalidación usan lectura acotada por descriptor; Planning comprueba cancelación alrededor de lecturas. El colector registra solo dos casos FIFO explícitamente no aplicables en Windows, rechazando otras omisiones. Los consumidores tienen seis pruebas independientes de ciclo y exclusión de feedback Validation. **676 tests aprobados** en macOS/Node 22 (608 runtime/configuración, 31 archive/cierre, 37 colector), build, lint, mocks, specs y mapas. [Cierre y evidencia](AIC-02-TASK-3.6-PROVENANCE-AUDIT.md). Linux/Windows siguen pendientes; backlog 10/41. Próximo bloque: contrastar reportes con runs y artefactos persistidos.
+
+Auditoría de verificación (2026-12-03): CV-01/CV-02/CV-03 corregidos: guard inmediato/final incluye fuentes exclusivas del perfil, logs con lectura acotada y rechazo de FIFO sin bloqueo, mapa rol/fase inmutable. **744 tests aprobados** (676 runtime/configuración, 31 archive/cierre, 37 colector), build, lint, mocks, specs y mapas en macOS/Node 22. Cuatro regresiones nuevas; política Windows con tres excepciones FIFO explícitas, sin acreditar Windows/Linux. [Hallazgos y evidencia actual](AIC-02-TASK-3.6-VERIFICATION-AUDIT.md). 3.5/3.6 parciales, backlog 10/41; assisted y archive v2 bloqueados.

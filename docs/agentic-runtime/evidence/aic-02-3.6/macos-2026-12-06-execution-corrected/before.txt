@@ -1,0 +1,612 @@
+
+ RUN  v3.2.4 /Users/pm-ebrana/Documents/Replace/OpenSpec
+
+ ❯ test/core/runtime/planning-progress-coordinator.test.ts (214 tests | 6 failed | 208 skipped) 2261ms
+   ↓ Host verification coordinated by AgentOrchestrator > runs only phase-assigned tools and never merges previous phase approvals
+   ↓ Host verification coordinated by AgentOrchestrator > executes a captured class method through coordinator copies and persists its observed log
+   ↓ Host verification coordinated by AgentOrchestrator > revalidates the current Planning selection through the phase API
+   ↓ Host verification coordinated by AgentOrchestrator > stops phase checks when a declared source changes
+   ↓ Host verification coordinated by AgentOrchestrator > runs real document validation and a local command through phase tool bindings
+   ↓ Host verification coordinated by AgentOrchestrator > executes authorized checks, persists a run-bound record and preserves operational artifacts
+   ↓ Host verification coordinated by AgentOrchestrator > observes an actual local command through the host adapter
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a different selected ticket_key before running checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a different selected change_name before running checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a different selected planning_run_id before running checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a different selected plan_id before running checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a different selected revision before running checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a different selected plan_sha256 before running checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects an old Planning run even when its plan digest is unchanged
+   ↓ Host verification coordinated by AgentOrchestrator > links a new Planning run to history and invalidates its previous snapshot
+   ↓ Host verification coordinated by AgentOrchestrator > refuses to select the candidate from a genuine shadow Planning run
+   ↓ Host verification coordinated by AgentOrchestrator > rejects changed root before invoking producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects changed review before invoking producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects changed context before invoking producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects changed tasks before invoking producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects changed legacy before invoking producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects changed blocked before invoking producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects unknown before running any check
+   ↓ Host verification coordinated by AgentOrchestrator > rejects duplicate before running any check
+   ↓ Host verification coordinated by AgentOrchestrator > rejects wrong-kind before running any check
+   ↓ Host verification coordinated by AgentOrchestrator > rejects wrong-policy before running any check
+   ↓ Host verification coordinated by AgentOrchestrator > keeps failed checks and their dependants blocked in the recorded result
+   ↓ Host verification coordinated by AgentOrchestrator > does not recover approvals from a previous record when checks are omitted
+   ↓ Host verification coordinated by AgentOrchestrator > rejects an absent previous record before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > captures selection, policy, inputs and producer functions before awaiting context
+   ↓ Host verification coordinated by AgentOrchestrator > honors cancellation before verification without recording completion
+   ↓ Host verification coordinated by AgentOrchestrator > honors cancellation during verification without recording completion
+   ↓ Host verification coordinated by AgentOrchestrator > stops if a new Planning run replaces the selection while a check is executing
+   ↓ Host verification coordinated by AgentOrchestrator > does not borrow a foreign session with the same ticket/change when its own session is absent
+   ↓ Host verification coordinated by AgentOrchestrator > reads its own session and leaves cwd and foreign runtime untouched when cwd is another project
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a local session file whose cwd points at another workspace
+   ↓ Host verification coordinated by AgentOrchestrator > stops if the local active session is removed during a check
+   ↓ Host verification coordinated by AgentOrchestrator > stops if the local active session is changed-scope during a check
+   ↓ Host verification coordinated by AgentOrchestrator > does not hydrate Jira or synchronize runtime while checking an active session
+   ↓ Host verification coordinated by AgentOrchestrator > accepts a Planning root alias with a session also using the alias: false
+   ↓ Host verification coordinated by AgentOrchestrator > accepts a Planning root alias with a session also using the alias: true
+   ↓ Host verification coordinated by AgentOrchestrator > rejects foreign invocation workspace roots
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing invocation workspace roots
+   ↓ Host verification coordinated by AgentOrchestrator > rejects relative invocation workspace roots
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mismatched request/agent_name identity before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mismatched request/run_id identity before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mismatched request/backend_name identity before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mismatched request/model identity before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mismatched request/prompt_version identity before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mismatched request/output_schema_version identity before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mismatched request/context_snapshot_id identity before executing producers
+   ↓ Host verification coordinated by AgentOrchestrator > accepts a valid prepared manual shadow baseline without reconstructing missing candidate outputs
+   ↓ Host verification coordinated by AgentOrchestrator > prepares current dual inputs without writes, backends, verification or runtime hydration
+   ↓ Host verification coordinated by AgentOrchestrator > prepares usable inputs for all four consumers from persisted reports while keeping archive blocked
+   ↓ Host verification coordinated by AgentOrchestrator > verifies a prepared Validation consumer by replaying prerequisite checks in a fresh session
+   ↓ Host verification coordinated by AgentOrchestrator > verifies Implementation without requiring output reports or adopting later phase checks
+   ↓ Host verification coordinated by AgentOrchestrator > verifies the reviewed profile for critic_agent without granting archive
+   ↓ Host verification coordinated by AgentOrchestrator > verifies the reviewed profile for delivery_agent without granting archive
+   ↓ Host verification coordinated by AgentOrchestrator > rejects an unconfigured consumer phase before executing tools
+   ↓ Host verification coordinated by AgentOrchestrator > captures the consumer profile and tool methods before preparing inputs
+   ↓ Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed report during a check
+   ↓ Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed run during a check
+   ↓ Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed receipt during a check
+   ↓ Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed artifact during a check
+   ↓ Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed optional during a check
+   ↓ Host verification coordinated by AgentOrchestrator > checks absent feedback immediately before the tool callback, after session revalidation starts
+   ↓ Host verification coordinated by AgentOrchestrator > verifies implementation_agent through a pinned project profile
+   ↓ Host verification coordinated by AgentOrchestrator > verifies critic_agent through a pinned project profile
+   ↓ Host verification coordinated by AgentOrchestrator > verifies validation_agent through a pinned project profile
+   ↓ Host verification coordinated by AgentOrchestrator > verifies delivery_agent through a pinned project profile
+   ↓ Host verification coordinated by AgentOrchestrator > captures the project profile pin and callbacks before awaiting preparation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a pinned profile with incompatible hash before tools
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a pinned profile with incompatible plan before tools
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a pinned profile with incompatible unconfigured before tools
+   ↓ Host verification coordinated by AgentOrchestrator > rejects profile edits during tool without making history current
+   ↓ Host verification coordinated by AgentOrchestrator > rejects profile edits during publication without making history current
+   ↓ Host verification coordinated by AgentOrchestrator > runs OpenSpec validation and an actual local assertion through the persisted profile
+   ↓ Host verification coordinated by AgentOrchestrator > preserves own non-enumerable tool entries for an inline profile
+   ↓ Host verification coordinated by AgentOrchestrator > preserves own non-enumerable tool entries for an file profile
+   ↓ Host verification coordinated by AgentOrchestrator > still rejects inherited tool registry entries for a file profile
+   ↓ Host verification coordinated by AgentOrchestrator > rejects profile replace within the final return guard
+   ↓ Host verification coordinated by AgentOrchestrator > rejects profile retarget within the final return guard
+   ↓ Host verification coordinated by AgentOrchestrator > guards profile-only inputs immediately before invoking a consumer tool
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a profile-only input changed after history publication
+   ↓ Host verification coordinated by AgentOrchestrator > stops subsequent consumer checks when cancelled by a running tool
+   ↓ Host verification coordinated by AgentOrchestrator > records a failed prerequisite without borrowing previous approvals
+   ↓ Host verification coordinated by AgentOrchestrator > rejects consumer verification when cancelled before preparing inputs
+   ↓ Host verification coordinated by AgentOrchestrator > publishes and seals an observed implementation_agent result under the active selection
+   ↓ Host verification coordinated by AgentOrchestrator > publishes and seals an observed critic_agent result under the active selection
+   ↓ Host verification coordinated by AgentOrchestrator > publishes and seals an observed validation_agent result under the active selection
+   ↓ Host verification coordinated by AgentOrchestrator > publishes and seals an observed delivery_agent result under the active selection
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible publication plan without replacing the old report
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible publication producer without replacing the old report
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible publication cycle without replacing the old report
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a replan during publication staging and keeps the previous operational report
+   ↓ Host verification coordinated by AgentOrchestrator > blocks previous archive authority when publishing implementation_agent
+   ↓ Host verification coordinated by AgentOrchestrator > blocks previous archive authority when publishing critic_agent
+   ↓ Host verification coordinated by AgentOrchestrator > blocks previous archive authority when publishing validation_agent
+   ↓ Host verification coordinated by AgentOrchestrator > blocks previous archive authority when publishing delivery_agent
+   ↓ Host verification coordinated by AgentOrchestrator > revokes prior decision authority and keeps it blocked after legacy overwrite and replan
+   ↓ Host verification coordinated by AgentOrchestrator > revokes prior change authority and keeps it blocked after legacy overwrite and replan
+   ↓ Host verification coordinated by AgentOrchestrator > blocks a barrier created during the final archive-decision read
+   ↓ Host verification coordinated by AgentOrchestrator > does not reuse an already approved archive request for a published v2 output
+   ↓ Host verification coordinated by AgentOrchestrator > refuses to approve pending archive requests after a v2 publication
+   ↓ Host verification coordinated by AgentOrchestrator > blocks pre-barrier v2 artifacts and fails closed when a report cannot be inspected
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing and wrongly typed fields in implementation_agent before replacing its output
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing and wrongly typed fields in critic_agent before replacing its output
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing and wrongly typed fields in validation_agent before replacing its output
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing and wrongly typed fields in delivery_agent before replacing its output
+   ↓ Host verification coordinated by AgentOrchestrator > rejects the metadata-only Implementation report before publication and preserves usable Critic input
+   ↓ Host verification coordinated by AgentOrchestrator > rejects malformed stored report structure before preparing a consumer
+   ↓ Host verification coordinated by AgentOrchestrator > executes opt-in validation_agent with a fresh run, checks and sealed output
+   ↓ Host verification coordinated by AgentOrchestrator > executes opt-in delivery_agent with a fresh run, checks and sealed output
+   ↓ Host verification coordinated by AgentOrchestrator > executes opt-in validation_agent with a pinned file profile
+   ↓ Host verification coordinated by AgentOrchestrator > executes opt-in delivery_agent with a pinned file profile
+   ↓ Host verification coordinated by AgentOrchestrator > captures execution context and enforces read-only permissions with RUNNING persisted before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mutating execution role implementation_agent before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects mutating execution role critic_agent before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution preflight mismatch in context
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution preflight mismatch in cycle
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution preflight mismatch in profile
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution preflight mismatch in own-output
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution already cancelled without invoking consumers or checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a late consumer result after execution cancel
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a late consumer result after execution timeout
+   ↓ Host verification coordinated by AgentOrchestrator > fails the execution run on throw before publication
+   ↓ Host verification coordinated by AgentOrchestrator > fails the execution run on invalid-output before publication
+   ↓ Host verification coordinated by AgentOrchestrator > fails the execution run on foreign-producer before publication
+   ↓ Host verification coordinated by AgentOrchestrator > fails the execution run on envelope before publication
+   ↓ Host verification coordinated by AgentOrchestrator > fails the execution run on replan before publication
+   ↓ Host verification coordinated by AgentOrchestrator > invalidates execution when a profile source changes during post-execution verification
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution when Validation specs edit during checks
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution when Validation specs add during checks
+   ↓ Host verification coordinated by AgentOrchestrator > fails execution cancelled during an uncooperative verification tool and ignores its late success
+   ↓ Host verification coordinated by AgentOrchestrator > publishes read-only diagnostics with failed checks without claiming verified completion
+   ↓ Host verification coordinated by AgentOrchestrator > marks execution FAILED when publication fails after producer success was persisted
+   ↓ Host verification coordinated by AgentOrchestrator > fails execution without publishing when persisting SUCCEEDED fails
+   × Host verification coordinated by AgentOrchestrator > EXEC-01 rejects invalid-id history before invoking execution 345ms
+     → expected "run" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st run call:
+
+    Array [
+      Object {
+        "consumer_scope": [Object],
+        "critic_report": [Object],
+        "execution_plan": [Object],
+        "execution_plan_v2": [Object],
+        "implementation_report": [Object],
+        "normalized_context": [Object],
+      },
+      Object {
+        "envelope": [Object],
+        "existingNormalizedContext": [Object],
+        "projectConfig": null,
+        "projectRoot": "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ qduKCa",
+        "runtimeSnapshot": [Object],
+        "sessionManager": [SessionManager],
+        "signal": [AbortSignal],
+        "ticket": [Object],
+        "timerSession": [Object],
+      },
+    ]
+
+
+Number of calls: 1
+
+   × Host verification coordinated by AgentOrchestrator > EXEC-01 rejects absent-record history before invoking execution 279ms
+     → expected "run" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st run call:
+
+    Array [
+      Object {
+        "consumer_scope": [Object],
+        "critic_report": [Object],
+        "execution_plan": [Object],
+        "execution_plan_v2": [Object],
+        "implementation_report": [Object],
+        "normalized_context": [Object],
+      },
+      Object {
+        "envelope": [Object],
+        "existingNormalizedContext": [Object],
+        "projectConfig": null,
+        "projectRoot": "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ gGeKjB",
+        "runtimeSnapshot": [Object],
+        "sessionManager": [SessionManager],
+        "signal": [AbortSignal],
+        "ticket": [Object],
+        "timerSession": [Object],
+      },
+    ]
+
+
+Number of calls: 1
+
+   × Host verification coordinated by AgentOrchestrator > EXEC-01 rejects an oversized combined profile/spec manifest before invoking execution 321ms
+     → expected "run" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st run call:
+
+    Array [
+      Object {
+        "consumer_scope": [Object],
+        "critic_report": [Object],
+        "execution_plan": [Object],
+        "execution_plan_v2": [Object],
+        "implementation_report": [Object],
+        "normalized_context": [Object],
+      },
+      Object {
+        "envelope": [Object],
+        "existingNormalizedContext": [Object],
+        "projectConfig": null,
+        "projectRoot": "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ yDrWo0",
+        "runtimeSnapshot": [Object],
+        "sessionManager": [SessionManager],
+        "signal": [AbortSignal],
+        "ticket": [Object],
+        "timerSession": [Object],
+      },
+    ]
+
+
+Number of calls: 1
+
+   × Host verification coordinated by AgentOrchestrator > EXEC-01 rejects an own-output alias added by automatic spec capture before execution 650ms
+     → promise resolved "{ status: 'SUCCEEDED', …(5) }" instead of rejecting
+   × Host verification coordinated by AgentOrchestrator > EXEC-02 rejects a dangling link replacing an absent specs directory 31ms
+     → expected [Function] to throw an error
+   × Host verification coordinated by AgentOrchestrator > EXEC-03 validates captured specs and tasks without reopening them in the agent 633ms
+     → expected [ …(2) ] to deeply equal []
+   ↓ Host verification coordinated by AgentOrchestrator > keeps execution successful when cancellation arrives during post-commit cleanup
+   ↓ Host verification coordinated by AgentOrchestrator > requires a persisted producer and seal rather than accepting matching metadata alone
+   ↓ Host verification coordinated by AgentOrchestrator > returns verified binding references after constructing a new orchestrator
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a missing persisted run during preparation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a missing persisted artifact during preparation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a missing persisted receipt during preparation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late run changes after binding validation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late artifact changes after binding validation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late receipt changes after binding validation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects required reports from a replaced Planning run despite an identical plan hash
+   ↓ Host verification coordinated by AgentOrchestrator > excludes optional feedback from another planning_run_id with a trace and without rewriting it
+   ↓ Host verification coordinated by AgentOrchestrator > excludes optional feedback from another session_id with a trace and without rewriting it
+   ↓ Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible workspace_root rather than hiding it as old feedback
+   ↓ Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible ticket_key rather than hiding it as old feedback
+   ↓ Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible change_name rather than hiding it as old feedback
+   ↓ Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible producer_agent rather than hiding it as old feedback
+   ↓ Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible plan_sha256 rather than hiding it as old feedback
+   ↓ Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in planning_run_id
+   ↓ Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in session_id
+   ↓ Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in workspace_root
+   ↓ Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in ticket_key
+   ↓ Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in change_name
+   ↓ Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in producer_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects unbound v2 reports in scoped preparation for implementation_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects unbound v2 reports in scoped preparation for critic_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects another cycle in critic_agent at implementation_report independently
+   ↓ Host verification coordinated by AgentOrchestrator > rejects another cycle in validation_agent at implementation_report independently
+   ↓ Host verification coordinated by AgentOrchestrator > rejects another cycle in validation_agent at critic_report independently
+   ↓ Host verification coordinated by AgentOrchestrator > rejects another cycle in delivery_agent at implementation_report independently
+   ↓ Host verification coordinated by AgentOrchestrator > rejects another cycle in delivery_agent at critic_report independently
+   ↓ Host verification coordinated by AgentOrchestrator > rejects another cycle in delivery_agent at validation_report independently
+   ↓ Host verification coordinated by AgentOrchestrator > excludes Validation feedback from another planning_run_id independently
+   ↓ Host verification coordinated by AgentOrchestrator > excludes Validation feedback from another session_id independently
+   ↓ Host verification coordinated by AgentOrchestrator > allows same-scope feedback from a different cycle without treating it as completion evidence
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in agent_name before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in workspace_root before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in ticket_key before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in change_name before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in session_id before invocation
+   ↓ Host verification coordinated by AgentOrchestrator > rejects downgrading a scoped report to an unbound direct input
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing required reports for critic_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing required reports for validation_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects missing required reports for delivery_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects legacy feedback/report mixing for implementation_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects legacy feedback/report mixing for critic_agent
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection ticket_key
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection change_name
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection planning_run_id
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection plan_id
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection revision
+   ↓ Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection plan_sha256
+   ↓ Host verification coordinated by AgentOrchestrator > rejects an obsolete consumer run even when the baseline content is identical
+   ↓ Host verification coordinated by AgentOrchestrator > captures the consumer request before awaiting selection
+   ↓ Host verification coordinated by AgentOrchestrator > prepares inputs from its own workspace while cwd points to a foreign project
+   ↓ Host verification coordinated by AgentOrchestrator > rejects report changes while preparing report inputs
+   ↓ Host verification coordinated by AgentOrchestrator > rejects planning-state changes while preparing report inputs
+   ↓ Host verification coordinated by AgentOrchestrator > rejects cancellation changes while preparing report inputs
+   ↓ Host verification coordinated by AgentOrchestrator > rejects cancellation before preparation
+   ↓ Host verification coordinated by AgentOrchestrator > keeps ordinary runAgent on its legacy path
+   ↓ Host verification coordinated by AgentOrchestrator > rejects optional feedback that appears after the report set was captured
+   ↓ Host verification coordinated by AgentOrchestrator > rejects non-consumer agents before reading selection artifacts
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late report changes during the last baseline read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late optional changes during the last baseline read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late cancel changes during the last baseline read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late baseline changes during the last baseline read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects late session changes during the last baseline read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a late directory replacement in the bounded final read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a late oversized replacement in the bounded final read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a late external-link replacement in the bounded final read
+   ↓ Host verification coordinated by AgentOrchestrator > rejects a late FIFO without blocking the final read
+   ↓ Host verification coordinated by AgentOrchestrator > stops verification if cancelled at the end of shared baseline selection
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/core/runtime/planning-progress-coordinator.test.ts > Host verification coordinated by AgentOrchestrator > EXEC-01 rejects invalid-id history before invoking execution
+AssertionError: expected "run" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st run call:
+
+    Array [
+      Object {
+        "consumer_scope": [Object],
+        "critic_report": [Object],
+        "execution_plan": [Object],
+        "execution_plan_v2": [Object],
+        "implementation_report": [Object],
+        "normalized_context": [Object],
+      },
+      Object {
+        "envelope": [Object],
+        "existingNormalizedContext": [Object],
+        "projectConfig": null,
+        "projectRoot": "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ qduKCa",
+        "runtimeSnapshot": [Object],
+        "sessionManager": [SessionManager],
+        "signal": [AbortSignal],
+        "ticket": [Object],
+        "timerSession": [Object],
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ test/core/runtime/planning-progress-coordinator.test.ts:1089:21
+    1087|     const previousRecordId = kind === 'invalid-id' ? 'invalid' : '1111…
+    1088|     await expect(orchestrator.executePlanningConsumer({ ...input, prev…
+    1089|     expect(spy).not.toHaveBeenCalled(); expectNoChecks();
+       |                     ^
+    1090|   });
+    1091|   it('EXEC-01 rejects an oversized combined profile/spec manifest befo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  test/core/runtime/planning-progress-coordinator.test.ts > Host verification coordinated by AgentOrchestrator > EXEC-01 rejects absent-record history before invoking execution
+AssertionError: expected "run" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st run call:
+
+    Array [
+      Object {
+        "consumer_scope": [Object],
+        "critic_report": [Object],
+        "execution_plan": [Object],
+        "execution_plan_v2": [Object],
+        "implementation_report": [Object],
+        "normalized_context": [Object],
+      },
+      Object {
+        "envelope": [Object],
+        "existingNormalizedContext": [Object],
+        "projectConfig": null,
+        "projectRoot": "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ gGeKjB",
+        "runtimeSnapshot": [Object],
+        "sessionManager": [SessionManager],
+        "signal": [AbortSignal],
+        "ticket": [Object],
+        "timerSession": [Object],
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ test/core/runtime/planning-progress-coordinator.test.ts:1089:21
+    1087|     const previousRecordId = kind === 'invalid-id' ? 'invalid' : '1111…
+    1088|     await expect(orchestrator.executePlanningConsumer({ ...input, prev…
+    1089|     expect(spy).not.toHaveBeenCalled(); expectNoChecks();
+       |                     ^
+    1090|   });
+    1091|   it('EXEC-01 rejects an oversized combined profile/spec manifest befo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  test/core/runtime/planning-progress-coordinator.test.ts > Host verification coordinated by AgentOrchestrator > EXEC-01 rejects an oversized combined profile/spec manifest before invoking execution
+AssertionError: expected "run" to not be called at all, but actually been called 1 times
+
+Received: 
+
+  1st run call:
+
+    Array [
+      Object {
+        "consumer_scope": [Object],
+        "critic_report": [Object],
+        "execution_plan": [Object],
+        "execution_plan_v2": [Object],
+        "implementation_report": [Object],
+        "normalized_context": [Object],
+      },
+      Object {
+        "envelope": [Object],
+        "existingNormalizedContext": [Object],
+        "projectConfig": null,
+        "projectRoot": "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ yDrWo0",
+        "runtimeSnapshot": [Object],
+        "sessionManager": [SessionManager],
+        "signal": [AbortSignal],
+        "ticket": [Object],
+        "timerSession": [Object],
+      },
+    ]
+
+
+Number of calls: 1
+
+ ❯ test/core/runtime/planning-progress-coordinator.test.ts:1097:21
+    1095|     const entries = await fs.readdir(specs); await fs.appendFile(path.…
+    1096|     await expect(orchestrator.executePlanningConsumer(input)).rejects.…
+    1097|     expect(spy).not.toHaveBeenCalled(); expectNoChecks();
+       |                     ^
+    1098|   });
+    1099|   it('EXEC-01 rejects an own-output alias added by automatic spec capt…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  test/core/runtime/planning-progress-coordinator.test.ts > Host verification coordinated by AgentOrchestrator > EXEC-01 rejects an own-output alias added by automatic spec capture before execution
+AssertionError: promise resolved "{ status: 'SUCCEEDED', …(5) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "output": {
++     "archive_eligible": false,
++     "checks": [
++       {
++         "details": "2 error(s), 0 warning(s)",
++         "name": "openspec_validate",
++         "status": "failed",
++       },
++       {
++         "details": "1 blocking critic finding(s) remain.",
++         "name": "critic_review",
++         "status": "failed",
++       },
++       {
++         "details": "0/5 task(s) complete in tasks.md.",
++         "name": "tasks_complete",
++         "status": "failed",
++       },
++       {
++         "details": "Live v2 completion evidence is not connected to operational validation; host integration is required.",
++         "name": "plan_v2_verification",
++         "status": "failed",
++       },
++     ],
++     "failure_classification": "REQUIRES_HUMAN_DECISION",
++     "plan_verification": {
++       "plan_id": "plan-9d9ef7e245d509827ca7",
++       "plan_sha256": "cf25a31ac2f4ed30ce0ebfec098dde2d23657e81613f939bbcbcf9a13e5a8e53",
++       "revision": "0644615b4825f88aa1c653b65ea060104d633c23875661b3ad39a8a18a8fb23a",
++       "schema_version": "2",
++       "status": "unverified",
++     },
++     "reasons": [
++       "2 error(s), 0 warning(s)",
++       "1 blocking critic finding(s) remain.",
++       "0/5 task(s) complete in tasks.md.",
++       "Live v2 completion evidence is not connected to operational validation; host integration is required.",
++       "tasks.md still contains incomplete items.",
++     ],
++     "report_provenance": {
++       "change_name": "ai-123-export-filtered-records",
++       "cycle_id": "cycle-001",
++       "plan_id": "plan-9d9ef7e245d509827ca7",
++       "plan_sha256": "cf25a31ac2f4ed30ce0ebfec098dde2d23657e81613f939bbcbcf9a13e5a8e53",
++       "planning_run_id": "run-e3dad389-fd47-4fb5-8b3b-45efe7744cdb",
++       "producer_agent": "validation_agent",
++       "producer_run_id": "7bdd51c6-81b0-47af-8a4f-d2f6dfa25ea5",
++       "revision": "0644615b4825f88aa1c653b65ea060104d633c23875661b3ad39a8a18a8fb23a",
++       "schema_version": "1",
++       "session_id": "291040e9-b033-46a5-9a46-ed915cf08d8b",
++       "ticket_key": "AI-123",
++       "workspace_root": "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ UTN5zQ",
++     },
++     "validation_result": "FAILED",
++   },
++   "publication": {
++     "artifact_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/7bdd51c6-81b0-47af-8a4f-d2f6dfa25ea5/consumer-report/report.json",
++     "classification": "recorded_unverified",
++     "cleanup_pending": false,
++     "operational_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/validation/validation-result.json",
++     "producer_run_id": "7bdd51c6-81b0-47af-8a4f-d2f6dfa25ea5",
++     "published": true,
++     "receipt_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/7bdd51c6-81b0-47af-8a4f-d2f6dfa25ea5/consumer-report/receipt.json",
++     "report_sha256": "9aff1fc023e730849d7c1245e85770cced68f57bf6cd27c353c1e4dfa7d01b67",
++   },
++   "run_id": "7bdd51c6-81b0-47af-8a4f-d2f6dfa25ea5",
++   "run_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/7bdd51c6-81b0-47af-8a4f-d2f6dfa25ea5.json",
++   "status": "SUCCEEDED",
++   "verification": {
++     "agent": "validation_agent",
++     "classification": "recorded_unverified",
++     "cleanup_pending": false,
++     "excluded_feedback": [],
++     "executed_check_ids": [
++       "P1-check",
++       "P2-check",
++       "P3-check",
++     ],
++     "path": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/planning/progress/bc77c39c-ca5d-4f72-b048-eb962aeedd29.json",
++     "phase": "validation",
++     "planning_run_id": "run-e3dad389-fd47-4fb5-8b3b-45efe7744cdb",
++     "profile_binding": null,
++     "record_id": "bc77c39c-ca5d-4f72-b048-eb962aeedd29",
++     "report_bindings": [
++       {
++         "artifact_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/fixture-implementation_agent/consumer-report/report.json",
++         "producer_agent": "implementation_agent",
++         "producer_run_id": "fixture-implementation_agent",
++         "receipt_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/fixture-implementation_agent/consumer-report/receipt.json",
++         "report_sha256": "9a847da49f478ee074a320555e7b130d313b1559029493c2df2ef490087c65b5",
++         "run_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/fixture-implementation_agent.json",
++       },
++       {
++         "artifact_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/fixture-critic_agent/consumer-report/report.json",
++         "producer_agent": "critic_agent",
++         "producer_run_id": "fixture-critic_agent",
++         "receipt_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/fixture-critic_agent/consumer-report/receipt.json",
++         "report_sha256": "780eb7cc9f43c663b7a50260443699f281692e5b4bfb4158d9e6d3b6df23bb13",
++         "run_ref": ".openspec/runtime/tickets/AI-123/changes/ai-123-export-filtered-records/agent-runs/fixture-critic_agent.json",
++       },
++     ],
++     "strategy": "dependency_closure_v1",
++     "verification_run_ids": [
++       "ed24e7b2-d537-4281-8e8a-ef9257c582ab",
++       "df539750-afc4-4774-9b6e-4a18bcd11f45",
++       "2558845b-8f7d-47b2-92b0-0a949da6d6f0",
++     ],
++   },
+  }
+
+ ❯ test/core/runtime/planning-progress-coordinator.test.ts:1104:61
+    1102|     const filename = path.join(specs, entries[0], 'spec.md'); await fs…
+    1103|     await fs.link(path.join(root, manager.getValidationRef('AI-123', c…
+    1104|     await expect(orchestrator.executePlanningConsumer(input)).rejects.…
+       |                                                             ^
+    1105|     expect(spy).not.toHaveBeenCalled(); expectNoChecks();
+    1106|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  test/core/runtime/planning-progress-coordinator.test.ts > Host verification coordinated by AgentOrchestrator > EXEC-02 rejects a dangling link replacing an absent specs directory
+AssertionError: expected [Function] to throw an error
+ ❯ test/core/runtime/planning-progress-coordinator.test.ts:1111:36
+    1109|     const captured = await captureConsumerValidationInputs(root, chang…
+    1110|     await fs.symlink(path.join(root, 'missing-spec-directory'), direct…
+    1111|     expect(() => captured.guard()).toThrow();
+       |                                    ^
+    1112|   });
+    1113|   it('EXEC-03 validates captured specs and tasks without reopening the…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  test/core/runtime/planning-progress-coordinator.test.ts > Host verification coordinated by AgentOrchestrator > EXEC-03 validates captured specs and tasks without reopening them in the agent
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ GjLVPq/openspec/changes/ai-123-export-filtered-records/specs/ai-123-export-filtered-records/spec.md",
++   "/private/var/folders/_m/h41pgl2d14b_jzmmd66mcy980000gn/T/progress orq ñ GjLVPq/openspec/changes/ai-123-export-filtered-records/tasks.md",
++ ]
+
+ ❯ test/core/runtime/planning-progress-coordinator.test.ts:1126:19
+    1124|     const result = await orchestrator.executePlanningConsumer(input);
+    1125|     expect(result.output).toMatchObject({ checks: expect.arrayContaini…
+    1126|     expect(reads).toEqual([]);
+       |                   ^
+    1127|   });
+    1128|   it('keeps execution successful when cancellation arrives during post…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  6 failed | 208 skipped (214)
+   Start at  16:14:54
+   Duration  3.02s (transform 360ms, setup 0ms, collect 584ms, tests 2.26s, environment 0ms, prepare 45ms)
+

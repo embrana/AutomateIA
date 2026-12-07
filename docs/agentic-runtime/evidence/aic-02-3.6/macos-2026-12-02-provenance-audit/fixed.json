@@ -1,0 +1,40 @@
+[
+  {
+    "id": "AP-01",
+    "fault": "fifo",
+    "triggered": true,
+    "rejected": true,
+    "error": "context_limit_or_nonfile",
+    "fifo_writer_required": false,
+    "elapsed_ms": 32
+  },
+  {
+    "id": "AP-01",
+    "fault": "cancel",
+    "triggered": true,
+    "rejected": true,
+    "error": "planning_progress_cancelled",
+    "fifo_writer_required": false,
+    "elapsed_ms": 18
+  },
+  {
+    "id": "AP-02",
+    "simulation": true,
+    "accepted_registered_cases": true,
+    "unexpected_skips_rejected": true,
+    "passed": 674,
+    "skipped": 2,
+    "not_applicable": [
+      {
+        "file": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/planning-progress-coordinator.test.ts",
+        "fullName": "Host verification coordinated by AgentOrchestrator rejects a late FIFO without blocking the final read",
+        "reason": "POSIX FIFO is not applicable on Windows"
+      },
+      {
+        "file": "/Users/pm-ebrana/Documents/Replace/OpenSpec/test/core/runtime/ai-context.test.ts",
+        "fullName": "AI context containment and evidence rejects FIFO replacements before capture and during revalidation without a writer",
+        "reason": "POSIX FIFO is not applicable on Windows"
+      }
+    ]
+  }
+]

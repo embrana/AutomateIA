@@ -1,3 +1,4 @@
+import { consumerArchiveBlock, consumerArchiveBarrierBlock } from '../planning/ConsumerArchiveBarrier.js';
 import { randomUUID } from 'crypto';
 import { ArtifactManager } from '../artifacts/ArtifactManager.js';
 import { RuntimeStore } from '../../../storage/fs/RuntimeStore.js';
@@ -46,7 +47,7 @@ export class ApprovalManager {
   constructor(
     private readonly runtimeStore = new RuntimeStore(),
     private readonly stateEngine = new StateEngine(),
-    projectRoot = process.cwd()
+    private readonly projectRoot = process.cwd()
   ) {
     this.artifactManager = new ArtifactManager(this.runtimeStore, projectRoot);
   }
@@ -138,6 +139,8 @@ export class ApprovalManager {
       if (reason) throw new Error(reason);
       const state = await this.artifactManager.readPlanningAiState(approval.ticket_key, approval.change_name);
       if (state && approval.planning_run_id !== state.run_id) throw new Error('Archive approval is stale for the current Planning run. Request a new delivery approval.');
+      const barrier = consumerArchiveBarrierBlock(this.projectRoot, approval.ticket_key, approval.change_name);
+      if (barrier) throw new Error(barrier);
     }
 
     const updatedAt = nowIso();
@@ -199,6 +202,9 @@ export class ApprovalManager {
     }
 
     if (runtimeContext.change.archive_eligible || archiveDecision.archive_allowed) {
+      const barrier = consumerArchiveBarrierBlock(this.projectRoot, runtimeContext.ticket.ticket_key, changeName);
+      if (barrier) return { governed: true, allowed: false, ticketKey: runtimeContext.ticket.ticket_key,
+        worklogAllowed: runtimeContext.change.worklog_eligible ?? archiveDecision.worklog_allowed, reason: barrier };
       return {
         governed: true,
         allowed: true,
@@ -218,6 +224,8 @@ export class ApprovalManager {
 
   private async planningArchiveBlock(ticketKey: string, changeName: string): Promise<string | null> {
     try {
+      const consumerBlock = await consumerArchiveBlock(this.projectRoot, ticketKey, changeName);
+      if (consumerBlock) return consumerBlock;
       const state = await this.artifactManager.readPlanningAiState(ticketKey, changeName);
       if (!state) return null; // Preserve changes that never opted into Planning AI.
       if (!state.has_effective_output) return 'Archive is blocked: Planning has no effective output. Replan before continuing.';

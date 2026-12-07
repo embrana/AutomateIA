@@ -1,3 +1,7 @@
+import { executePlanningConsumer, type ConsumerExecutionRequest } from '../planning/ConsumerExecution.js';
+import { publishConsumerReport, type ConsumerReportPublicationRequest } from '../planning/ConsumerReportPublication.js';
+import { verifyPlanningConsumer, type ConsumerVerificationRequest } from '../planning/ConsumerVerification.js';
+import { ConsumerReportStore, type ConsumerReportIdentity } from '../planning/ConsumerReportStore.js';
 import { randomUUID } from 'crypto';
 import { validateAiAgentEnvelope } from '../agent-backends/AiAgentResult.js';
 import { promises as fs } from 'fs';
@@ -77,6 +81,7 @@ import { ApprovalManager } from '../approvals/ApprovalManager.js';
 import { PlanningProgressCoordinator, type PlanningProgressRequest } from '../planning/PlanningProgressCoordinator.js';
 import { preparePhaseVerification, type PlanningPhaseRequest } from '../planning/PhaseVerification.js';
 import { getActiveSession } from '../../timer/store.js';
+import { preparePlanningConsumerInput, type PlanningConsumerAgent, type PlanningConsumerRequest } from '../planning/PlanningConsumerInput.js';
 
 type SupportedAgent =
   | ContextAgent
@@ -208,16 +213,30 @@ export class AgentOrchestrator {
     };
   }
 
+  /** Verify a prepared consumer and replay prerequisite checks using fresh evidence. */
+  async verifyPlanningConsumer(request: ConsumerVerificationRequest) {
+    return verifyPlanningConsumer(this.planningCoordinator(), request);
+  }
+
   /** Explicit phase selection from a reviewed host profile; no automatic phase hooks. */
   async verifyPlanningPhase(request: PlanningPhaseRequest) {
     return this.verifyPlanningProgress(preparePhaseVerification(request));
   }
 
+  /** Explicit host API: prepare dual inputs from the current baseline without running agents or changing gates. */
+  async preparePlanningConsumerInput<A extends PlanningConsumerAgent>(request: PlanningConsumerRequest<A>) {
+    return preparePlanningConsumerInput(this.planningCoordinator(), request);
+  }
+
   /** Explicit host API: observe checks against the current Planning baseline and persist untrusted history. */
   async verifyPlanningProgress(request: PlanningProgressRequest) {
+    return this.planningCoordinator().verify(request);
+  }
+
+  private planningCoordinator(): PlanningProgressCoordinator {
     const projectRoot = path.resolve(this.artifactManager.getProjectRoot());
     return new PlanningProgressCoordinator(projectRoot, async () => {
-      // Verification reads its own workspace session, without global cwd, runtime writes or Jira hydration.
+      // Read this workspace's session without global cwd, runtime writes or Jira hydration.
       const workspaceRoot = await fs.realpath(projectRoot);
       const active = await getActiveSession(workspaceRoot);
       if (!active) throw new Error('planning_progress_active_session_required');
@@ -225,7 +244,22 @@ export class AgentOrchestrator {
         throw new Error('planning_progress_active_workspace_mismatch');
       }
       return { workspaceRoot, ticketKey: active.jira_issue_key, changeName: active.openspec_change?.name };
-    }).verify(request);
+    });
+  }
+
+  /** Explicit read-only v2 execution; automatic v1 routing remains unchanged. */
+  async executePlanningConsumer(request: ConsumerExecutionRequest) {
+    return executePlanningConsumer(this.planningCoordinator(), request);
+  }
+
+  /** Publish and seal a host-observed output under the active Planning selection. */
+  async publishConsumerReport(request: ConsumerReportPublicationRequest) {
+    return publishConsumerReport(this.planningCoordinator(), request);
+  }
+
+  /** Explicit host publication of an already successful persisted consumer run. */
+  async sealConsumerReport(identity: ConsumerReportIdentity, options: { signal?: AbortSignal } = {}) {
+    return new ConsumerReportStore(this.artifactManager.getProjectRoot()).seal(identity, options.signal);
   }
 
   async runAgent(agentName: AgentName, options: { signal?: AbortSignal } = {}): Promise<AgentExecutionSummary> {

@@ -1,5 +1,5 @@
 import path from 'path';
-import { Validator } from '../../validation/validator.js';
+import { Validator, type CapturedDeltaSpec } from '../../validation/validator.js';
 import type { ValidationReport } from '../../validation/types.js';
 
 export interface RuntimeValidationCheck {
@@ -14,11 +14,17 @@ export interface RuntimeValidationExecution {
 }
 
 export class ValidationRunner {
-  constructor(private readonly validator = new Validator()) {}
+  private readonly capturedSpecs?: CapturedDeltaSpec[];
+
+  constructor(private readonly validator = new Validator(), capturedSpecs?: readonly CapturedDeltaSpec[]) {
+    this.capturedSpecs = capturedSpecs?.map(source => ({ ...source }));
+  }
 
   async runChangeValidation(projectRoot: string, changeName: string): Promise<RuntimeValidationExecution> {
     const changeDir = path.join(projectRoot, 'openspec', 'changes', changeName);
-    const report = await this.validator.validateChangeDeltaSpecs(changeDir);
+    const report = this.capturedSpecs === undefined
+      ? await this.validator.validateChangeDeltaSpecs(changeDir)
+      : await this.validator.validateChangeDeltaSpecs(changeDir, this.capturedSpecs);
     return {
       report,
       checks: [

@@ -1,0 +1,30 @@
+
+ RUN  v3.2.4 /Users/pm-ebrana/Documents/Replace/OpenSpec
+
+ ✓ test/core/validation.enriched-messages.test.ts (3 tests) 25ms
+stderr | test/core/commands/change-command.show-validate.test.ts > ChangeCommand.show/validate > show --json --requirements-only returns minimal object with deltas (deprecated alias)
+Flag --requirements-only is deprecated; use --deltas-only instead.
+
+ ✓ test/core/commands/change-command.show-validate.test.ts (4 tests) 22ms
+ ✓ test/core/validation.test.ts (27 tests) 77ms
+Warning: The "openspec change ..." commands are deprecated. Prefer verb-first commands (e.g., "openspec list", "openspec validate --changes").
+No change specified. Available IDs: demo
+Hint: use "openspec change list" to view available changes.
+ ✓ test/commands/change.interactive-validate.test.ts (1 test) 457ms
+   ✓ change validate (interactive behavior) > prints list hint and exits non-zero when no arg and non-interactive  456ms
+ ✓ test/commands/validate.enriched-output.test.ts (1 test) 449ms
+   ✓ validate command enriched human output > prints Next steps footer and guidance on invalid change  449ms
+Warning: The "openspec spec ..." commands are deprecated. Prefer verb-first commands (e.g., "openspec show", "openspec validate --specs").
+Error: Missing required argument <spec-id>
+ ✓ test/commands/spec.interactive-validate.test.ts (1 test) 448ms
+   ✓ spec validate (interactive behavior) > errors when no arg and non-interactive  447ms
+ ✓ test/commands/validate.test.ts (6 tests) 1812ms
+   ✓ top-level validate command > prints a helpful hint when no args in non-interactive mode  610ms
+   ✓ top-level validate command > validates all with --all and outputs JSON summary  350ms
+
+ Test Files  7 passed (7)
+      Tests  43 passed (43)
+   Start at  16:18:33
+   Duration  2.08s (transform 234ms, setup 0ms, collect 641ms, tests 3.29s, environment 1ms, prepare 570ms)
+
+JSON report written to /tmp/execution-extra-validation.json

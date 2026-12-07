@@ -1,3 +1,4 @@
+import { createConsumerReportProvenance, type ConsumerReportProvenance } from '../../core/runtime/planning/ConsumerReportProvenance.js';
 import { prepareConsumerPlan, consumerPlanVerification, assertConsumerReportPlan, type ConsumerPlanInput, type ConsumerPlanVerification } from '../../core/runtime/planning/ConsumerPlan.js';
 import type {
   Agent,
@@ -25,6 +26,7 @@ export interface CriticAgentInput extends ConsumerPlanInput {
 
 export interface CriticAgentOutput {
   plan_verification?: ConsumerPlanVerification;
+  report_provenance?: ConsumerReportProvenance;
   review_result: 'APPROVED' | 'CHANGES_REQUESTED';
   findings: CriticFinding[];
   backend_invocation: CriticBackendInvocation;
@@ -238,7 +240,8 @@ export class CriticAgent implements Agent<CriticAgentInput, CriticAgentOutput> {
     context: AgentContext
   ): Promise<AgentResultEnvelope<CriticAgentOutput>> {
     input = prepareConsumerPlan(input);
-    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report);
+    const provenance = createConsumerReportProvenance(input, context, this.name);
+    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report, input.consumer_scope, 'implementation_agent', context.envelope.cycle_id);
     const deterministicFindings = buildDeterministicFindings(input);
     const backendInvocation = await this.invokeConfiguredBackend(input, context);
     const backendFindings = parseBackendFindings(backendInvocation.structured_output?.findings);
@@ -265,6 +268,7 @@ export class CriticAgent implements Agent<CriticAgentInput, CriticAgentOutput> {
       status: 'SUCCEEDED',
       output: {
         ...(input.execution_plan_v2 ? { plan_verification: consumerPlanVerification(input.execution_plan_v2) } : {}),
+        ...(provenance ? { report_provenance: provenance } : {}),
         review_result: reviewResult,
         findings,
         backend_invocation: backendInvocation,

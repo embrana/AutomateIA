@@ -1,3 +1,4 @@
+import { createConsumerReportProvenance, type ConsumerReportProvenance } from '../../core/runtime/planning/ConsumerReportProvenance.js';
 import { prepareConsumerPlan, consumerPlanVerification, assertConsumerReportPlan, type ConsumerPlanInput, type ConsumerPlanVerification } from '../../core/runtime/planning/ConsumerPlan.js';
 import type {
   Agent,
@@ -24,6 +25,7 @@ export interface DeliveryAgentInput extends ConsumerPlanInput {
 
 export interface DeliveryAgentOutput {
   plan_verification?: ConsumerPlanVerification;
+  report_provenance?: ConsumerReportProvenance;
   archive_ready: boolean;
   archive_allowed: boolean;
   worklog_allowed: boolean;
@@ -59,9 +61,10 @@ export class DeliveryAgent implements Agent<DeliveryAgentInput, DeliveryAgentOut
     context: AgentContext
   ): Promise<AgentResultEnvelope<DeliveryAgentOutput>> {
     input = prepareConsumerPlan(input);
-    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report);
-    assertConsumerReportPlan(input.execution_plan_v2, input.critic_report);
-    assertConsumerReportPlan(input.execution_plan_v2, input.validation_report);
+    const provenance = createConsumerReportProvenance(input, context, this.name);
+    assertConsumerReportPlan(input.execution_plan_v2, input.implementation_report, input.consumer_scope, 'implementation_agent', context.envelope.cycle_id);
+    assertConsumerReportPlan(input.execution_plan_v2, input.critic_report, input.consumer_scope, 'critic_agent', context.envelope.cycle_id);
+    assertConsumerReportPlan(input.execution_plan_v2, input.validation_report, input.consumer_scope, 'validation_agent', context.envelope.cycle_id);
     const archiveReady = !input.execution_plan_v2 && input.validation_report.validation_result === 'PASSED';
     const worklogAllowed = true;
     const approvalRequired = archiveReady && (
@@ -105,6 +108,7 @@ export class DeliveryAgent implements Agent<DeliveryAgentInput, DeliveryAgentOut
 
     const output: DeliveryAgentOutput = {
       ...(input.execution_plan_v2 ? { plan_verification: consumerPlanVerification(input.execution_plan_v2) } : {}),
+      ...(provenance ? { report_provenance: provenance } : {}),
       archive_ready: archiveReady,
       archive_allowed: archiveReady && !approvalRequired,
       worklog_allowed: worklogAllowed,

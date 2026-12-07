@@ -1,0 +1,29 @@
+[
+  {
+    "fault": "report-changed",
+    "returned_successfully": true,
+    "triggered_before_return": true,
+    "task_reads": 4,
+    "returned_tasks": [
+      "ORIGINAL"
+    ],
+    "disk_tasks": [
+      "REPLACED_DURING_PREPARATION"
+    ]
+  },
+  {
+    "fault": "optional-appeared",
+    "returned_successfully": true,
+    "triggered_before_return": true,
+    "task_reads": 4,
+    "returned_feedback": "absent",
+    "disk_feedback": "present"
+  },
+  {
+    "fault": "late-cancel",
+    "returned_successfully": true,
+    "triggered_before_return": true,
+    "task_reads": 4,
+    "signal_aborted": true
+  }
+]

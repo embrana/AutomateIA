@@ -1,0 +1,2 @@
+pnpm exec eslint src/core/runtime/planning/ConsumerExecution.ts src/core/runtime/planning/ConsumerValidationInputs.ts src/core/runtime/planning/ConsumerVerification.ts src/core/runtime/orchestration/AgentOrchestrator.ts
+Exit code: 0; no diagnostics.

@@ -1,0 +1,87 @@
+{
+  "schema_version": "1",
+  "task": "AIC-01/2.7",
+  "started_at": "2026-12-02T19:08:13.284Z",
+  "platform": "darwin",
+  "arch": "arm64",
+  "node": "v22.14.0",
+  "os_release": "23.6.0",
+  "git_commit": "8da838f52d4b7e403169d6c0e930cc3a18bbfb8d",
+  "source_fingerprint": {
+    "algorithm": "sha256-lf-fixture-bytes-v2",
+    "sha256": "6bc60b08b1fc01f990f3a4cfdd920c21ffb7126a0701f9406031f6d7437dbc71",
+    "file_count": 365
+  },
+  "source_unchanged": true,
+  "tests": {
+    "total": 676,
+    "passed": 676,
+    "failed": 0,
+    "skipped": 0
+  },
+  "status": "passed",
+  "matrix_complete": false,
+  "steps": [
+    {
+      "id": "build",
+      "status": "passed",
+      "log": "build.txt",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 2999
+    },
+    {
+      "id": "regression",
+      "status": "passed",
+      "log": "regression.txt",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 14342
+    },
+    {
+      "id": "baseline-mock",
+      "status": "passed",
+      "log": "baseline-mock.txt",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 357
+    },
+    {
+      "id": "planning-shadow-mock",
+      "status": "passed",
+      "log": "planning-shadow-mock.txt",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 600
+    },
+    {
+      "id": "specs",
+      "status": "passed",
+      "log": "specs.txt",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 181
+    },
+    {
+      "id": "diagrams",
+      "status": "passed",
+      "log": "diagrams.txt",
+      "exit_code": 0,
+      "signal": null,
+      "timed_out": false,
+      "spawn_error": null,
+      "duration_ms": 70
+    }
+  ],
+  "finished_at": "2026-12-02T19:08:32.023Z"
+}

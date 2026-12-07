@@ -33,15 +33,11 @@ export class PlanningProgressCoordinator {
   constructor(private readonly root: string,
     private readonly activeScope: () => Promise<{ workspaceRoot: string; ticketKey: string; changeName?: string }>) {}
 
-  async verify(request: PlanningProgressRequest) {
-    // Capture data and producer callbacks before any asynchronous work.
-    const selection = PlanningProgressSelectionSchema.parse(request.selection);
-    const policy = VerificationPolicySchema.parse(request.policy);
-    const inputRefs = z.array(z.string().min(1)).min(1).parse(request.inputRefs);
-    const checks = Object.fromEntries(Object.entries(request.checks).map(([id, producer]) => [id, { ...producer }]));
-    const requestedIds = request.checkIds === undefined ? undefined : [...request.checkIds];
-    const previousRecordId = request.previousRecordId === undefined ? undefined : z.string().uuid().parse(request.previousRecordId);
-    const signal = request.signal;
+  /** Read-only selection shared by verification and consumer input preparation. No live evidence is conferred. */
+  async select(selectionInput: PlanningProgressRequest['selection'], signal?: AbortSignal) {
+    const selection = PlanningProgressSelectionSchema.parse(selectionInput);
+    const checkCancelled = () => { if (signal?.aborted) throw new Error('planning_progress_cancelled'); };
+    checkCancelled();
     const workspaceRoot = await fs.realpath(this.root);
     const assertScope = async () => {
       if (signal?.aborted) throw new Error('planning_progress_cancelled');
@@ -68,7 +64,7 @@ export class PlanningProgressCoordinator {
     const reviewRef = artifacts.getRootSpecReviewRef(ticket);
     const tasksRef = path.posix.join('openspec', 'changes', change, 'tasks.md');
     const snapshot = await captureAiContext(workspaceRoot,
-      [stateRef, runRef, comparisonRef, invocationRef, manifestRef, legacyRef, contextRef, rootRef, reviewRef, tasksRef], 4 * 1024 * 1024);
+      [stateRef, runRef, comparisonRef, invocationRef, manifestRef, legacyRef, contextRef, rootRef, reviewRef, tasksRef], 4 * 1024 * 1024, checkCancelled);
     const entry = (ref: string) => snapshot.entries.find(item => item.path === ref)!;
     const json = (ref: string): unknown => JSON.parse(entry(ref).content);
     z.object({ run_id: z.literal(runId), has_effective_output: z.literal(true) }).parse(json(stateRef));
@@ -95,8 +91,10 @@ export class PlanningProgressCoordinator {
       task_ids: z.array(z.string()), criteria: z.array(z.object({ id: z.string() })).min(1) }).parse(json(manifestRef));
     const review = z.object({ review_result: z.literal('APPROVED'), blocker_classification: z.literal('ACCEPTABLE'),
       reviewed_spec_sha256: hash }).parse(json(reviewRef));
-    const normalized = json(contextRef) as NormalizedContext;
-    z.array(z.string()).min(1).parse(normalized.acceptance_criteria);
+    const strings = z.array(z.string());
+    const normalized: NormalizedContext = z.object({ problem_statement: z.string(), acceptance_criteria: strings.min(1),
+      business_rules: strings, data_contracts: strings, integrations: strings, out_of_scope: strings,
+      ambiguities: strings, risks: strings, source_summary: z.string() }).parse(json(contextRef));
     const criteria = createCriteriaManifest(ticket, normalized, manifest.source_snapshot_id + manifest.root_review_sha256);
     const taskIds = [...entry(tasksRef).content.matchAll(/^\s*-\s+\[[ xX]\]\s+(\d+(?:\.\d+)*)\b/gm)].map(match => match[1]);
     if (entry(rootRef).sha256 !== manifest.root_spec_sha256 || entry(reviewRef).sha256 !== manifest.root_review_sha256 ||
@@ -106,11 +104,40 @@ export class PlanningProgressCoordinator {
     validateExecutionPlanV2(plan, { plan_id: manifest.plan_id, revision: manifest.revision,
       criterion_refs: manifest.criteria.map(item => item.id), task_ids: manifest.task_ids });
     const legacy = z.object({ objective: z.string(), steps: z.array(z.object({ id: z.string(), title: z.string(),
-      owner: z.literal('implementation_agent') })), estimated_risk: z.string(), rollback_strategy: z.string() }).parse(json(legacyRef));
+      owner: z.literal('implementation_agent') })), estimated_risk: z.enum(['low', 'medium', 'high']), rollback_strategy: z.string(),
+      files_likely_affected: z.array(z.string()), test_strategy: z.array(z.string()) }).parse(json(legacyRef));
     if (legacy.objective !== plan.objective || legacy.estimated_risk !== plan.estimated_risk || legacy.rollback_strategy !== plan.rollback_strategy ||
         JSON.stringify(legacy.steps) !== JSON.stringify(plan.steps.map(({ id, title, owner }) => ({ id, title, owner })))) {
       throw new Error('planning_progress_baseline_mismatch');
     }
+    const assertCurrent = async () => {
+      await assertScope();
+      await assertAiContextCurrent(snapshot, checkCancelled);
+      if (signal?.aborted) throw new Error('planning_progress_cancelled');
+    };
+    await assertCurrent();
+    return { selection, workspaceRoot, snapshot, plan, legacy, normalized, assertCurrent };
+  }
+
+  async verify(request: PlanningProgressRequest, guard?: () => void) {
+    // Capture data and producer callbacks before any asynchronous work.
+    const selection = PlanningProgressSelectionSchema.parse(request.selection);
+    const policy = VerificationPolicySchema.parse(request.policy);
+    const inputRefs = z.array(z.string().min(1)).min(1).parse(request.inputRefs);
+    const checks = Object.fromEntries(Object.entries(request.checks).map(([id, producer]) => {
+      const captured = { ...producer };
+      if (guard) {
+        const run = captured.run;
+        captured.run = async () => { guard(); const value = await run.call(producer); guard(); return value; };
+      }
+      return [id, captured];
+    }));
+    const requestedIds = request.checkIds === undefined ? undefined : [...request.checkIds];
+    const previousRecordId = request.previousRecordId === undefined ? undefined : z.string().uuid().parse(request.previousRecordId);
+    const signal = request.signal;
+    const { workspaceRoot, snapshot, plan, assertCurrent } = await this.select(selection, signal);
+    guard?.();
+    const { ticket_key: ticket, change_name: change, planning_run_id: runId } = selection;
     const store = new PlanProgressStore(workspaceRoot);
     if (previousRecordId) await store.show(ticket, change, previousRecordId);
     const bindings = plan.steps.flatMap(step => step.completion_checks.map(check => ({ ...check, step_id: step.id })));
@@ -122,17 +149,19 @@ export class PlanningProgressCoordinator {
     })) throw new Error('planning_progress_checks_not_allowed');
     const session = await VerificationSession.create({ workspaceRoot, plan, policy, checks,
       inputRefs: [...new Set([...snapshot.entries.map(item => item.path), ...inputRefs])] });
-    const assertCurrent = async () => { await assertScope(); await assertAiContextCurrent(snapshot); };
     const reports: Record<string, VerificationReport> = Object.create(null);
     for (const id of ids) {
       await assertCurrent();
+      guard?.();
       reports[id] = await session.run(bindings.find(check => check.id === id)!.step_id, id);
     }
     await assertCurrent();
+    guard?.();
     const saved = await store.record({ ticketKey: ticket, changeName: change, plan, session, reports,
       previousRecordId, planningRunId: runId });
     // History may already be published if a concurrent change occurs here; it never becomes gate authority.
     await assertCurrent();
+    guard?.();
     return { ...saved, planning_run_id: runId, verification_run_ids: Object.values(reports).map(report => report.run_id) };
   }
 }

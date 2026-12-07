@@ -1,0 +1,23 @@
+[
+  {
+    "fault": "report-changed",
+    "rejected": true,
+    "error": "stale_context",
+    "triggered_before_return": true,
+    "task_reads": 4
+  },
+  {
+    "fault": "optional-appeared",
+    "rejected": true,
+    "error": "planning_consumer_reports_changed",
+    "triggered_before_return": true,
+    "task_reads": 4
+  },
+  {
+    "fault": "late-cancel",
+    "rejected": true,
+    "error": "planning_progress_cancelled",
+    "triggered_before_return": true,
+    "task_reads": 4
+  }
+]

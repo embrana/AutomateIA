@@ -1,0 +1,40 @@
+{
+  "scope": "audit; no production/test-suite changes",
+  "platform": "darwin",
+  "node": "v22.14.0",
+  "source_fingerprint": {
+    "algorithm": "sha256-lf-fixture-bytes-v2",
+    "sha256": "5d1e1959df8f10409ee1934e8d6821859d66480c888a853c85d7c53f6e3a2b60",
+    "file_count": 364
+  },
+  "matches_previous_full_evidence": true,
+  "previous_full_tests": 655,
+  "executed_now": {
+    "total": 295,
+    "passed": 295,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      "test/cli/archive-routing.test.ts",
+      "test/core/archive.test.ts",
+      "test/core/runtime/agent-orchestrator.test.ts",
+      "test/core/runtime/ai-artifacts.test.ts",
+      "test/core/runtime/ai-context.test.ts",
+      "test/core/runtime/approval-manager.test.ts",
+      "test/core/runtime/consumer-plan.test.ts",
+      "test/core/runtime/plan-progress-store.test.ts",
+      "test/core/runtime/planning-ai-contract.test.ts",
+      "test/core/runtime/planning-ai-runtime.test.ts",
+      "test/core/runtime/planning-progress-coordinator.test.ts",
+      "test/core/runtime/session-manager.test.ts",
+      "test/core/runtime/state-engine.test.ts",
+      "test/core/timer-archive-comment.test.ts"
+    ]
+  },
+  "reproduction": "probes.json",
+  "findings_open": [
+    "AP-01",
+    "AP-02",
+    "AP-03"
+  ]
+}

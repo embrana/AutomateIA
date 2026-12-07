@@ -40,19 +40,45 @@ export async function sourceFingerprint(root) {
   return { algorithm: 'sha256-lf-fixture-bytes-v2', sha256: createHash('sha256').update(JSON.stringify(files)).digest('hex'), files };
 }
 
+/** Only these POSIX cases are inapplicable on Windows; unexpected skips still fail. */
+export function nonApplicableTests(root, platform = process.platform) {
+  if (platform !== 'win32') return [];
+  return [
+    ['test/core/runtime/planning-progress-coordinator.test.ts',
+      'Host verification coordinated by AgentOrchestrator rejects a late FIFO without blocking the final read'],
+    ['test/core/runtime/plan-progress.test.ts',
+      'Plan progress with observed verification evidence rejects FIFO verification logs in async and synchronous checks without blocking'],
+    ['test/core/runtime/ai-context.test.ts',
+      'AI context containment and evidence rejects FIFO replacements before capture and during revalidation without a writer'],
+  ].map(([file, fullName]) => ({ file: path.resolve(root, file), fullName, reason: 'POSIX FIFO is not applicable on Windows' }));
+}
+
 /** A green exit code alone is insufficient evidence of a complete regression run. */
-export function summarizeTests(report, expectedFiles) {
+export function summarizeTests(report, expectedFiles, notApplicable = []) {
   const fail = () => { throw new Error('Regression report is missing, incomplete, skipped or failed'); };
+  const key = (file, name) => JSON.stringify([path.normalize(file), name]);
+  const allowed = new Map();
+  if (!Array.isArray(notApplicable)) fail();
+  for (const entry of notApplicable) {
+    if (!entry || typeof entry.file !== 'string' || !path.isAbsolute(entry.file) ||
+        typeof entry.fullName !== 'string' || !entry.fullName.trim() || typeof entry.reason !== 'string' || !entry.reason.trim()) fail();
+    const id = key(entry.file, entry.fullName);
+    if (allowed.has(id)) fail();
+    allowed.set(id, entry);
+  }
+  const observed = new Set();
   const keys = ['numTotalTests', 'numPassedTests', 'numFailedTests', 'numPendingTests', 'numTodoTests',
     'numTotalTestSuites', 'numPassedTestSuites', 'numFailedTestSuites', 'numPendingTestSuites'];
   if (!report || keys.some(key => !Number.isSafeInteger(report[key]) || report[key] < 0) ||
       report.success !== true || report.numTotalTests === 0 || report.numFailedTests !== 0 ||
-      report.numPendingTests !== 0 || report.numTodoTests !== 0 || report.numPassedTests !== report.numTotalTests ||
+      report.numPendingTests !== allowed.size || report.numTodoTests !== 0 ||
+      report.numPassedTests === 0 || report.numPassedTests + report.numPendingTests !== report.numTotalTests ||
       report.numTotalTestSuites === 0 || report.numFailedTestSuites !== 0 || report.numPendingTestSuites !== 0 ||
       report.numPassedTestSuites !== report.numTotalTestSuites || !Array.isArray(report.testResults) ||
       report.testResults.length === 0) fail();
   const files = new Set();
   let assertions = 0;
+  let passed = 0;
   for (const file of report.testResults) {
     if (!file || typeof file.name !== 'string' || !path.isAbsolute(file.name) || file.status !== 'passed' ||
         !Array.isArray(file.assertionResults) || file.assertionResults.length === 0 || file.message) fail();
@@ -60,17 +86,26 @@ export function summarizeTests(report, expectedFiles) {
     if (files.has(name)) fail();
     files.add(name);
     for (const assertion of file.assertionResults) {
-      if (!assertion || assertion.status !== 'passed' || typeof assertion.fullName !== 'string' ||
-          !assertion.fullName.trim() || !Array.isArray(assertion.failureMessages) || assertion.failureMessages.length) fail();
+      if (!assertion || typeof assertion.fullName !== 'string' || !assertion.fullName.trim() ||
+          !Array.isArray(assertion.failureMessages) || assertion.failureMessages.length) fail();
+      const id = key(file.name, assertion.fullName);
+      if (allowed.has(id)) {
+        if (assertion.status !== 'pending' || observed.has(id)) fail();
+        observed.add(id);
+      } else {
+        if (assertion.status !== 'passed') fail();
+        passed++;
+      }
       assertions++;
     }
   }
-  if (assertions !== report.numTotalTests) fail();
+  if (assertions !== report.numTotalTests || passed !== report.numPassedTests || observed.size !== allowed.size) fail();
   if (expectedFiles) {
     const expected = new Set(expectedFiles.map(name => path.normalize(name)));
     if (expected.size !== files.size || [...expected].some(name => !files.has(name))) fail();
   }
-  return { total: assertions, passed: assertions, failed: 0, skipped: 0 };
+  return { total: assertions, passed, failed: 0, skipped: observed.size,
+    ...(allowed.size ? { not_applicable: [...allowed.values()] } : {}) };
 }
 
 export async function expectedRegressionFiles(root) {
@@ -202,7 +237,7 @@ async function main() {
       console.log('Verifying ' + id + ' on ' + process.platform);
       Object.assign(report.steps[i], await runStep(command, argv, { cwd: repo, env, log: path.join(output, id + '.log') }));
       if (report.steps[i].status !== 'passed') break;
-      if (id === 'regression') report.tests = summarizeTests(JSON.parse(await fs.readFile(path.join(output, 'tests.json'), 'utf8')), expectedFiles);
+      if (id === 'regression') report.tests = summarizeTests(JSON.parse(await fs.readFile(path.join(output, 'tests.json'), 'utf8')), expectedFiles, nonApplicableTests(repo));
     }
     report.source_unchanged = before.sha256 === (await sourceFingerprint(repo)).sha256;
     report.status = report.source_unchanged && report.tests && report.steps.every(step => step.status === 'passed') ? 'passed' : 'failed';

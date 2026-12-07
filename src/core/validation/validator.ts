@@ -14,6 +14,8 @@ import { parseDeltaSpec, normalizeRequirementName } from '../parsers/requirement
 import { findMainSpecStructureIssues } from '../parsers/spec-structure.js';
 import { FileSystemUtils } from '../../utils/file-system.js';
 
+export interface CapturedDeltaSpec { name: string; content: string }
+
 export class Validator {
   private strictMode: boolean;
 
@@ -112,7 +114,8 @@ export class Validator {
    * - RENAMED: pairs well-formed
    * - No duplicates within sections; no cross-section conflicts per spec
    */
-  async validateChangeDeltaSpecs(changeDir: string): Promise<ValidationReport> {
+  async validateChangeDeltaSpecs(changeDir: string, capturedSpecs?: readonly CapturedDeltaSpec[]): Promise<ValidationReport> {
+    const sources = capturedSpecs?.map(source => ({ ...source }));
     const issues: ValidationIssue[] = [];
     const specsDir = path.join(changeDir, 'specs');
     let totalDeltas = 0;
@@ -120,14 +123,15 @@ export class Validator {
     const emptySectionSpecs: Array<{ path: string; sections: string[] }> = [];
 
     try {
-      const entries = await fs.readdir(specsDir, { withFileTypes: true });
+      const entries = sources ? sources.map(source => ({ name: source.name, isDirectory: () => true }))
+        : await fs.readdir(specsDir, { withFileTypes: true });
       for (const entry of entries) {
         if (!entry.isDirectory()) continue;
         const specName = entry.name;
         const specFile = path.join(specsDir, specName, 'spec.md');
         let content: string | undefined;
         try {
-          content = await fs.readFile(specFile, 'utf-8');
+          content = sources ? sources.find(source => source.name === specName)!.content : await fs.readFile(specFile, 'utf-8');
         } catch {
           continue;
         }

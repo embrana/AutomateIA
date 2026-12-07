@@ -1,3 +1,4 @@
+import { CONSUMER_VERIFICATION_PHASE, prepareConsumerPhaseVerification } from '../../../src/core/runtime/planning/ConsumerVerification.js';
 import { describe, expect, it, vi } from 'vitest';
 import { preparePhaseVerification, type PlanningPhaseRequest } from '../../../src/core/runtime/planning/PhaseVerification.js';
 import { parseProgressPlan, progressPlanHash } from '../../../src/core/runtime/planning/progress-contracts.js';
@@ -114,4 +115,47 @@ describe('Reviewed phase verification profiles', () => {
     const compiled = preparePhaseVerification(input);
     await compiled.checks['check-0'].run(); expect(tool.calls).toBe(1);
   });
+});
+
+
+describe('Consumer phase dependency replay', () => {
+  it('replays prerequisites in topological order with a distinct policy identity', () => {
+    const input = fixture(); input.phase = 'critic';
+    const result = prepareConsumerPhaseVerification(input);
+    expect(result.checkIds).toEqual(['check-0', 'check-1', 'check-2']);
+    expect(result.policy.revision).not.toBe(preparePhaseVerification(input).policy.revision);
+    expect(input.tools['unit-tests'].run).not.toHaveBeenCalled();
+  });
+  it('does not execute unrelated later steps', () => {
+    const input = fixture();
+    expect(prepareConsumerPhaseVerification(input).checkIds).toEqual(['check-0']);
+  });
+  it('includes companion checks on a selected step even if assigned to another phase', () => {
+    const input = fixture(1); const plan = parseProgressPlan(input.plan);
+    plan.steps[0].completion_checks.push({ ...plan.steps[0].completion_checks[0], id: 'companion' });
+    input.plan = plan; input.selection.plan_sha256 = progressPlanHash(plan); input.profile.plan_sha256 = progressPlanHash(plan);
+    input.profile.bindings.push({ ...input.profile.bindings[0], check_id: 'companion', phase: 'delivery' });
+    expect(prepareConsumerPhaseVerification(input).checkIds).toEqual(['check-0', 'companion']);
+  });
+  it('replays dependencies before a target even when the plan array is reversed', () => {
+    const input = fixture(); const plan = parseProgressPlan(input.plan); plan.steps.reverse(); input.plan = plan;
+    input.selection.plan_sha256 = progressPlanHash(plan); input.profile.plan_sha256 = progressPlanHash(plan);
+    input.phase = 'critic';
+    expect(prepareConsumerPhaseVerification(input).checkIds).toEqual(['check-0', 'check-1', 'check-2']);
+  });
+  it('deduplicates shared dependencies without selecting unrelated branches', () => {
+    const input = fixture(4); const plan = parseProgressPlan(input.plan);
+    plan.steps[2].depends_on = ['arbitrary-0']; plan.steps[3].depends_on = []; input.plan = plan;
+    input.selection.plan_sha256 = progressPlanHash(plan); input.profile.plan_sha256 = progressPlanHash(plan);
+    input.profile.bindings[3].phase = 'delivery'; input.phase = 'critic';
+    expect(prepareConsumerPhaseVerification(input).checkIds).toEqual(['check-0', 'check-1', 'check-2']);
+  });
+});
+
+it('keeps the consumer role-to-phase mapping immutable at runtime', () => {
+  const original = CONSUMER_VERIFICATION_PHASE.implementation_agent;
+  try {
+    expect(Reflect.set(CONSUMER_VERIFICATION_PHASE, 'implementation_agent', 'delivery')).toBe(false);
+    expect(CONSUMER_VERIFICATION_PHASE.implementation_agent).toBe('implementation');
+  } finally { Reflect.set(CONSUMER_VERIFICATION_PHASE, 'implementation_agent', original); }
 });

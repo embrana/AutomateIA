@@ -1,12 +1,15 @@
 # Entrada dual v1/v2 de los consumidores
 
+Estado revisado al 2026-12-07: [ejecución de Validation/Delivery y evidencia vigente](CONSUMER-READONLY-EXECUTION.md). Las notas de entregas anteriores conservan sus conteos y pendientes históricos; la prioridad actual es el contrato de mutaciones de Implementation/Critic.
+
+
 Entrega del 2026-12-01, avance parcial de AIC-02/3.6 y regresión local de 3.7. Implementation, Critic, Validation y Delivery aceptan una entrada v2 explícita. El flujo automático de AgentOrchestrator continúa suministrando el baseline v1: esta entrega prepara los consumidores, pero todavía no conecta su decisión operativa con VerificationSession.
 
 ## Contrato de entrada
 
 `ConsumerPlanInput` requiere `execution_plan` v1 y permite `execution_plan_v2`. El primero conserva hints operativos de archivos y estrategia de tests. El segundo declara identidad, criterios, dependencias y checks. `prepareConsumerPlan` captura una copia propia de toda la entrada, incluidos planes, reportes y contexto normalizado, antes de validar identidad y antes de la primera espera, valida estructura/ciclos/referencias/cobertura v2 y exige coincidencia de objetivo, riesgo, rollback y secuencia de pasos (id, título y owner). Una discrepancia produce `consumer_plan_baseline_mismatch`.
 
-La validación estructural no acredita que el plan sea el baseline vigente ni que sus criterios/tareas hayan sido autorizados. El host debe resolver esa selección contra Planning/Root Spec antes de llamar a los agentes. No se adoptan candidatos shadow ni se habilita assisted.
+La validación estructural no acredita que el plan sea el baseline vigente ni que sus criterios/tareas hayan sido autorizados. El host debe resolver esa selección contra Planning/Root Spec antes de llamar a los agentes. Puede delegar la preparación en la [API explícita de Orchestrator](PLANNING-CONSUMER-INPUT.md), sin obtener autorización durable de ejecución. No se adoptan candidatos shadow ni se habilita assisted.
 
 ## Reportes y límites de confianza
 
@@ -24,6 +27,8 @@ La marca vincula reportes al contenido del plan. No es un VerificationReport, un
 
 `assertConsumerReportPlan` rechaza metadatos faltantes, versiones mezcladas, cambios de identidad/revisión/contenido y estados fabricados como `verified`, antes de invocar herramientas o backends. Implementation aplica el control al feedback previo opcional; los otros agentes lo aplican a todos sus reportes de entrada. Un llamador v1 debe continuar usando reportes v1. Las mutaciones posteriores del llamador no cambian la copia utilizada para prompts, findings, clasificación o recomendaciones. Esto aísla los datos de entrada; no congela el filesystem, las herramientas ni el contexto de ejecución del host.
 
+Desde el 2026-12-02, las entradas preparadas incluyen `consumer_scope` y los cuatro agentes agregan `report_provenance`. Esta metadata separada vincula plan, workspace/ticket/change/sesión, Planning run y productor; los reportes requeridos también deben coincidir en ciclo al consumirlos. [Contrato, exclusión de feedback antiguo y límites](CONSUMER-REPORT-PROVENANCE.md). No es una prueba de ejecución persistida ni una autorización de cierre.
+
 ## Comportamiento por agente
 
 | Agente | Entrada v2 | Límite operativo |
@@ -33,7 +38,7 @@ La marca vincula reportes al contenido del plan. No es un VerificationReport, un
 | Validation | Ejecuta el ValidationRunner existente y agrega el check fallido `plan_v2_verification` | No habilita archive; el fallo retryable pasa a `REQUIRES_HUMAN_DECISION` para evitar un bucle de implementación por una integración ausente |
 | Delivery | Contrasta los tres reportes previos y describe cambios de archivos como observaciones | `archive_ready=false` y `archive_allowed=false`, incluso ante un reporte que afirme `PASSED`; no presenta tasks_completed como pasos verificados |
 
-La derivación a intervención humana comunica una limitación del flujo; una aprobación humana no convierte la marca en evidencia ni levanta este bloqueo v2. Las clasificaciones de entorno/ambigüedad conservan sus rutas existentes. `worklog_allowed` conserva su comportamiento actual, pendiente de la auditoría AIC-09; no debe interpretarse como autorización de archive.
+La derivación a intervención humana comunica una limitación del flujo; una aprobación humana no convierte la marca en evidencia ni levanta este bloqueo v2. Las clasificaciones de entorno/ambigüedad conservan sus rutas existentes. `worklog_allowed` conserva su comportamiento actual, pendiente de la tarea 9.1 de AIC-07; no debe interpretarse como autorización de archive.
 
 Los llamadores v1 conservan sus heurísticas, prompts y política de cierre, sin agregar `plan_verification`. Esa compatibilidad no verifica checks v2.
 
@@ -51,7 +56,7 @@ flowchart TD
     A --> D["Delivery: archive bloqueado"]
 ```
 
-Cada consumidor valida su entrada; el diagrama agrupa esos controles para facilitar la lectura. El flujo automático y sus mapas UML/BPMN mantienen la ruta v1. Este diagrama documenta llamadas explícitas del host, no una activación nueva en Orchestrator.
+Cada consumidor valida su entrada; el diagrama agrupa esos controles para facilitar la lectura. El flujo automático y sus mapas UML/BPMN mantienen la ruta v1. Este diagrama documenta el contrato de llamadas explícitas del host. El ciclo de ejecución disponible en Orchestrator para Validation/Delivery se describe por separado en [ejecución de lectura](CONSUMER-READONLY-EXECUTION.md).
 
 ## Evidencia
 
@@ -66,11 +71,7 @@ Verificación local: **596 tests aprobados**, sin fallos ni omisiones (536 runti
 
 ## Siguiente bloque
 
-1. Definir perfiles concretos y manifiestos de verificación por consumidor con productores autorizados por el host.
-2. Conectar la selección del baseline/run vigente y las entradas duales desde Orchestrator; vincular reportes operativos a esa ejecución.
-3. Resolver la vigencia de evidencia entre fases y su consumo antes de decisiones operativas. Los registros históricos por fase no se pueden fusionar como aprobaciones vivas.
-4. Conectar disparadores, persistencia/lectura operativa y gates; probar replan, reinicios y evidencia ausente/obsoleta/alterada.
-5. Acreditar Linux/Windows y evaluación real antes de promoción y Planning assisted.
+Aplicar el [orden por capas](LAYERED-IMPLEMENTATION-ROADMAP.md): el contraste persistido, la verificación entre fases, la carga de perfiles, la publicación y la [ejecución opt-in de Validation/Delivery](CONSUMER-READONLY-EXECUTION.md) ya están implementados. Continúa el contrato de mutaciones y ejecución de Implementation/Critic, seguido de compatibilidad/evaluación/promoción. Protocolo y plataformas avanzan en paralelo. La metadata de scope ya está implementada; la preparación exige además el [vínculo persistido](CONSUMER-REPORT-BINDINGS.md), que no convierte el reporte en evidencia viva.
 
 Backlog **10/41**: 3.5/3.6 parciales; 3.7 y 2.7 siguen abiertas. Esta entrega no acredita compatibilidad operativa completa.
 

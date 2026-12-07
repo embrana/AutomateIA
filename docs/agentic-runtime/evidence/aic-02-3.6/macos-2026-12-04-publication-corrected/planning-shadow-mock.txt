@@ -1,0 +1,10 @@
+{
+  "evaluation_kind": "offline_runtime_shadow_mock",
+  "baseline_cases_verified": 12,
+  "repetitions": 36,
+  "valid_candidates": 36,
+  "failed_candidates": 0,
+  "real_model_calls": 0,
+  "promotion_eligible": false,
+  "output": null
+}

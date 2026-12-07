@@ -116,3 +116,16 @@ Cada entrega SHALL verificar los contratos y flujos timer/OPSX/approvals/archive
 - **WHEN** AIC-08 no pudo verificar restricciones o cancelación de un runner
 - **THEN** lo mantiene inelegible en la ruta nueva y registra la limitación sin presentarlo como soporte entregado
 
+
+### Requirement: Platform evidence distinguishes explicitly inapplicable tests from unexpected skips
+The verification collector SHALL reject failures, omissions, unexpected skips and incomplete test reports. Platform-specific cases that cannot apply SHALL be identified by an explicit file/test-name/reason manifest. Only the matching pending assertions SHALL be classified as not_applicable, with their identities and reasons retained in the evidence. A platform result SHALL NOT attest another platform.
+
+#### Scenario: POSIX FIFO assertions are skipped on Windows
+- **GIVEN** the explicit Windows manifest naming the three FIFO assertions and their reasons
+- **WHEN** all applicable assertions pass and exactly those three assertions are pending
+- **THEN** the collector accepts the platform test result and records all three cases as not_applicable
+- **AND** totals distinguish passed and skipped assertions rather than claiming every test executed
+
+#### Scenario: A different test is skipped or a declared case is missing
+- **WHEN** an undeclared assertion is pending, an expected file/case is missing, or platform exceptions are duplicated or inconsistent
+- **THEN** the collector rejects the evidence even if the test process exits successfully

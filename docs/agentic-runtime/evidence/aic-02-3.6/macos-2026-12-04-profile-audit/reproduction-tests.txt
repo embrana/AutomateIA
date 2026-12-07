@@ -1,0 +1,41 @@
+Temporary regression bodies executed inside planning-progress-coordinator.test.ts.
+Additional imports:
+import nodeFs from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { PlanningProgressCoordinator as AuditCoordinator } from '../../../src/core/runtime/planning/PlanningProgressCoordinator.js';
+import { preparePhaseVerification as auditPreparePhase } from '../../../src/core/runtime/planning/PhaseVerification.js';
+
+  it('AUDIT profile registry loses own non-enumerable tools in consumer verification', async () => {
+    const phase = await phaseRequest(); const tools = {};
+    for (const [key, value] of Object.entries(phase.tools)) Object.defineProperty(tools, key, { value, enumerable: false });
+    expect(() => auditPreparePhase({ ...phase, tools })).not.toThrow();
+    await expect(orchestrator.verifyPlanningConsumer({ agent: 'implementation_agent', selection: request.selection,
+      profile: await profileFile(phase.profile), tools })).rejects.toThrow('phase_verification_tool_mismatch');
+    expectNoChecks();
+  });
+  it('AUDIT profile replacement during final guard returns stale profile binding', async () => {
+    const phase = await phaseRequest(); const pin = await profileFile(phase.profile);
+    const filename = path.join(root, pin.ref), replacement = filename + '.new';
+    await fs.writeFile(replacement, (await fs.readFile(filename, 'utf8')) + ' ');
+    const identity = nodeFs.statSync(filename); const readSync = nodeFs.readSync;
+    const verify = AuditCoordinator.prototype.verify; let observed = 0; let replaced = false;
+    vi.spyOn(AuditCoordinator.prototype, 'verify').mockImplementation(async function (...args) {
+      const result = await verify.apply(this, args);
+      nodeFs.readSync = function (...args: any[]) {
+        const count = (readSync as any).apply(this, args);
+        const stat = nodeFs.fstatSync(args[0]);
+        if (count > 0 && stat.ino === identity.ino && stat.dev === identity.dev && ++observed === 2) {
+          nodeFs.renameSync(replacement, filename); replaced = true;
+        }
+        return count;
+      } as typeof nodeFs.readSync;
+      syncBuiltinESMExports(); return result;
+    });
+    try {
+      const result = await orchestrator.verifyPlanningConsumer({ agent: 'implementation_agent', selection: request.selection,
+        profile: pin, tools: phase.tools });
+      expect(replaced).toBe(true);
+      expect(result.profile_binding!.sha256).not.toBe(sha256(await fs.readFile(filename)));
+      expect(result.classification).toBe('recorded_unverified');
+    } finally { nodeFs.readSync = readSync; syncBuiltinESMExports(); }
+  });

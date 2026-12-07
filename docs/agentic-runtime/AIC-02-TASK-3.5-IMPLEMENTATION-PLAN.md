@@ -1,5 +1,8 @@
 # AIC-02 / 3.5 — Progreso y evidencia por paso
 
+Estado revisado al 2026-12-07: [ejecución de Validation/Delivery y evidencia vigente](CONSUMER-READONLY-EXECUTION.md). Las notas de entregas anteriores conservan sus conteos y pendientes históricos; la prioridad actual es el contrato de mutaciones de Implementation/Critic.
+
+
 Inicio: 2026-11-20. Preparación técnica independiente de la evaluación de un modelo real; no cierra AIC-01/2.7 ni habilita Planning assisted.
 
 Estado vigente al 2026-11-22: núcleo, persistencia/CLI, API explícita de verificación del orquestador y contrato/compilador de perfiles por fase implementados. La selección explícita de revisión activa ya está resuelta. Siguen pendientes los disparadores automáticos de fase y los consumidores operativos v2; 3.5/3.6 parciales, backlog 10/41. Las entregas siguientes conservan la cronología y los resultados de cada etapa.
@@ -43,10 +46,10 @@ Corrección posterior de persistencia (2026-11-20): A35-P01–A35-P03 cerrados c
 
 Implementado `AgentOrchestrator.verifyPlanningProgress`: selección explícita de ticket/change/run y plan/revisión/digest, comprobación de baseline/fuentes, sesión nueva, ejecución de productores autorizados y persistencia automática dentro de la llamada. planning_run_id queda en el historial; candidatos shadow y registros previos no son autoridad. 28 regresiones nuevas, 514 locales aprobadas. [Contrato funcional, arquitectura y evidencia](PLANNING-PROGRESS-ORCHESTRATION.md).
 
-La API no se dispara automáticamente por runAgent/orchestrateUntil. Siguiente bloque organizado:
+La API no se dispara automáticamente por runAgent/orchestrateUntil. Orden actualizado al 2026-12-07:
 
-1. Contrato, compilador de políticas/manifiestos por fase y adaptación a herramientas existentes entregados el 2026-11-22. Falta definir los perfiles concretos de los consumidores; no se generan por inferencia desde el plan.
-2. Entradas duales explícitas implementadas en los cuatro agentes posteriores a Planning (2026-12-01). Falta conectarlas a la selección vigente de Orchestrator y al consumo de progreso/evidencia, preservando compatibilidad legacy.
+1. Contrato, compilador de políticas/manifiestos por fase y adaptación a herramientas existentes entregados el 2026-11-22. La verificación entre fases y carga de perfiles por archivo/hash están entregadas; cada plan requiere asignaciones concretas revisadas, sin inferirlas automáticamente.
+2. Entradas duales explícitas implementadas en los cuatro agentes posteriores a Planning (2026-12-01). La preparación explícita desde Orchestrator ya selecciona el baseline vigente. La procedencia, el sellado y la publicación están implementados; también la ejecución opt-in de Validation/Delivery. Faltan el contrato de mutaciones y ejecución de Implementation/Critic y conectar evidencia viva con decisiones operativas, preservando compatibilidad legacy.
 3. Conectar puntos de verificación automáticos y aplicar controles de vigencia antes de decisiones operativas.
 4. Probar reinicios, replanificaciones y ausencia/alteración de evidencia; verificar plataformas (3.7).
 5. Evaluar el modelo y resolver el gate 3.8 antes de activar assisted.
@@ -62,3 +65,9 @@ Corrección de herramientas por fase (2026-11-22): captura explícita de run y v
 Entrega inicial de consumidores (2026-12-01, anterior a la corrección A36-C01/A36-C02): entradas duales v1/v2 explícitas en Implementation, Critic, Validation y Delivery; identidad semántica común y rechazo de reportes incompatibles antes de ejecutar. V2 permanece unverified y bloquea archive incluso ante checkboxes completos o claims de éxito. 19 regresiones nuevas; **588 tests locales aprobados** (528 runtime/configuración, 31 archive/cierre y 29 del colector), build, lint, harnesses mock, specs y mapas. El flujo automático sigue usando v1; selección/entrada desde Orchestrator, evidencia viva y vigencia entre fases pendientes. 3.5/3.6 parciales, 3.7 y 2.7 abiertas; backlog **10/41**. [Contrato, flujo y siguiente bloque](CONSUMER-PLAN-V2.md).
 
 Corrección de consumidores (2026-12-01): A36-C01/A36-C02 cerrados; copia propia de la entrada antes de validar y esperar, y hints v1 explícitos en los prompts v2 de Implementation/Critic. Ocho regresiones nuevas, 27 de consumidores y **596 tests locales aprobados** (536 runtime/configuración, 31 archive/cierre y 29 del colector). Build, lint, harnesses mock, specs y mapas aprobados. Integración automática/evidencia viva pendientes; 3.5/3.6 parciales y backlog 10/41. [Cierre de auditoría](AIC-02-TASK-3.6-CONSUMER-AUDIT.md).
+
+Registro histórico de preparación (2026-12-01, anterior al contrato de procedencia): `AgentOrchestrator.preparePlanningConsumerInput` selecciona el baseline v2 vigente y ensambla entradas duales con reportes locales compatibles. Selección compartida con la verificación, control de lecturas y cancelación, sin ejecutar agentes ni escribir estado. 23 regresiones nuevas, 75 de coordinación y **619 tests aprobados** (559 runtime/configuración, 31 archive/cierre y 29 del colector), build, lint, harnesses mock, specs y mapas. `runAgent`/`orchestrateUntil` conservan v1; procedencia de reportes por run, ejecución opt-in y evidencia viva siguen pendientes. 3.5/3.6 parciales; backlog 10/41. [Contrato y siguientes pasos](PLANNING-CONSUMER-INPUT.md).
+
+Corrección de preparación (2026-12-02): A36-I01/A36-I02 cerrados con comprobación final conjunta y acotada de baseline/sesión/reportes/ausencias sin ceder antes del retorno, y cancelación comprobada tras las lecturas. Diez regresiones nuevas, 85 de coordinación y **629 tests aprobados** (569 runtime/configuración, 31 archive/cierre y 29 del colector); build, lint, mocks, specs y mapas aprobados. No se activa ejecución v2 ni assisted; 3.5/3.6 parciales y backlog 10/41. [Cierre](AIC-02-TASK-3.6-PREPARATION-AUDIT.md).
+
+Actualización de procedencia (2026-12-02): preparación con scope y report_provenance en los cuatro consumidores; reportes requeridos ligados a Planning run/sesión/rol, ciclo comprobado al consumir, feedback opcional obsoleto excluido con trazabilidad. El contraste del artefacto con runs persistidos y la evidencia viva siguen pendientes. **655 tests aprobados** (595 runtime/configuración, 31 archive/cierre, 29 colector); 26 regresiones nuevas, 111 de coordinación. Build, lint, mocks, specs y mapas aprobados en macOS/Node 22. [Contrato y evidencia](CONSUMER-REPORT-PROVENANCE.md) · [Prioridades por capas y próxima unidad](LAYERED-IMPLEMENTATION-ROADMAP.md). 3.5/3.6 parciales; backlog 10/41, assisted y archive v2 bloqueados.

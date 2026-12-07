@@ -1,0 +1,20 @@
+[
+  {
+    "id": "AP-01",
+    "fault": "FIFO during asynchronous report revalidation",
+    "positive_control": "accepted",
+    "triggered": true,
+    "aborted": true,
+    "settled_before_fifo_release": false,
+    "elapsed_ms": 166,
+    "eventual_error": "planning_progress_cancelled"
+  },
+  {
+    "id": "AP-02",
+    "fault": "collector rejects the deliberate Windows FIFO skip",
+    "simulation": true,
+    "original_tests": 655,
+    "pending": 1,
+    "error": "Regression report is missing, incomplete, skipped or failed"
+  }
+]

@@ -5,7 +5,7 @@ import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { runStep, sourceFingerprint, summarizeTests, validateOutput, finalizeEvidence } from '../../scripts/verify-agent-ai.mjs';
+import { runStep, sourceFingerprint, summarizeTests, nonApplicableTests, validateOutput, finalizeEvidence } from '../../scripts/verify-agent-ai.mjs';
 
 describe('Native AI verification evidence', () => {
   let root: string;
@@ -30,6 +30,37 @@ describe('Native AI verification evidence', () => {
   ])('refuses incomplete or skipped test evidence %#', report => {
     expect(() => summarizeTests(report)).toThrow();
     expect(summarizeTests(green)).toEqual({ total: 2, passed: 2, failed: 0, skipped: 0 });
+  });
+  it('accepts only a declared non-applicable assertion and preserves its reason in evidence', () => {
+    const exception = { file: file.name, fullName: 'second test', reason: 'POSIX only' };
+    const report = structuredClone(green); report.numPassedTests = 1; report.numPendingTests = 1;
+    report.testResults[0].assertionResults[1].status = 'pending';
+    expect(summarizeTests(report, [file.name], [exception])).toEqual({ total: 2, passed: 1, failed: 0,
+      skipped: 1, not_applicable: [exception] });
+    expect(() => summarizeTests(report, [file.name])).toThrow();
+  });
+  it.each(['wrong-name', 'wrong-file', 'duplicate', 'missing-reason', 'not-pending', 'unexpected-skip'])(
+    'rejects an invalid platform exception: %s', fault => {
+      const exception = { file: file.name, fullName: 'second test', reason: 'POSIX only' };
+      const report = structuredClone(green); report.numPassedTests = 1; report.numPendingTests = 1;
+      report.testResults[0].assertionResults[1].status = 'pending';
+      let exceptions = [exception];
+      if (fault === 'wrong-name') exception.fullName = 'unknown';
+      if (fault === 'wrong-file') exception.file = path.resolve('other.test.ts');
+      if (fault === 'duplicate') exceptions = [exception, exception];
+      if (fault === 'missing-reason') exception.reason = '';
+      if (fault === 'not-pending') report.testResults[0].assertionResults[1].status = 'passed';
+      if (fault === 'unexpected-skip') {
+        report.testResults[0].assertionResults[0].status = 'pending'; report.numPassedTests = 0; report.numPendingTests = 2;
+      }
+      expect(() => summarizeTests(report, [file.name], exceptions)).toThrow();
+    });
+  it('declares exactly the three FIFO cases on Windows and no exceptions on POSIX', () => {
+    expect(nonApplicableTests(root, 'darwin')).toEqual([]); expect(nonApplicableTests(root, 'linux')).toEqual([]);
+    const windows = nonApplicableTests(root, 'win32');
+    expect(windows).toHaveLength(3);
+    expect(windows.every(entry => path.isAbsolute(entry.file) && entry.fullName.includes('FIFO') && entry.reason.includes('POSIX'))).toBe(true);
+    expect(new Set(windows.map(entry => entry.file)).size).toBe(3);
   });
   it('preserves argv with spaces and reports a nonzero process exit as failure', async () => {
     const script = path.join(root, 'script with spaces.mjs');

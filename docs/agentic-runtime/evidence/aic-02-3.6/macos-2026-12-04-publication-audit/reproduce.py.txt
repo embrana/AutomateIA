@@ -1,0 +1,36 @@
+from pathlib import Path
+p=Path('test/core/runtime/planning-progress-coordinator.test.ts')
+s=p.read_text()
+s="import { ApprovalManager } from '../../../src/core/runtime/approvals/ApprovalManager.js';\n"+s
+anchor="  it('requires a persisted producer and seal rather than accepting matching metadata alone', async () => {"
+assert anchor in s
+new="""  it('AUDIT PUB-01 retains an existing archive authorization after publishing a failed v2 validation', async () => {
+    const publication = await publishableReport('validation_agent');
+    expect(publication.output).toMatchObject({ validation_result: 'FAILED', archive_eligible: false });
+    await manager.writeChangeJson('AI-123', change, 'delivery', 'archive-decision.json', {
+      planning_run_id: request.selection.planning_run_id, archive_ready: true, archive_allowed: true,
+      worklog_allowed: true, approval_required: false, blocking_reasons: [],
+    });
+    const governance = new ApprovalManager();
+    expect(await governance.evaluateArchiveGovernance(change)).toMatchObject({ governed: true, allowed: true });
+    const result = await orchestrator.publishConsumerReport(publication);
+    expect(result.published).toBe(true);
+    expect(await read(publication.ref)).toMatchObject({ validation_result: 'FAILED', archive_eligible: false,
+      plan_verification: { status: 'unverified' } });
+    // Reproduction of the defect: a newly published failed/unverified report does not block the previous decision.
+    expect(await governance.evaluateArchiveGovernance(change)).toMatchObject({ governed: true, allowed: true });
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+  it('AUDIT PUB-02 accepts a metadata-only Implementation output that crashes the next consumer', async () => {
+    const publication = await publishableReport('implementation_agent');
+    const incomplete = { report_provenance: publication.output.report_provenance,
+      plan_verification: publication.output.plan_verification };
+    const result = await orchestrator.publishConsumerReport({ ...publication, output: incomplete });
+    expect(result.published).toBe(true);
+    const prepared = await orchestrator.preparePlanningConsumerInput({ agent: 'critic_agent', selection: request.selection });
+    expect(prepared.input.implementation_report).toEqual(incomplete);
+    await expect(new CriticAgent().run(prepared.input, await consumerContext('critic_agent'))).rejects.toThrow(TypeError);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+"""
+Path('test/core/runtime/publication-audit.tmp.test.ts').write_text(s.replace(anchor,new+anchor))

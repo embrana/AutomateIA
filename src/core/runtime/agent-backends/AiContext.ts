@@ -1,11 +1,9 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { AiContextLimitError, readAiContextFile } from './AiContextFile.js';
+export { AiContextLimitError } from './AiContextFile.js';
 import type { AiEvidenceReference, AiProposedTarget } from './ai-contracts.js';
-
-export class AiContextLimitError extends Error {
-  constructor() { super('context_limit_exceeded'); }
-}
 
 export interface AiContextSnapshot {
   id: string;
@@ -61,7 +59,7 @@ function wirePath(root: string, filename: string): string {
 }
 
 export async function captureAiContext(
-  workspaceRoot: string, refs: string[], maxBytes: number
+  workspaceRoot: string, refs: string[], maxBytes: number, checkCancelled = () => {}
 ): Promise<AiContextSnapshot> {
   if (!Number.isSafeInteger(maxBytes) || maxBytes <= 0) throw new Error('invalid_context_limit');
   const root = await fs.realpath(workspaceRoot);
@@ -73,10 +71,7 @@ export async function captureAiContext(
     const real = await fs.realpath(filename);
     if (seen.has(real)) throw new Error('duplicate_context_reference');
     seen.add(real);
-    const stat = await fs.stat(real);
-    if (!stat.isFile()) throw new Error('context_limit_or_nonfile');
-    if (bytes + stat.size > maxBytes) throw new AiContextLimitError();
-    const buffer = await fs.readFile(real);
+    const buffer = await readAiContextFile(root, filename, maxBytes - bytes, undefined, checkCancelled);
     bytes += buffer.length;
     if (bytes > maxBytes) throw new AiContextLimitError();
     entries.push({
@@ -89,10 +84,10 @@ export async function captureAiContext(
   return { root, id, entries };
 }
 
-export async function assertAiContextCurrent(snapshot: AiContextSnapshot): Promise<void> {
+export async function assertAiContextCurrent(snapshot: AiContextSnapshot, checkCancelled = () => {}): Promise<void> {
   for (const entry of snapshot.entries) {
     const filename = await resolveAiPath(snapshot.root, entry.path);
-    if (sha256(await fs.readFile(filename)) !== entry.sha256) throw new Error('stale_context');
+    if (sha256(await readAiContextFile(snapshot.root, filename, entry.size_bytes, entry.size_bytes, checkCancelled)) !== entry.sha256) throw new Error('stale_context');
   }
 }
 

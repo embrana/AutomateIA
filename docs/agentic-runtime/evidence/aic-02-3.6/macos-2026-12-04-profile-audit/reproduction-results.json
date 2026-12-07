@@ -1,0 +1,17 @@
+{
+  "scope": "targeted audit reproductions; not a full regression run",
+  "command": "pnpm exec vitest run test/core/runtime/planning-progress-coordinator.test.ts -t 'AUDIT profile'",
+  "passed_reproductions": 2,
+  "filtered_out_existing_tests": 152,
+  "findings_confirmed": [
+    "PF-01: final consumer guard returns a profile binding whose digest differs from current file bytes",
+    "PF-02: phase API accepts an own non-enumerable tool registry; consumer API rejects the same registry"
+  ],
+  "production_code_modified": false,
+  "existing_targeted_suites": {
+    "passed": 207,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source_fingerprint": "4331a2c87e5543b994b8a8dd35f107111a5052dd87c85b4ff2620eab8b17aa71"
+}

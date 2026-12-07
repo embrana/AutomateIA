@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import os from 'node:os';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -161,6 +162,42 @@ describe('Plan progress with observed verification evidence', () => {
       expect(await verifier.verify(report, 'step-0', 'check-0')).toBe('unverified');
     } finally { await fs.rm(outside, { recursive: true, force: true }); }
   });
+  it.skipIf(process.platform === 'win32')('rejects FIFO verification logs in async and synchronous checks without blocking', async () => {
+    const plan = makePlan(), policy = policyFor(plan, { 'check-0': success() });
+    const moduleUrl = pathToFileURL(path.resolve('dist/core/runtime/validation/VerificationSession.js')).href;
+    const script = path.join(root, 'fifo-evidence.mjs');
+    await fs.writeFile(script, `
+      import { promises as fs } from 'node:fs';
+      import path from 'node:path';
+      import { execFileSync } from 'node:child_process';
+      import { VerificationSession, commandResultAdapter } from ${JSON.stringify(moduleUrl)};
+      const root = await fs.realpath(process.cwd());
+      const mode = process.argv[2];
+      const verifier = await VerificationSession.create({workspaceRoot:root, inputRefs:['source.txt'],
+        plan:${JSON.stringify(plan)}, policy:${JSON.stringify(policy)},
+        checks:{'check-0':commandResultAdapter('host_test_tool','unit-tests',async()=>({exit_code:0,log:'passed'}))}});
+      const report = await verifier.run('step-0','check-0');
+      const filename = path.join(root, report.log_refs[0].path);
+      if (mode === 'sync') {
+        await fs.unlink(filename); execFileSync('mkfifo',[filename]);
+        if (verifier.isEvidenceSetCurrent([report])) throw new Error('FIFO accepted');
+      } else {
+        const original = fs.stat; let replaced = false;
+        fs.stat = async function(file, ...args) {
+          const stat = await original.call(this,file,...args);
+          if (!replaced && String(file) === filename) {
+            replaced = true; await fs.unlink(filename); execFileSync('mkfifo',[filename]);
+          }
+          return stat;
+        };
+        if (await verifier.verify(report,'step-0','check-0') !== 'unverified' || !replaced) throw new Error('Replacement accepted');
+      }
+      console.log('rejected');
+    `);
+    const results = await Promise.all(['sync', 'async'].map(mode =>
+      promisify(execFile)(process.execPath, [script, mode], { cwd: root, timeout: 3000 })));
+    expect(results.map(result => result.stdout.trim())).toEqual(['rejected', 'rejected']);
+  }, 10000);
   it('blocks stale snapshots and refuses changes made while a check is running', async () => {
     const plan = makePlan();
     const verifier = await session(plan);

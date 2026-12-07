@@ -1,0 +1,12 @@
+
+ RUN  v3.2.4 /Users/pm-ebrana/Documents/Replace/OpenSpec
+
+ ✓ test/core/runtime/planning-progress-coordinator.test.ts (214 tests | 208 skipped) 1788ms
+   ✓ Host verification coordinated by AgentOrchestrator > EXEC-01 rejects invalid-id history before invoking execution  308ms
+   ✓ Host verification coordinated by AgentOrchestrator > EXEC-03 validates captured specs and tasks without reopening them in the agent  757ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed | 208 skipped (214)
+   Start at  16:18:22
+   Duration  2.52s (transform 363ms, setup 0ms, collect 567ms, tests 1.79s, environment 0ms, prepare 40ms)
+

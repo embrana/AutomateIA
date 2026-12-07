@@ -444,6 +444,39 @@ Then result`;
     });
   });
 
+  describe('captured delta spec inputs', () => {
+    const valid = `## ADDED Requirements
+### Requirement: Captured validation
+The system SHALL validate captured inputs.
+#### Scenario: Captured content
+- **WHEN** validation runs
+- **THEN** it uses captured content`;
+
+    it.each([valid, '## ADDED Requirements\n### Requirement: Invalid\nMissing normative text'])('preserves filesystem diagnostics for captured content', async content => {
+      const changeDir = path.join(testDir, 'captured-change');
+      const specDir = path.join(changeDir, 'specs', 'example');
+      await fs.mkdir(specDir, { recursive: true });
+      await fs.writeFile(path.join(specDir, 'spec.md'), content);
+      const validator = new Validator(true);
+      const legacy = await validator.validateChangeDeltaSpecs(changeDir);
+      await fs.rm(path.join(changeDir, 'specs'), { recursive: true });
+      const captured = await validator.validateChangeDeltaSpecs(changeDir, [{ name: 'example', content }]);
+      expect(captured).toEqual(legacy);
+    });
+
+    it('does not fall back to disk when captured specs are empty', async () => {
+      const changeDir = path.join(testDir, 'empty-capture');
+      const specDir = path.join(changeDir, 'specs', 'example');
+      await fs.mkdir(specDir, { recursive: true });
+      await fs.writeFile(path.join(specDir, 'spec.md'), valid);
+      const validator = new Validator(true);
+      expect((await validator.validateChangeDeltaSpecs(changeDir)).valid).toBe(true);
+      const captured = await validator.validateChangeDeltaSpecs(changeDir, []);
+      expect(captured.valid).toBe(false);
+      expect(captured.summary.errors).toBeGreaterThan(0);
+    });
+  });
+
   describe('validateChangeDeltaSpecs with metadata', () => {
     it('should validate requirement with metadata before SHALL/MUST text', async () => {
       const changeDir = path.join(testDir, 'test-change');

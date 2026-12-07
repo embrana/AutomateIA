@@ -191,6 +191,11 @@ El sistema SHALL importar reportes locales de herramientas permitidas como Verif
 - **WHEN** un log cambia después de verificar su check y antes de completar la evaluación de otros pasos
 - **THEN** una revalidación final del conjunto bloquea el progreso; los consumidores deben recalcular su vigencia al aplicar un gate y no tratar el resultado como autorización durable
 
+#### Scenario: Verification log reads remain bounded and reject special files
+- **WHEN** a verification log is oversized, grows during reading or is replaced by a FIFO before or during evidence validation
+- **THEN** asynchronous and final synchronous validation use bounded regular-file reads, check the opened descriptor and reject changed evidence
+- **AND** POSIX reads do not wait for a FIFO writer and do not confer verified progress
+
 #### Scenario: Política obligatoria separada del catálogo
 - **WHEN** el host suministra una política revisada con checks obligatorios y un catálogo de productores permitidos
 - **THEN** el runtime vincula la política a la identidad y digest del plan y rechaza checks omitidos, tipos debilitados o productores incompatibles antes de ejecutar; los productores adicionales del catálogo permanecen opcionales
@@ -248,3 +253,307 @@ Implementation, Critic, Validation and Delivery SHALL accept an explicit optiona
 - **THEN** it includes the complete v2 plan and an explicit section containing the legacy test strategy and affected files
 - **AND** those hints do not establish completion evidence or change the v2 archive block
 - **AND** legacy-only callers retain their existing prompt structure
+
+### Requirement: Orchestrator prepares explicit consumer inputs from the current deterministic baseline
+The host SHALL be able to call preparePlanningConsumerInput for Implementation, Critic, Validation or Delivery with an explicit Planning selection. Preparation SHALL share the current-baseline checks used by Planning progress verification: workspace/session scope, completed run, deterministic selected source in deterministic/shadow mode, plan identity/revision/hash, reviewed Root Spec, criteria/task identities and compatibility with the canonical legacy plan. It SHALL return captured dual inputs and the selected identity without invoking agents, models, Jira, checks, runtime writes or archive decisions.
+
+#### Scenario: Prepare a consumer chain from local artifacts
+- **GIVEN** a current successful Planning baseline and reports with matching v2 plan metadata and consumer scope/provenance
+- **WHEN** the host prepares each consumer's input
+- **THEN** Implementation receives optional prior Critic/Validation feedback; Critic requires Implementation; Validation requires Implementation and Critic; Delivery requires all three
+- **AND** required missing reports and incompatible report metadata are rejected; optional absent feedback remains absent
+- **AND** the returned input retains the legacy operational hints and complete v2 plan
+- **AND** ordinary runAgent and orchestrateUntil still use their existing v1 route
+
+#### Scenario: Refuse an outdated or inconsistent preparation
+- **GIVEN** a replaced Planning run, altered reviewed inputs, a candidate digest, incompatible report identity, cancellation or detected changes during the reads
+- **WHEN** the host prepares consumer input
+- **THEN** preparation fails without executing agents or granting archive eligibility
+- **AND** the request's agent and selection are captured before asynchronous work and the local workspace session is used even when cwd points elsewhere
+
+#### Scenario: Prepared inputs do not authorize later execution
+- **GIVEN** inputs prepared successfully at a point in time
+- **WHEN** the baseline or workspace changes after preparation
+- **THEN** the returned value does not prove continued validity and SHALL NOT be treated as a live verification receipt or durable execution authorization
+- **AND** report plan metadata does not establish report run provenance; attesting report artifacts against persisted producer runs and integrating live evidence remain required before automatic operational adoption
+
+#### Scenario: Final preparation checks include late report and session changes
+- **GIVEN** captured baseline, local session and report inputs with optional report absences
+- **WHEN** a report changes, optional feedback appears, or the baseline/session changes during the last asynchronous revalidation
+- **THEN** a bounded final check of all captured snapshots and absences rejects the changed preparation without yielding between that check and returning the result
+- **AND** final reads enforce workspace containment, regular files, captured sizes and hashes, with no unbounded allocation or blocking FIFO open
+- **AND** this check does not claim a filesystem lock or durable validity against external changes after it completes
+
+#### Scenario: Cancellation during the last reads rejects preparation
+- **GIVEN** a preparation or shared baseline selection in progress
+- **WHEN** its signal is aborted during the final asynchronous reads
+- **THEN** it rejects with planning_progress_cancelled instead of returning a prepared input or starting verification producers
+- **AND** preparation checks cancellation again in its final non-yielding check
+
+### Requirement: Scoped consumer reports preserve execution identity without granting verification
+Prepared v2 inputs SHALL include consumer_scope identifying the physical workspace, ticket, change, session and selected Planning run. Consumers SHALL validate that scope against host context and emit report_provenance with producer role/run/cycle and matching plan identity. This metadata SHALL NOT establish authenticated execution, live verification or archive eligibility. Direct callers without scope SHALL retain their existing behavior but SHALL reject scoped reports rather than silently discard provenance.
+
+#### Scenario: Required report belongs to a previous Planning run
+- **GIVEN** a new Planning run with the same semantic plan hash and a required report from the previous run
+- **WHEN** the host prepares consumer inputs
+- **THEN** it rejects the report due to the Planning run mismatch
+- **AND** consumers reject required reports from another execution cycle before invoking backends or validation
+
+#### Scenario: Optional old feedback is excluded with an explanation
+- **GIVEN** well-formed optional Critic or Validation feedback from the same workspace, ticket and change but another Planning run or session
+- **WHEN** Implementation input is prepared
+- **THEN** feedback is omitted from the input and excluded_feedback records its reference, producer run and reason
+- **AND** the artifact remains unchanged and participates in final read consistency checks
+- **AND** incompatible workspace, ticket, change, producer role or internally inconsistent plan metadata causes rejection rather than exclusion
+
+#### Scenario: Scoped execution validates the host context
+- **GIVEN** a scoped input and an envelope or host context with another workspace, ticket, change, session or agent
+- **WHEN** a consumer starts
+- **THEN** it rejects before asynchronous agent work
+- **AND** a valid invocation emits metadata with the captured scope, producer run/cycle and plan identity while remaining unverified
+
+#### Scenario: Scope metadata is not a persisted execution attestation
+- **GIVEN** a report containing consistent scope and producer metadata
+- **WHEN** it is checked by the current consumer contract
+- **THEN** that check does not prove the producer run exists, succeeded or published this artifact
+- **AND** persisted-run/artifact checks and live verification remain prerequisites for automatic operational adoption
+
+### Requirement: Context capture and asynchronous revalidation use bounded regular-file reads
+The runtime SHALL validate the opened descriptor, file identity and workspace containment before reading context bytes. It SHALL limit reads to the remaining byte budget plus one detection byte, reject substitutions and changes observed during reading, and use nonblocking no-follow opening on POSIX. Planning preparation SHALL check cancellation around descriptor reads and keep its final non-yielding consistency guard. These checks SHALL NOT claim a filesystem lock or interrupt every operating-system I/O operation.
+
+#### Scenario: A regular report is replaced with a FIFO before revalidation opens it
+- **GIVEN** a valid captured report that is replaced after its file stat
+- **WHEN** capture or asynchronous revalidation opens the path on POSIX
+- **THEN** it rejects the non-regular descriptor without waiting for a FIFO writer
+- **AND** it closes the descriptor on failure
+
+#### Scenario: A source grows or changes while being read
+- **GIVEN** a source that passed the initial type and size checks
+- **WHEN** its content exceeds the byte budget or its identity, size or modification metadata changes during reading
+- **THEN** capture or revalidation rejects the inconsistent source without an unbounded read
+- **AND** cancellation observed around the reads aborts Planning preparation
+
+### Requirement: Operational consumer inputs require persisted producer and immutable report bindings
+The host SHALL be able to seal an already persisted successful consumer run and its operational v2 report. Sealing SHALL compare producer identity, session, cycle, ticket, output reference and completion timestamps, preserve exact report bytes in a per-run artifact, and publish a receipt binding both run and report hashes. It SHALL NOT execute an agent, change run status or establish live verification. Preparation SHALL verify seals for every report it reuses and include run, receipt and immutable artifact in its final consistency check.
+
+#### Scenario: Seal a completed consumer run and reuse after restart
+- **GIVEN** a scoped v2 report and a matching persisted SUCCEEDED producer run
+- **WHEN** the host seals the report and later prepares inputs with a new orchestrator instance
+- **THEN** preparation compares the operational report, immutable copy, receipt and producer record and returns their binding references
+- **AND** plan verification remains unverified and archive stays blocked
+
+#### Scenario: Matching metadata without persisted execution is insufficient
+- **WHEN** a reused report has no producer run, no receipt, a non-successful producer or incompatible run identity
+- **THEN** sealing or preparation rejects it without inferring execution from report metadata
+- **AND** changes to the run or either report copy, including changes after initial binding validation, cause rejection
+
+#### Scenario: Publication fails or repeats
+- **WHEN** a seal already exists, publication races another call, a source changes, cancellation occurs or writing fails
+- **THEN** sealing never overwrites a prior seal and never promotes the producer run to success
+- **AND** a receipt is published only after validating its sources and complete stored bytes
+- **AND** incomplete directories are not consumable and are not silently reused by a retry
+
+#### Scenario: Old optional feedback is not reused as an input
+- **GIVEN** structurally consistent optional feedback excluded because its Planning run or session is different
+- **WHEN** Implementation input is prepared
+- **THEN** the excluded artifact remains captured for read consistency but is not required to have a usable seal
+- **AND** its exclusion trace is not an attestation of its producer or payload
+
+### Requirement: Consumer verification replays prerequisites against sealed and current inputs
+The host SHALL be able to verify a prepared consumer through a reviewed phase profile and authorized tools. The consumer role SHALL select its phase explicitly. Verification SHALL rerun every check of the phase's target steps and all their transitive prerequisite steps in dependency order, once per check, within a fresh VerificationSession. It SHALL preserve the existing phase-only API and SHALL NOT merge historical approvals or activate operational gates.
+
+#### Scenario: A later phase depends on earlier checks
+- **GIVEN** a reviewed complete profile whose validation steps depend on implementation checks
+- **WHEN** Validation consumer verification runs
+- **THEN** it executes prerequisite checks and all checks of the selected steps in one fresh session, including companion checks assigned to another phase
+- **AND** a new invocation reruns those checks even when previousRecordId references an approved historical result
+- **AND** unrelated steps are not selected and a failed prerequisite prevents its dependants from being recorded as verified
+
+#### Scenario: A bound input changes before or during tool execution
+- **GIVEN** prepared inputs with successful persisted producer bindings and captured optional report absences
+- **WHEN** a report, producer record, receipt, immutable copy or captured control changes, or optional feedback appears
+- **THEN** the coordinator rejects the changed verification using guards before and after tool calls and before and after history persistence
+- **AND** guards immediately surrounding callbacks prevent starting further tools after a detected change or cancellation
+- **AND** any history already written remains historical and unverified for current decisions
+
+#### Scenario: Role mapping and host policy remain explicit
+- **WHEN** the host requests implementation_agent, critic_agent, validation_agent or delivery_agent verification
+- **THEN** it uses implementation, critic, validation or delivery respectively, validates complete profile coverage and captures configuration and tool methods before asynchronous preparation
+- **AND** it includes baseline, local session, reports and their persisted bindings in the verification input manifest
+- **AND** the result records phase, dependency_closure_v1 strategy, executed check IDs and report references without granting archive or Planning assisted
+
+#### Scenario: Profile-only sources change at a verification boundary
+- **GIVEN** a source declared by the reviewed profile that is not part of the consumer preparation snapshot
+- **WHEN** it changes after asynchronous session revalidation but before a tool callback, or after history publication but before the consumer API returns
+- **THEN** the immediate guard includes that source and rejects the operation
+- **AND** a callback is not invoked on the changed source and any already published record remains historical only
+
+#### Scenario: An imported role mapping cannot change the selected phase
+- **WHEN** a caller attempts to mutate the exported consumer role-to-phase mapping at runtime
+- **THEN** the immutable mapping preserves the phase associated with each consumer role
+
+### Requirement: Project verification profiles can be selected by pinned file identity
+The consumer verification API SHALL accept either an inline PhaseVerificationProfile v1 or a canonical workspace-relative profile reference with an expected SHA-256 supplied by the host. It SHALL capture the source descriptor and tool methods before asynchronous preparation. A file-backed profile SHALL be loaded with bounded regular-file reads, validated against the expected exact-byte digest and the existing profile schema, and bound to the selected current plan before any tool invocation. The digest SHALL identify configuration, not establish human approval or authorize commands by itself.
+
+#### Scenario: A reviewed project profile is loaded for a consumer
+- **GIVEN** a host-selected profile file and digest with complete compatible bindings for the current baseline
+- **WHEN** any of the four consumer roles requests verification
+- **THEN** the API resolves its fixed phase, validates the registered tools and executes the existing dependency replay strategy
+- **AND** the response includes profile_binding with file reference, digest and profile ID; inline requests remain supported and return a null profile_binding
+- **AND** the profile file joins the aggregate 4 MiB manifest and immediate/final guards without changing automatic v1 routing or granting archive
+
+#### Scenario: A profile file is changed, missing or incompatible
+- **WHEN** the profile cannot be read within the workspace, exceeds the limit, mismatches the pinned digest, has invalid schema, belongs to another plan or has no bindings for the selected phase
+- **THEN** verification rejects before invoking tools rather than refreshing the expected digest or generating phase assignments
+- **AND** edits during checks or after history publication reject the call; any already published history stays recorded_unverified
+
+#### Scenario: Profile configuration does not act as executable code
+- **WHEN** a JSON profile names a tool or declares input files
+- **THEN** execution uses only the separately supplied host tool registry with matching producer, operation and kind
+- **AND** the loader neither executes commands in JSON nor installs universal policies or infers assignments from P1/P2/P3
+
+#### Scenario: Profile identity changes inside a synchronous guard read
+- **WHEN** a pinned profile is replaced between lstat and open, rewritten during the read, or its directory link is retargeted before the guard finishes
+- **THEN** the guard compares the opened descriptor with the initial and current path identity and rechecks type, size and timestamps after reading
+- **AND** it rejects a stale profile even if the old descriptor yielded the originally pinned bytes; an already published record remains historical only
+
+#### Scenario: A registered tool is an own non-enumerable property
+- **GIVEN** compatible host tools stored under own string keys, including non-enumerable properties
+- **WHEN** consumer verification captures the registry before asynchronous preparation
+- **THEN** it retains those entries and the original method receiver for inline and file-backed profiles
+- **AND** inherited registry entries remain unavailable and cannot satisfy profile bindings
+
+### Requirement: Consumer report publication stages a seal before replacing the operational output
+The host SHALL be able to publish an observed v2 consumer output under an explicit active Planning selection. It SHALL require an already persisted matching SUCCEEDED producer, validate plan/scope and required input report cycles, and prepare independent report copies plus a receipt before replacing the operational report. It SHALL revalidate the captured active selection, input bindings, producer, staged bytes and old destination or its absence immediately before committing, without an intervening asynchronous yield. This API SHALL NOT invoke agents, transition producer status, execute verification tools or grant gates.
+
+#### Scenario: A completed producer publishes under the active plan
+- **GIVEN** an output from one of the four consumers and its matching successful producer record
+- **WHEN** the host publishes it under the current Planning selection
+- **THEN** the store creates an exclusive per-run directory with an independent report copy and receipt binding the producer and report hashes
+- **AND** it publishes the complete receipt before renaming the staged operational report into place
+- **AND** the result identifies the published report as recorded_unverified without enabling archive or assisted
+
+#### Scenario: Preparation, revalidation or commit fails
+- **WHEN** staging fails, a captured input or destination changes, cancellation is observed before commit, the receipt cannot be linked or the final rename fails
+- **THEN** the operation rejects without replacing the operational destination
+- **AND** changes made by another writer are preserved rather than overwritten
+- **AND** partial files or an orphan receipt can remain; an existing per-run directory is never silently overwritten or reused
+
+#### Scenario: Concurrent producers captured the same destination
+- **GIVEN** two in-process calls for distinct producers that captured the same old report
+- **WHEN** one commits and the other reaches its final guard
+- **THEN** the second rejects the changed destination rather than replacing the first result
+- **AND** this optimistic check does not claim a multiprocess lock or a transaction spanning all files
+
+#### Scenario: Cleanup fails after the operational replacement
+- **WHEN** the rename has succeeded and removing the temporary receipt fails, including cancellation arriving during cleanup
+- **THEN** the API returns published=true and cleanup_pending=true
+- **AND** it does not misreport the committed output as unpublished or undo the replacement
+
+#### Scenario: Publication does not prove execution or verification
+- **WHEN** a report is published through this API
+- **THEN** its receipt records the local relationship observed by the host, not authentication of the writer or proof of which bytes the producer originally consumed
+- **AND** callers still need the separate verification API and future execution lifecycle integration; automatic v1 routing remains unchanged
+
+#### Scenario: The new individual binding exceeds the read budget
+- **GIVEN** a producer record and a new report that fit separate captures but exceed 4 MiB when combined with the receipt
+- **WHEN** publication validates the staged binding
+- **THEN** it rejects before publishing the receipt or replacing the operational report
+- **AND** the staged binding uses the same aggregate budget as reading one producer, receipt and immutable report together
+
+
+### Requirement: V2 consumer publication blocks previous archive authority
+Sealing or publishing a v2 report SHALL establish a persistent change-wide archive barrier before publishing its receipt or committing its operational replacement. Archive governance SHALL consult this barrier before honoring prior runtime eligibility, delivery decisions or approvals, and SHALL check its absence synchronously immediately before returning permission. The barrier SHALL remain effective after a failed commit, legacy output replacement, process restart or replan. This increment SHALL NOT provide an automatic barrier-removal or archive-enablement path.
+
+#### Scenario: A previous decision or change state allows archive
+- **GIVEN** archive authority from an earlier decision, change eligibility or approved request
+- **WHEN** the host publishes any v2 consumer report
+- **THEN** archive governance rejects the previous authority and pending archive approvals cannot be approved
+- **AND** historical approved records may remain stored but do not authorize closure
+
+#### Scenario: Barrier creation or later publication fails
+- **WHEN** the barrier cannot be established
+- **THEN** no receipt is published and the operational destination is not replaced
+- **WHEN** a failure occurs after the barrier is established
+- **THEN** the barrier stays in place and the old operational report remains if the rename did not succeed
+
+#### Scenario: Publication occurs during an archive permission lookup
+- **WHEN** the barrier appears during awaited governance reads
+- **THEN** the final synchronous check rejects it before returning allowed=true
+- **AND** the check does not establish a multiprocess transaction or a durable authorization for a later filesystem action
+
+#### Scenario: Existing v2 reports predate the barrier
+- **WHEN** archive governance finds plan_verification or report_provenance in a current operational report
+- **THEN** it blocks closure even if the barrier is absent
+- **AND** invalid or unreadable reports fail closed under a bounded aggregate 4 MiB read budget
+- **AND** valid legacy-only changes without a barrier retain their existing governance behavior
+
+### Requirement: Consumer report structure is validated by role
+The v2 publication and sealing APIs SHALL validate the required output fields and nested structures for Implementation, Critic, Validation and Delivery before creating a per-run seal or replacing a report. Persisted binding reads, prepared inputs that will be reused and direct v2 consumer inputs SHALL apply the same structural contract. Validation SHALL preserve serialized payload bytes and extension fields and SHALL NOT treat matching structure as proof that domain claims are true.
+
+#### Scenario: Missing or incorrectly typed output fields
+- **WHEN** a v2 output contains valid metadata but lacks required role fields or has incorrectly typed fields
+- **THEN** publication rejects with consumer_report_invalid_schema before claiming a seal directory
+- **AND** the old operational report remains usable by the next consumer
+
+#### Scenario: A malformed historical report has matching hashes
+- **WHEN** the stored run, receipt and report hashes agree but the report payload is structurally invalid
+- **THEN** binding validation and reuse reject the report before invoking a downstream consumer
+- **AND** metadata-only Implementation output cannot reach Critic and fail later on changes_applied.map
+
+
+### Requirement: Explicit read-only consumer execution connects lifecycle, verification and publication
+The host SHALL be able to execute Validation or Delivery under an explicitly selected current v2 Planning baseline, a reviewed inline or pinned-file phase profile, registered verification tools and copied host context. Implementation and Critic SHALL remain unsupported in this execution API until their mutation and permission contract is implemented. Automatic runAgent/orchestrateUntil routing SHALL remain unchanged.
+
+#### Scenario: A read-only consumer completes under a current profile
+- **WHEN** executePlanningConsumer accepts compatible context, cycle, selection and profile
+- **THEN** it allocates a fresh exclusive producer run and persists RUNNING before invoking the fixed consumer
+- **AND** it uses restricted permissions and copied inputs/context without Jira hydration, model invocation or automatic closeout actions
+- **AND** after validating the returned envelope/output it replays the selected profile checks with prerequisites, records their history, persists SUCCEEDED and publishes through the existing guarded report store
+- **AND** the producer record links the Planning run, file profile binding when present and verification history reference
+
+#### Scenario: Context or execution capability is incompatible
+- **WHEN** the role is unsupported, context differs from the active session, cycle differs from required upstream reports or the profile is invalid
+- **THEN** preflight rejects before invoking the consumer or verification tools and before creating a producer run
+- **AND** a profile referencing the previous operational output, including an existing inode alias, is rejected rather than checking that old output as the new result
+
+#### Scenario: Validation sources change
+- **WHEN** spec content, capability membership or an expected missing spec changes after capture
+- **THEN** execution rejects at its next guard and does not publish the result
+- **AND** Validation spec capture uses a 4 MiB aggregate budget and at most 256 capability-directory entries, in addition to the existing profile manifest budgets
+
+#### Scenario: Agent output or publication fails
+- **WHEN** the consumer throws, returns an unsuccessful or incompatible envelope/output, a guard fails or publication fails before commit
+- **THEN** the run transitions to FAILED if persistence remains available and the old operational report is preserved
+- **AND** failure to persist the terminal state is surfaced rather than reported as successful execution
+
+#### Scenario: Cancellation or deadline expires during an uncooperative callback
+- **WHEN** cancellation or the absolute request deadline occurs during agent execution or verification
+- **THEN** the execution rejects with its producer reference once a run exists and does not select a late result or start subsequent tools
+- **AND** the timeout defaults to 60 seconds and is explicitly configurable from 1 to 300000 milliseconds
+- **AND** callbacks may finish in the background; the API does not claim process isolation or rollback of host callback effects
+
+#### Scenario: Publication committed before cancellation during cleanup
+- **WHEN** the operational rename has succeeded and cancellation or cleanup failure occurs afterwards
+- **THEN** execution reports SUCCEEDED with published=true and the publication cleanup flag
+- **AND** it does not rewrite the committed producer as FAILED due to post-commit cleanup
+
+#### Scenario: Checks fail or Validation reports a domain failure
+- **WHEN** the agent execution finishes successfully but domain validation or observed checks fail
+- **THEN** the API may publish the read-only diagnostic report and records failed checks without claiming verified completion
+- **AND** SUCCEEDED describes producer execution, all completion evidence remains recorded_unverified, and the persistent archive barrier remains effective
+
+#### Scenario: Complete execution preflight rejects invalid history or combined inputs
+- **WHEN** previousRecordId is malformed or absent from the selected change history, the complete input manifest exceeds 4 MiB, or any input including automatically captured specs aliases the previous output
+- **THEN** execution rejects before creating RUNNING, invoking the consumer or executing verification tools
+- **AND** the manifest budget includes declared sources, protected inputs and automatic Validation specs together
+
+#### Scenario: Validation consumes captured bytes
+- **WHEN** the explicit read-only execution invokes Validation
+- **THEN** delta validation and task counts use the bounded captured spec and tasks content without reopening those sources in the agent
+- **AND** empty captured specs do not fall back to filesystem reads, while legacy calls without captured sources preserve existing behavior
+- **AND** guards continue checking source content and directory membership before and after execution
+
+#### Scenario: An absent specs directory is replaced with a dangling link
+- **WHEN** an expected absent specs directory appears as a dangling symbolic link after capture
+- **THEN** the next guard rejects instead of treating failed realpath resolution as continued absence

@@ -215,6 +215,10 @@ export class ArtifactManager {
     return this.toProjectRelative(path.join(this.runtimeStore.getChangeDir(ticketKey, changeName, this.projectRoot), 'delivery', 'closure-summary.json'));
   }
 
+  getConsumerArchiveBarrierRef(ticketKey: string, changeName: string): string {
+    return this.toProjectRelative(path.join(this.runtimeStore.getChangeDir(ticketKey, changeName, this.projectRoot), 'planning', 'consumer-v2-archive-block'));
+  }
+
   getArchiveDecisionRef(ticketKey: string, changeName: string): string {
     return this.toProjectRelative(path.join(this.runtimeStore.getChangeDir(ticketKey, changeName, this.projectRoot), 'delivery', 'archive-decision.json'));
   }

@@ -1,0 +1,176 @@
+
+ RUN  v3.2.4 /Users/pm-ebrana/Documents/Replace/OpenSpec
+
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > runs only phase-assigned tools and never merges previous phase approvals
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > executes a captured class method through coordinator copies and persists its observed log
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > revalidates the current Planning selection through the phase API
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > stops phase checks when a declared source changes
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > runs real document validation and a local command through phase tool bindings
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > executes authorized checks, persists a run-bound record and preserves operational artifacts
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > observes an actual local command through the host adapter
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a different selected ticket_key before running checks
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a different selected change_name before running checks
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a different selected planning_run_id before running checks
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a different selected plan_id before running checks
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a different selected revision before running checks
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a different selected plan_sha256 before running checks
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects an old Planning run even when its plan digest is unchanged
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > links a new Planning run to history and invalidates its previous snapshot
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > refuses to select the candidate from a genuine shadow Planning run
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects changed root before invoking producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects changed review before invoking producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects changed context before invoking producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects changed tasks before invoking producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects changed legacy before invoking producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects changed blocked before invoking producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects unknown before running any check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects duplicate before running any check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects wrong-kind before running any check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects wrong-policy before running any check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > keeps failed checks and their dependants blocked in the recorded result
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > does not recover approvals from a previous record when checks are omitted
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects an absent previous record before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > captures selection, policy, inputs and producer functions before awaiting context
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > honors cancellation before verification without recording completion
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > honors cancellation during verification without recording completion
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > stops if a new Planning run replaces the selection while a check is executing
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > does not borrow a foreign session with the same ticket/change when its own session is absent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > reads its own session and leaves cwd and foreign runtime untouched when cwd is another project
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a local session file whose cwd points at another workspace
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > stops if the local active session is removed during a check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > stops if the local active session is changed-scope during a check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > does not hydrate Jira or synchronize runtime while checking an active session
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > accepts a Planning root alias with a session also using the alias: false
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > accepts a Planning root alias with a session also using the alias: true
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects foreign invocation workspace roots
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects missing invocation workspace roots
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects relative invocation workspace roots
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects mismatched request/agent_name identity before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects mismatched request/run_id identity before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects mismatched request/backend_name identity before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects mismatched request/model identity before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects mismatched request/prompt_version identity before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects mismatched request/output_schema_version identity before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects mismatched request/context_snapshot_id identity before executing producers
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > accepts a valid prepared manual shadow baseline without reconstructing missing candidate outputs
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > prepares current dual inputs without writes, backends, verification or runtime hydration
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > prepares usable inputs for all four consumers from persisted reports while keeping archive blocked
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies a prepared Validation consumer by replaying prerequisite checks in a fresh session
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies Implementation without requiring output reports or adopting later phase checks
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies the reviewed profile for critic_agent without granting archive
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies the reviewed profile for delivery_agent without granting archive
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects an unconfigured consumer phase before executing tools
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > captures the consumer profile and tool methods before preparing inputs
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed report during a check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed run during a check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed receipt during a check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed artifact during a check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > invalidates consumer verification on changed optional during a check
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > checks absent feedback immediately before the tool callback, after session revalidation starts
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies implementation_agent through a pinned project profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies critic_agent through a pinned project profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies validation_agent through a pinned project profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > verifies delivery_agent through a pinned project profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > captures the project profile pin and callbacks before awaiting preparation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a pinned profile with incompatible hash before tools
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a pinned profile with incompatible plan before tools
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a pinned profile with incompatible unconfigured before tools
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects profile edits during tool without making history current
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects profile edits during publication without making history current
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > runs OpenSpec validation and an actual local assertion through the persisted profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > preserves own non-enumerable tool entries for an inline profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > preserves own non-enumerable tool entries for an file profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > still rejects inherited tool registry entries for a file profile
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects profile replace within the final return guard
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects profile retarget within the final return guard
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > guards profile-only inputs immediately before invoking a consumer tool
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a profile-only input changed after history publication
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > stops subsequent consumer checks when cancelled by a running tool
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > records a failed prerequisite without borrowing previous approvals
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects consumer verification when cancelled before preparing inputs
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > publishes and seals an observed implementation_agent result under the active selection
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > publishes and seals an observed critic_agent result under the active selection
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > publishes and seals an observed validation_agent result under the active selection
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > publishes and seals an observed delivery_agent result under the active selection
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible publication plan without replacing the old report
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible publication producer without replacing the old report
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible publication cycle without replacing the old report
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a replan during publication staging and keeps the previous operational report
+ ✓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > AUDIT PUB-01 retains an existing archive authorization after publishing a failed v2 validation 333ms
+ ✓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > AUDIT PUB-02 accepts a metadata-only Implementation output that crashes the next consumer 324ms
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > requires a persisted producer and seal rather than accepting matching metadata alone
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > returns verified binding references after constructing a new orchestrator
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a missing persisted run during preparation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a missing persisted artifact during preparation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a missing persisted receipt during preparation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late run changes after binding validation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late artifact changes after binding validation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late receipt changes after binding validation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects required reports from a replaced Planning run despite an identical plan hash
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > excludes optional feedback from another planning_run_id with a trace and without rewriting it
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > excludes optional feedback from another session_id with a trace and without rewriting it
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible workspace_root rather than hiding it as old feedback
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible ticket_key rather than hiding it as old feedback
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible change_name rather than hiding it as old feedback
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible producer_agent rather than hiding it as old feedback
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects optional feedback with incompatible plan_sha256 rather than hiding it as old feedback
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in planning_run_id
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in session_id
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in workspace_root
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in ticket_key
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in change_name
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects required report scope mismatch in producer_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects unbound v2 reports in scoped preparation for implementation_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects unbound v2 reports in scoped preparation for critic_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects another cycle in critic_agent at implementation_report independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects another cycle in validation_agent at implementation_report independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects another cycle in validation_agent at critic_report independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects another cycle in delivery_agent at implementation_report independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects another cycle in delivery_agent at critic_report independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects another cycle in delivery_agent at validation_report independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > excludes Validation feedback from another planning_run_id independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > excludes Validation feedback from another session_id independently
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > allows same-scope feedback from a different cycle without treating it as completion evidence
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in agent_name before invocation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in workspace_root before invocation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in ticket_key before invocation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in change_name before invocation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects execution context mismatch in session_id before invocation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects downgrading a scoped report to an unbound direct input
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects missing required reports for critic_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects missing required reports for validation_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects missing required reports for delivery_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects legacy feedback/report mixing for implementation_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects legacy feedback/report mixing for critic_agent
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection ticket_key
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection change_name
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection planning_run_id
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection plan_id
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection revision
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects incompatible consumer selection plan_sha256
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects an obsolete consumer run even when the baseline content is identical
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > captures the consumer request before awaiting selection
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > prepares inputs from its own workspace while cwd points to a foreign project
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects report changes while preparing report inputs
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects planning-state changes while preparing report inputs
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects cancellation changes while preparing report inputs
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects cancellation before preparation
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > keeps ordinary runAgent on its legacy path
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects optional feedback that appears after the report set was captured
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects non-consumer agents before reading selection artifacts
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late report changes during the last baseline read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late optional changes during the last baseline read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late cancel changes during the last baseline read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late baseline changes during the last baseline read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects late session changes during the last baseline read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a late directory replacement in the bounded final read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a late oversized replacement in the bounded final read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a late external-link replacement in the bounded final read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > rejects a late FIFO without blocking the final read
+ ↓ test/core/runtime/publication-audit.tmp.test.ts > Host verification coordinated by AgentOrchestrator > stops verification if cancelled at the end of shared baseline selection
+
+ Test Files  1 passed (1)
+      Tests  2 passed | 165 skipped (167)
+   Start at  17:54:04
+   Duration  1.59s (transform 451ms, setup 0ms, collect 711ms, tests 659ms, environment 0ms, prepare 42ms)
+

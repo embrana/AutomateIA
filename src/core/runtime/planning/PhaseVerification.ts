@@ -8,7 +8,7 @@ import { PlanningProgressSelectionSchema, type PlanningProgressRequest } from '.
 
 export const VerificationPhaseSchema = z.enum(['implementation', 'critic', 'validation', 'delivery']);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
-const inputRef = z.string().min(1).refine(value => value === value.trim() &&
+export const PhaseInputReferenceSchema = z.string().min(1).refine(value => value === value.trim() &&
   !value.includes('\\') && !value.includes(':') && !value.includes('\0') &&
   !path.posix.isAbsolute(value) && path.posix.normalize(value) === value &&
   value !== '.' && value !== '..' && !value.startsWith('../'), 'invalid_phase_input_ref');
@@ -20,7 +20,7 @@ export const PhaseVerificationProfileSchema = z.strictObject({
   bindings: z.array(z.strictObject({
     phase: VerificationPhaseSchema, step_id: id, check_id: id,
     kind: z.enum(['artifact', 'test']), tool_id: id, producer: id, command_or_check_id: id,
-    input_refs: z.array(inputRef).min(1),
+    input_refs: z.array(PhaseInputReferenceSchema).min(1),
   })).min(1),
 }).superRefine((profile, ctx) => {
   if (new Set(profile.bindings.map(binding => binding.check_id)).size !== profile.bindings.length) {
