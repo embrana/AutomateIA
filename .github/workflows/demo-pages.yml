@@ -1,0 +1,43 @@
+name: Publish system demo to GitHub Pages
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - codex/manual-jira-opsx-workflow-test
+    paths:
+      - demo/index.html
+      - demo/.nojekyll
+      - .github/workflows/demo-pages.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Prepare public demo only
+        run: |
+          mkdir -p _site
+          cp demo/index.html _site/index.html
+          cp demo/.nojekyll _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v5
